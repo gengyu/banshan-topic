@@ -250,3 +250,30 @@
 
 
 
+
+## 2026-11-13 - Task: 接入监控平台真实物料并自动化出图 7 张小红书纯内容实图
+
+### What was done
+- 遵循“只读读取监控平台数据”原则，从远端数据库只读提取 6 条最新高价值前沿动态，严格对齐 6 大核心赛道（基座模型、硬件端侧、智能体生态、多模态创意、算力商业、行业落地）：
+  - 01·基座模型：DeepSeek 4.1 Flash 终端与代码能力暴涨
+  - 02·硬件端侧：Anthropic 联合发布 MHS 标准：AI 首次直连物理设备
+  - 03·智能体生态：OpenAI 发布 LifeVal：Agent 评测走出刷榜迈向生活实操
+  - 04·多模态创意：OpenAI 推出 Image 2.6：原生支持动态 GIF 与高精图像
+  - 05·算力商业：Anthropic 冲刺 2000 亿美元估值：商业化飞轮全面提速
+  - 06·行业落地：Mozilla 联手 OpenAI：GPT-6 Cyber 自动捕获修复漏洞
+- 重构并更新 `assets/js/data.js`，增加全渠道分发预设 `COPIES` 与矩阵素材 `PRODUCTS`，在 `assets/js/app.js` 中增加防御性判空，彻底消除启动时的 ReferenceError。
+- 封装独立、无第三方库依赖的自动化渲染脚本 `scripts/render_cards.js`（本地 HTTP 预览 + Chrome CDP 截帧），一次性稳定渲染出 7 张 1170×1560 高清实体卡片（`export/xhs_01.png` ~ `xhs_07.png`，平均单图约 480~500KB）。
+- 全量同步热部署至阿里云生产服务器，并通过 HTTP 200 验证生产环境正常下发。
+
+### Testing
+- 脚本语法与逻辑：`node -c assets/js/data.js`、`node -c assets/js/render.js` 与 `node -c scripts/render_cards.js` 语法验证 100% 通过。
+- 结构与纯内容核验：Node VM 单元测试验证，全部 7 张卡片中 `clean-brief-head` 与 `c-foot` 命中数均为 0，`pure-content` 状态 100% 激活。
+- 图片质量核验：Python PIL 深度检测 `export/xhs_01.png` ~ `xhs_07.png`，分辨率统一为 (1170, 1560)，色彩数均高于 4200，文字清晰无畸变。
+- 线上部署核验：`curl -sI https://ai.midtell.com/banshan-pu/export/xhs_01.png`（483KB）至 `xhs_07.png`（511KB）全部返回 HTTP 200 OK。
+
+### Notes
+- `assets/js/data.js`: 切换为真实监控物料提炼的 7 张卡片数据，补充 `COPIES` 与 `PRODUCTS`。
+- `assets/js/app.js`: 增加 `initCopyPanel`、`initDataPanel`、`initMatrix` 防御性判断。
+- `scripts/render_cards.js`: 新增 CDP 本地高清卡片导出管线。
+- `export/xhs_01.png` ~ `xhs_07.png`: 刷新产出全套 7 张高清实图。
+- 回滚方式：执行 `git checkout HEAD~1 && rsync -avz --exclude '.git' ./ ali:/root/docker/nginx/www/ai/banshan-pu/`。
