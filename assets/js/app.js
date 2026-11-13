@@ -110,6 +110,7 @@ function initCopyPanel() {
   const selP = $('#copyPlatform');
   const selS = $('#copyPreset');
   const ta = $('#copyText');
+  if (!selP || !selS || !ta || typeof COPIES === 'undefined') return;
   selP.innerHTML = Object.entries(COPIES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
 
   function fillPresets() {
@@ -159,6 +160,7 @@ function initAccount() {
 }
 
 function initDataPanel() {
+  if (typeof PRODUCTS === 'undefined' || !Array.isArray(PRODUCTS) || !$('#dbCat')) return;
   const cats = ['全部', '官方清单', '媒体补充', ...new Set(PRODUCTS.map(p => p.cat))];
   $('#dbCat').innerHTML = cats.map(c => `<option>${c}</option>`).join('');
   const body = $('#dbBody');
@@ -189,14 +191,15 @@ function initDataPanel() {
 }
 
 function initMatrix() {
+  if (typeof MATRIX === 'undefined' || !Array.isArray(MATRIX) || !$('#matrixList')) return;
   $('#matrixList').innerHTML = MATRIX.map(m => `
     <div class="matrix-item">
-      <h4>${m.p}<span class="tag">${m.ratio}</span></h4>
+      <h4>${m.p || m.name || ''}<span class="tag">${m.ratio || m.cat || ''}</span></h4>
       <dl>
-        <dt>篇幅</dt><dd>${m.words}</dd>
-        <dt>文风</dt><dd>${m.tone}</dd>
-        <dt>发布</dt><dd>${m.time}</dd>
-        <dt>要点</dt><dd>${m.tip}</dd>
+        <dt>篇幅</dt><dd>${m.words || m.tag || '-'}</dd>
+        <dt>文风</dt><dd>${m.tone || m.status || '-'}</dd>
+        <dt>发布</dt><dd>${m.time || '-'}</dd>
+        <dt>要点</dt><dd>${m.tip || m.pitch || '-'}</dd>
       </dl>
     </div>`).join('');
 }
