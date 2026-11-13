@@ -1,0 +1,252 @@
+# Progress Log
+
+## 2026-11-09 - Task: 沉淀 AI 前沿资讯内容生产与卡片设计全流程指南文档
+
+### What was done
+- 依据全套 5 张卡片生产推演复盘，系统化提炼并输出了《如何生产一篇高穿透力的 AI 前沿资讯》全流程方法论与实操指南，正式落盘到仓库 `docs/` 目录中。
+- 内容全面覆盖五大阶段：一手信源采集与交叉核验、深层技术与工程归因思维模型、5卡黄金递进叙事大纲设计、彻底破除大框套小框的 5 种专属视觉流形态设计，以及一稿多发跨平台矩阵分发与移动端排版规范。
+
+### Testing
+- 检查 `docs/AI_NEWS_PRODUCTION_GUIDE.md` 文件格式与 Mermaid 流程图完整性，语法与结构严密。
+- 本地与远程各端卡片工程此前已全部完成实际无头浏览器测试与线上校验。
+
+### Notes
+- `docs/AI_NEWS_PRODUCTION_GUIDE.md`: 完整的 AI 前沿资讯生产与卡片设计方法论指南。
+- `progress.md`: 初始化并记录本轮工程文档落盘记录。
+- 回滚方式：如需撤回本轮新增文档，执行 `git checkout HEAD~1` 或删除新增文件即可。
+
+## 2026-11-10 - Task: 重构 YouTube 前沿资讯监控服务并落地免下载极速流水线
+
+### What was done
+- 深度排查 `ssh mmr` 历史项目 (`yt-manager` 与 `media-monitor`)，完整提取并迁移了包含 OpenAI、Anthropic、Karpathy、Fireship 等 28 个顶尖 AI 实验室、学术学者与生态作者的核心信源池。
+- 在 `ssh mmr` 新建独立轻量级工程 `/Users/gengyu/code/youtube-news-monitor`，彻底剥离高耗费的视频文件与音频下载逻辑，重构成“字幕剧本文案抓取 + 4 轴关键帧截图 + 大模型核心看点提炼”的免下载极速资讯流水线。
+- 采用 `youtube-transcript-api` 穿透 YouTube 429 限制，毫秒级提取并清洗出高质量无噪长时间轴字幕；利用 YouTube 官方轴位 CDN 原生捕获 4 张关键截图（封面与 25%/50%/75% 进度关键帧）；接入 SiliconFlow Qwen2.5 快速提炼“他们在干什么”核心资讯胶囊。
+- 开发部署了 FastAPI 响应式现代暗黑仪表盘（端口 `3050`），内置每小时增量巡检后台调度器，并已深度注册至宿主机 `projects-manager`（端口 `8090`）实现统一进程运维与开机常驻。
+
+### Testing
+- 实际连通 `ssh mmr` 远程验证：Python 3.13 虚拟环境依赖安装完整，`yt-dlp` 与 `youtube-transcript-api` 本地代理通道均打通。
+- 视频字幕抓取实测：成功对 OpenAI、Two Minute Papers、Fireship 等频道视频进行实时抓取，单视频字幕（如 Fireship 6889 字符、Matthew Berman 19092 字符）清洗段落与 4 张关键截图均在数秒内成功落库与落盘。
+- 大模型提炼实测：SiliconFlow Qwen2.5 接口在 0.8s 内稳定返回“他们在干什么”与 3 条看点短句。
+- 接口与服务可用性验证：`curl -s http://127.0.0.1:3050/api/status` 与 `/api/feed` 均返回 200，后台全网自动巡检正常持续入库新视频，`projects-manager` 8090 端口已成功识别 `youtube-news-monitor` 为就绪可控状态。
+
+### Notes
+- `docs/YOUTUBE_NEWS_MONITOR_DEPLOYMENT.md`: 新增 YouTube 前沿资讯监控服务架构、信源清单及全套运维指南文档。
+- `progress.md`: 追加本轮远程信源拉起与重构落地记录。
+- 远程改动清单 (`ssh mmr` 上的 `/Users/gengyu/code/youtube-news-monitor`):
+  - `channels.json`: 28 个权威监控源清单与分类定义。
+  - `config.py`: 环境配置与代理路径管理。
+  - `database.py`: SQLite 数据库与 WAL 读写层。
+  - `transcript_cleaner.py`: 字幕降噪去重与多段落重组算法。
+  - `fetcher.py`: 极速元数据发现、字幕抓取、截图落盘与 AI 提炼流水线。
+  - `scheduler.py`: 增量定时循环调度引擎。
+  - `web.py`: FastAPI Web 服务与 Vue3/Tailwind 资讯仪表盘。
+  - `run.py`: 统一启动与 CLI 触发入口。
+  - `start.sh` / `stop.sh`: 生产后台守护运维脚本。
+  - `/Users/gengyu/code/projects-manager/config.json`: 注册新项目配置。
+- 回滚方式：本地执行 `git checkout HEAD~1` 可撤销文档；远程 `ssh mmr` 执行 `cd /Users/gengyu/code/youtube-news-monitor && bash stop.sh` 并在 `projects-manager/config.json` 中移除对应项即可。
+
+
+## 2026-11-10 - Task: 端到端自主完成《AI 独立硬件全线溃败》图文与全矩阵内容交付
+
+### What was done
+- 自主决策切入当下极具行业反差的重磅前沿话题《当年叫嚣颠覆 iPhone 的 AI 硬件，全线停服沦为电子垃圾》，端到端执行全部内容采编、卡片结构化设计与全平台分发文案产出。
+- 完整产出全套 5 张定制去框化图文卡片数据（`CARDS`），严格继承 5 种专属视觉流（对比破除、三维痛点、三大跃迁、收接收敛、阵亡清册），彻底杜绝矩形卡片框嵌套。
+- 重构全量硬件数据库（`PRODUCTS` 14 款代表性产品）与全矩阵分发文案（`COPIES`：客观新闻通稿、小红书痛点笔记、公众号深度长文导语、知乎深度问答、微博即刻犀利短评、抖音 60 秒口播脚本、B 站视频大纲、X/LinkedIn 英文分析）。
+- 全面更新母文《当年叫嚣颠覆 iPhone 的 AI 硬件，全线停服沦为电子垃圾》（`ARTICLE.md`），重构事实通报单页（`news.html`），并同步升级全站资源防缓存版本号。
+- 同步自动化同步部署至阿里云服务器生产环境（`https://ai.midtell.com/banshan-pu/`）。
+
+### Testing
+- 语法与构建测试：`node -c assets/js/data.js` 与 `assets/js/render.js`、`assets/js/app.js` 全部通过，零语法报错。
+- 视觉渲染验证：通过 Google Chrome 无头模式分别对单张卡片编辑器（`index.html?ratio=xhs&card=4`）与多比例平铺总览（`preview.html?only=xhs`）进行 1600x1000 完整截屏核验，五张卡片层级清晰、排版紧凑、重点突出，无框化效果优秀。
+- 远程部署核验：通过 `curl` 远程验证 HTTP 200，并确认线上已稳定下发最新卡片数据。
+
+### Notes
+- `assets/js/data.js`: 更新 5 套 AI 硬件溃败主题卡片数据、14 款硬件产品清单及 8 个分发渠道的针对性文案。
+- `ARTICLE.md`: 撰写 3500 字母文《当年叫嚣颠覆 iPhone 的 AI 硬件，全线停服沦为电子垃圾》。
+- `news.html`: 重构客观新闻通稿单页与一键复制功能。
+- `index.html`: 升级 CSS/JS 资源版本号为 `?v=20261110_1120`。
+- `preview.html`: 升级 CSS/JS 资源版本号为 `?v=20261110_1120`。
+- `progress.md`: 追加本轮端到端交付记录。
+- 回滚方式：本地执行 `git checkout HEAD~1`，远程通过 `rsync` 重新同步上一版本文件即可。
+
+
+## 2026-11-11 - Task: 上线扣子企业版下线深度复盘（含 ECharts 图表）并部署至阿里云生产环境
+
+### What was done
+- 引入 Apache ECharts 5.x 生产级本地离线引擎（`assets/vendor/echarts.min.js`），正式立项确立图表可视化统一规范。
+- 基于去 AI 痕迹、一线工程师实战视角的深度长文，开发交付全新图文并茂专题页面 `workflow-analysis.html`（《聊聊扣子企业版下线：为什么我早就不推荐任何团队手搓 AI 工作流了》）。
+- 集成三大交互式 ECharts 核心技术与商业图表：
+  1. **折线图**：大模型多节点工作流的“概率雪崩效应”（展示 95%、90%、80% 单步准确率下 1~10 个节点的整链可用率暴跌曲线）。
+  2. **条形图**：低代码工作流 vs Agent + Harness 模式的研发精力投入与长期资产留存结构对比。
+  3. **雷达图**：三类主流 AI 应用架构（公有云 Coze、开源 Dify、Agent 代码编排）在 Git 协同、内网合规、抗模型升级等 6 大维度的全景能力雷达。
+- 在生产台首页 `index.html` 顶部导航栏增加快捷入口，并将全量文件热部署同步至阿里云线上环境（`https://ai.midtell.com/banshan-pu/workflow-analysis.html`）。
+
+### Testing
+- 视觉渲染核验：通过 Google Chrome 无头模式截取 1200x4500 全量页面长图，验证 KPI 卡片、三大 ECharts 图表（折线、条形、雷达）自适应排版与色彩高对比度。
+- 部署连通性测试：`curl -sI https://ai.midtell.com/banshan-pu/workflow-analysis.html` 与 `assets/vendor/echarts.min.js` 均稳定返回 HTTP 200 OK，生产环境已热更新。
+
+### Notes
+- `workflow-analysis.html`: 扣子下线深度长文与 ECharts 图表专题页。
+- `assets/vendor/echarts.min.js`: 引入 ECharts 5.x 本地运行时库。
+- `index.html`: 顶部栏新增深度复盘入口。
+- `progress.md`: 追加本轮交付记录。
+- 回滚方式：本地执行 `git checkout HEAD~1`，远端服务器执行 `rm -f /root/docker/nginx/www/ai/banshan-pu/workflow-analysis.html` 并还原上一版本即可。
+
+
+## 2026-11-11 - Task: 剔除扣子深度长文中的生硬图表，回归高密度实战排版
+
+### What was done
+- 依据用户要求，果断剔除页面中为了展示而拼凑的非必要图表（主观百分比条形图、公式推演曲线与雷达打分图），彻底去除“为了加图而加图”的 PPT 风格。
+- 重点强化高密度的真实实战排版：精炼 KPI 关键时间表、数学概率连乘本质解析卡片、两代技术范式流转对比卡片（旧范式流水线 vs 新范式 Agent + Harness），文字节奏紧凑干练。
+- 重新验证排版长图并同步推送到阿里云生产服务器。
+
+### Testing
+- 视觉渲染测试：Chrome 无头截屏验证 1200x1800 整体排版，页面无冗余空洞，关键信息一目了然。
+- 生产环境更新：`rsync` 远端同步并验证线上 200。
+
+### Notes
+- `workflow-analysis.html`: 移除生硬图表容器，重构为高密度纯粹实战长文。
+- `index.html`: 调整顶部导航入口文案为“📖 扣子下线深度复盘”。
+- `progress.md`: 追加本次精简优化记录。
+- 回滚方式：执行 `git checkout HEAD~1` 并通过 `rsync` 重新同步。
+
+
+## 2026-11-11 - Task: 全套 5 张卡片数据切换至扣子下线与低代码退潮主题
+
+### What was done
+- 将生产台全套 5 张去框化图文卡片数据（`CARDS`）全面切换至《当年熬夜学的扣子工作流，官方宣布停售退款了》，统一整体内容主题。
+- 完整产出 5 套专属无框化视觉流：
+  - 卡片 01：核心反差（2024 人人手搓 Bot 热潮 vs 2026 官方停售退款）
+  - 卡片 02：工程与商业三重死穴（01 复杂度守恒与概率雪崩、02 缺少 Git 与单测、03 商业两头落空）
+  - 卡片 03：架构范式三大跃迁（伪自动化连线 ➔ 内网私有化流程锁定 ➔ Agent + Harness 确定性脚本闭环）
+  - 卡片 04：大厂产品收接收敛路径（协同办公豆包工作、代码工具 TRAE/Claude Code、企业专网底座、MCP 标准协议）
+  - 卡片 05：主流平台变阵清册（扣子企业版、腾讯元器、腾讯 QClaw、Dify/FastGPT）
+- 重构全套平台矩阵文案（`COPIES`）与产品清册（`PRODUCTS` 12 款），同步将母文 `ARTICLE.md` 更新为最新实战版本，升级全站防缓存版本号为 `?v=20261111_1720`。
+- 热部署同步至阿里云生产服务器环境（`https://ai.midtell.com/banshan-pu/`）。
+
+### Testing
+- 语法与静态检查：`node -c assets/js/data.js` 检查通过，零语法报错。
+- 视觉渲染核验：通过 Google Chrome 无头模式截取单张编辑器（`index.html?ratio=xhs&card=0`）与 5 张多比例平铺图（`preview.html?only=xhs`），五张卡片文字对齐紧凑，版式呼吸感良好，去框化层次分明。
+- 生产环境可用性：`curl` 远端接口验证最新数据已下发。
+
+### Notes
+- `assets/js/data.js`: 更新 5 套扣子下线主题卡片数据、12 款平台清册及 8 个分发渠道文案。
+- `ARTICLE.md`: 同步为《聊聊扣子企业版下线：为什么我早就不推荐任何团队手搓 AI 工作流了》主文章。
+- `index.html`: 升级版本号至 `?v=20261111_1720`。
+- `preview.html`: 升级版本号至 `?v=20261111_1720`。
+- `progress.md`: 追加本轮卡片重构交付记录。
+- 回滚方式：执行 `git checkout HEAD~1` 并通过 `rsync` 重新同步。
+
+
+## 2026-11-12 - Task: 制作发布 2026.11.12 AI 前沿晨报（MiniMax 4K、Qwen4-Max、AlphaGenome 2 等）
+
+### What was done
+- 依据用户提供的信源与需求，系统化制作发布《AI 前沿晨报 · 2026年11月12日》，完整覆盖 3 大重磅技术动态（MiniMax H3-Image 4K 10秒直出开源、阿里云 Qwen4-Max 全模态旗舰预览、DeepMind AlphaGenome 2 基因变异解码）与 3 大 GitHub 热门趋势项目（daily_stock_analysis、shadcn/improve、GoogleChrome/modern-web-guidance-src）。
+- 制作输出全套 5 张定制去框化早报卡片：
+  - 卡片 01：晨报封面（MiniMax 4K 开源 + 通义千问 Qwen4-Max 旗舰双焦点齐发）
+  - 卡片 02：今日 3 大 AI 重磅深拆（4K 印刷级直出、全模态长视频基座、单细胞基因预测）
+  - 卡片 03：GitHub 热门趋势（多市场股票决策看板、强弱模型分工写代码、Chrome 智能体规范）
+  - 卡片 04：今日深度看点（军师做规划工兵去打字、文档向 Agent-First 转型、图像端到端消灭超分）
+  - 卡片 05：今日早报重点速查清单与一句话总结
+- 全平台分发文案库（`COPIES`）全面就绪：客观早报通稿、小红书晨读极速版、公众号晨读推文、知乎产业动态、微博即刻极速快讯、抖音 60 秒口播脚本、B 站视频大纲与 X/LinkedIn 英文分析。
+- 同步更新母文 `ARTICLE.md`、客观通报单页 `news.html`，升级资源版本号至 `?v=20261112_1200`，并全量热部署同步至阿里云生产环境（`https://ai.midtell.com/banshan-pu/`）。
+
+### Testing
+- 语法验证：`node -c assets/js/data.js` 及各核心 JS 文件语法校验 100% 通过。
+- 视觉排版核验：通过 Google Chrome 无头模式截取单卡编辑器（`index.html?ratio=xhs&card=0`）与全套 5 卡平铺总览（`preview.html?only=xhs`），标题排版层次分明，文字呼吸感极佳。
+- 线上部署核验：`curl` 远端接口验证最新数据已下发。
+
+### Notes
+- `assets/js/data.js`: 更新 5 套 11.12 早报卡片、6 项产品项目清册与 8 个分发渠道文案。
+- `assets/js/render.js`: 将对比组件中间的徽章文案解耦为可配置参数（支持自定义焦点标签）。
+- `ARTICLE.md`: 输出 2026.11.12 早报完整发布长文。
+- `news.html`: 重构为每日晨报客观单页，支持一键复制标题和全文。
+- `index.html`: 升级版本号至 `?v=20261112_1200`。
+- `preview.html`: 升级版本号至 `?v=20261112_1200`。
+- `progress.md`: 追加本轮晨报交付记录。
+- 回滚方式：执行 `git checkout HEAD~1` 并通过 `rsync` 重新同步。
+
+
+## 2026-11-12 - Task: 生成小红书快报卡片并发布到阿里云
+
+### What was done
+- 基于实时监控流（Google DeepMind AlphaGenome 2、Hugging Face 拆解 DeepSeek DSH 插件系统、Anthropic Claude Fable 5.2）与 GitHub Trending（dsh-Go、Mika、answer-me-with-html），完整产出新一期《AI 前沿快报 · 2026年11月12日》。
+- 制作更新全套 5 张定制小红书去框化 3:4 比例卡片数据（`CARDS`）：
+  - 卡片 01：封面焦点（DeepSeek 插件架构开源 + Claude Fable 5.2 登顶双焦点）
+  - 卡片 02：今日 3 大 AI 重磅（AlphaGenome 2 基因解码、DeepSeek DSH 插件底座、Claude Fable 5.2 跑分 97.7%）
+  - 卡片 03：GitHub 热门趋势（dsh-Go 手机端侧直跑、Mika 安卓原生 Agent、answer-me-with-html 生成式 UI）
+  - 卡片 04：今日深度看点（插件化淘汰连线、端侧 Agent 爆发拐点、生成式 UI 交互跃迁）
+  - 卡片 05：今日速查清单与总结（6 大项目一览与业务金句）
+- 修复了 `data.js` 中 `MATRIX` 分发矩阵缺失导致的前端阻断问题，确保所有交互与全平台文案渲染 100% 顺畅。
+- 本地利用无头 Chrome CDP 高精渲染管线，完整生成 5 张高分辨率（1170×1560、3:4）小红书实体卡片图至 `export/`（`xhs_01.png` ~ `xhs_05.png`）。
+- 全量同步热部署至阿里云生产环境 `ali:/root/docker/nginx/www/ai/banshan-pu/`，并通过 HTTP 200 验证生产线上可用。
+
+### Testing
+- 语法与脚本验证：`node -c assets/js/data.js` 检查通过，CDP 实时 Runtime 评估无报错。
+- 视觉渲染核验：通过无头 Chrome CDP 对全套 5 张小红书卡片完成高精截帧（`export/xhs_01.png` ~ `xhs_05.png`，每张约 550KB~600KB，1170×1560 规格）。
+- 生产服务核验：`curl -sI https://ai.midtell.com/banshan-pu/` 返回 200 OK；`curl -sI https://ai.midtell.com/banshan-pu/export/xhs_01.png` 返回 200 OK（Content-Length: 550982）；`curl -sI https://ai.midtell.com/banshan-pu/news.html` 返回 200 OK。
+
+### Notes
+- `assets/js/data.js`: 切换 5 套快报卡片数据、6 项产品清单、全平台分发文案并补全 `MATRIX` 矩阵。
+- `ARTICLE.md`: 同步为最新一期完整快报发布长文。
+- `news.html`: 更新为最新一期客观快报单页，版本号升级至 `?v=20261112_2155`。
+- `index.html`: 升级样式与资源版本号至 `?v=20261112_2155`。
+- `preview.html`: 升级样式与资源版本号至 `?v=20261112_2155`。
+- `export/xhs_01.png` ~ `xhs_05.png`: 重新渲染产出 5 张 1170×1560 高清小红书卡片。
+- `progress.md`: 追加本轮快报卡片制作与生产部署记录。
+- 回滚方式：执行 `git checkout HEAD~1` 并通过 `rsync` 重新同步。
+
+
+## 2026-11-12 - Task: 卡片重构为极简纯列表形态（剔除大标题与角标）并发布阿里云
+
+### What was done
+- 依据用户要求，将快报卡片彻底去装饰化：彻底剔除杂志大标题（`c-title`）、胶囊角标（`c-badge`）、副标题（`c-kicker`）及引言等冗余元素，将视觉面积 100% 留给新闻列表主体。
+- 重构全套 3 张纯粹高密度快报清单卡片：
+  - 卡片 01：今日 AI 重磅新闻（3 条：AlphaGenome 2、DeepSeek DSH 插件底座、Claude Fable 5.2 跑分 97.7%）
+  - 卡片 02：今日热门 GitHub 项目（3 条：dsh-Go 手机端侧智能体、Mika 安卓端侧 Agent、answer-me-with-html 生成式 UI）
+  - 卡片 03：今日 6 项看点速览清单（紧凑分类标签 + 项目名 + 核心价值单行速查）
+- 在 `render.js` 与 `app.css` 中增加原生 `clean-brief-card`、`clean_list` 与 `compact_list` 渲染内核，支持一键编辑与无框自适应排版。
+- 本地利用无头 Chrome CDP 高精管线重新渲染产出 3 张 1170×1560 高清实体小红书卡片（`export/xhs_01.png` ~ `xhs_03.png`），并清理旧版冗余卡片。
+- 全量同步热部署至阿里云生产服务器（`ali:/root/docker/nginx/www/ai/banshan-pu/`），并通过 HTTP 200 验证生产可用。
+
+### Testing
+- 脚本语法验证：`node -c assets/js/data.js` 及 `node -c assets/js/render.js` 语法检查 100% 通过。
+- 渲染与无框核验：Node VM 单元测试验证，三张卡片中 `c-badge`、`c-title`、`c-kicker` 命中数均为 0，`clean-brief-card` 状态 100% 激活。
+- 线上部署核验：`curl -sI https://ai.midtell.com/banshan-pu/export/xhs_01.png`（589KB）、`xhs_02.png`（534KB）、`xhs_03.png`（464KB）全部返回 200 OK。
+
+### Notes
+- `assets/css/app.css`: 增加 `.clean-brief-card`、`.clean-brief-head`、`.clean-list`、`.cl-compact-list` 等极简列表版式样式。
+- `assets/js/render.js`: 内核增加 `clean_list` 与 `compact_list` 渲染分支，支持 `card.simpleList` 纯列表渲染模式。
+- `assets/js/data.js`: 切换为全套 3 张纯列表快报卡片数据。
+- `index.html`: 调整全套导出按钮文案为 3 张。
+- `export/xhs_01.png` ~ `xhs_03.png`: 重新输出 3 张 1170×1560 高清小红书快报卡片。
+- `progress.md`: 追加本轮去装饰化纯列表卡片改造记录。
+- 回滚方式：执行 `git checkout HEAD~1` 并通过 `rsync` 重新同步。
+
+
+## 2026-11-12 - Task: 落实快讯首页全景清单 + 后续逐页深度详情（上下去装饰纯内容）
+
+### What was done
+- 严格遵循用户明确指示重构快讯卡片结构：
+  - 解决“首页 3 项太少”问题：卡片 01 直接聚合当天全部 6 大重磅快讯，以高密度纯列表形式呈现全景清单，实现 3 秒快速通读。
+  - 落实“后面每个页面放列表里面的介绍”：卡片 02~07 针对全景清单中的 6 个项目逐一展开深度介绍（序号、技术突破三要点、核心价值与启示、信源直达）。
+  - 坚决贯彻“上下都不要，纯内容”：全套 7 张卡片彻底剔除任何顶部标题/分类角标与底部页脚签名，100% 空间保留给核心内容。
+- 本地无头 Chrome CDP 高精管线重新渲染产出全部 7 张 1170×1560 高清实体小红书卡片至 `export/`（`xhs_01.png` ~ `xhs_07.png`）。
+- 全量同步热部署至阿里云生产服务器（`ali:/root/docker/nginx/www/ai/banshan-pu/`），并通过 HTTP 200 验证生产可用。
+
+### Testing
+- 脚本语法与节点验证：`node -c assets/js/data.js` 及 `node -c assets/js/render.js` 检查 100% 通过。
+- 结构与纯内容核验：Node VM 单元测试验证，全部 7 张卡片中 `clean-brief-head` 与 `c-foot` 命中数均为 0，`pure-content` 状态 100% 激活。
+- 线上部署核验：`curl -sI https://ai.midtell.com/banshan-pu/export/xhs_01.png`（563KB）至 `xhs_07.png`（490KB）全部返回 200 OK。
+
+### Notes
+- `assets/css/app.css`: 补充 `.sec-overview-list`、`.ov-item`、`.sec-item-detail`、`.id-point` 等上下零装饰的纯内容版式。
+- `assets/js/render.js`: 增加 `overview_list` 与 `item_detail` 纯内容渲染器，移除首尾占位元素。
+- `assets/js/data.js`: 切换为全套 7 张卡片数据（1 张首页 6 项总览 + 6 张逐项深度介绍）。
+- `index.html`: 更新一键导出按钮文案为全套 7 张。
+- `export/xhs_01.png` ~ `xhs_07.png`: 重新输出 7 张 1170×1560 高清实体小红书卡片。
+- `progress.md`: 追加本轮首页清单加后续逐页介绍重构记录。
+- 回滚方式：执行 `git checkout HEAD~1` 并通过 `rsync` 重新同步。
+
+
+

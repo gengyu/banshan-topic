@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 前沿快报（2026年11月12日）- 半山有间铺</title>
+<meta name="description" content="谷歌DeepMind发布AlphaGenome 2破译细胞基因变异，Hugging Face拆解DeepSeek Harness插件系统，Anthropic发布Claude Fable 5.2，GitHub热门端侧Agent精选。" />
+<link rel="stylesheet" href="assets/css/app.css?v=20261112_2155" />
+<style>
+  body {
+    background: #070b12;
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.8;
+    margin: 0;
+    padding: 0;
+  }
+  .news-nav {
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(11, 15, 25, 0.88);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .news-nav a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .news-nav a:hover { color: #f1f5f9; }
+  .news-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .news-container {
+    max-width: 840px;
+    margin: 40px auto 80px;
+    padding: 0 24px;
+  }
+  .news-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  h1.news-title {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.35;
+    color: #f8fafc;
+    margin: 0 0 16px;
+  }
+  .news-meta {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .news-summary-box {
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-left: 4px solid #38bdf8;
+    padding: 18px 22px;
+    border-radius: 8px;
+    margin-bottom: 40px;
+    color: #cbd5e1;
+    font-size: 15px;
+  }
+  .news-section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f1f5f9;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding-bottom: 10px;
+    margin: 44px 0 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .news-item {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .news-item-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #38bdf8;
+    margin-bottom: 10px;
+  }
+  .news-item-desc {
+    font-size: 15px;
+    color: #94a3b8;
+    margin-bottom: 14px;
+  }
+  .news-item-points {
+    margin: 0 0 16px 20px;
+    padding: 0;
+    color: #cbd5e1;
+    font-size: 14.5px;
+  }
+  .news-item-points li { margin-bottom: 6px; }
+  .news-source-link {
+    font-size: 13.5px;
+    color: #64748b;
+    word-break: break-all;
+  }
+  .news-source-link a {
+    color: #38bdf8;
+    text-decoration: none;
+  }
+  .news-source-link a:hover { text-decoration: underline; }
+  .btn-copy {
+    background: #38bdf8;
+    color: #0f172a;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-copy:hover { opacity: 0.9; }
+</style>
+</head>
+<body>
+
+<div class="news-nav">
+  <a href="index.html">← 返回图文工作台</a>
+  <div class="news-actions">
+    <button class="btn-copy" onclick="copyFullReport()">📋 复制客观通稿</button>
+  </div>
+</div>
+
+<div class="news-container" id="reportContent">
+  <span class="news-tag">每日客观通报</span>
+  <h1 class="news-title">AI 前沿快报 · 2026 年 11 月 12 日</h1>
+  <div class="news-meta">
+    <span>发布时间：2026-11-12</span>
+    <span>编制：半山有间铺</span>
+    <span>覆盖：全球 AI 实验室、开源生态与 GitHub Trending</span>
+  </div>
+
+  <div class="news-summary-box">
+    <strong>今日看点速览：</strong>谷歌 DeepMind 正式发布 AlphaGenome 2 生物大模型，破译单细胞基因突变；Hugging Face 官方深度拆解 DeepSeek Harness（DSH）开源插件体系，万物皆可为 Agent 原生插件；Anthropic 旗舰新版 Claude Fable 5.2 综合跑分达 97.7%，端到端自主调度操作系统；GitHub 热门涌现手机端侧直跑智能体 dsh-Go、安卓原生自动化 Agent Mika 与生成式单页 HTML 技能包 answer-me-with-html。
+  </div>
+
+  <div class="news-section-title">一、 AI 前沿技术动态</div>
+
+  <div class="news-item">
+    <div class="news-item-title">1. 谷歌 DeepMind 发布 AlphaGenome 2：破译单细胞基因变异</div>
+    <div class="news-item-desc">能够直接解读整个人类 DNA 序列并深入到单个细胞层面，精准预测单一基因突变如何引发各类疾病，为全球精准医疗与靶点研发提供新线索。</div>
+    <ul class="news-item-points">
+      <li><strong>单核苷酸精度</strong>：在单碱基对精度上直接解读非编码 DNA 序列，预测变异对不同人体细胞类型基因表达的影响；</li>
+      <li><strong>科研加速</strong>：帮助科研人员从数以万计的基因组变异中快速锁定潜在致病靶点。</li>
+    </ul>
+    <div class="news-source-link">信源链接：<a href="https://www.youtube.com/watch?v=uND6iY2qp_c" target="_blank">https://www.youtube.com/watch?v=uND6iY2qp_c</a></div>
+  </div>
+
+  <div class="news-item">
+    <div class="news-item-title">2. Hugging Face 深度拆解 DeepSeek Harness：插件系统开源</div>
+    <div class="news-item-desc">详细剖析了 Cordis 插件架构与执行底层，展示了如何把本地脚本、桌面自动化与外部大模型连接，实现“万物皆是 Agent 插件”的工业级集成。</div>
+    <ul class="news-item-points">
+      <li><strong>Cordis 插件系统</strong>：展示了插件开发、动态加载与桌面应用集成全流程；</li>
+      <li><strong>告别低代码连线</strong>：用确定性代码编写轻量插件，配合大模型坐镇调度，跑通工业级企业 Agent 闭环。</li>
+    </ul>
+    <div class="news-source-link">信源链接：<a href="https://www.youtube.com/watch?v=9F9x3MufdMQ" target="_blank">https://www.youtube.com/watch?v=9F9x3MufdMQ</a></div>
+  </div>
+
+  <div class="news-item">
+    <div class="news-item-title">3. Anthropic 发布 Claude Fable 5.2：基准 97.7% 登顶</div>
+    <div class="news-item-desc">综合基准跑分达到 97.7%，具备端到端操作系统级任务编排与复杂数学物理推导能力，引发全球开发者对 AGI 落地的新讨论。</div>
+    <ul class="news-item-points">
+      <li><strong>硬核推理巅峰</strong>：在高阶多跳推导与复杂物理数学任务上展现极高自主性；</li>
+      <li><strong>端到端系统调度</strong>：能自主构建并调度操作系统级任务，大幅迈向自主智能体。</li>
+    </ul>
+    <div class="news-source-link">信源链接：<a href="https://www.youtube.com/watch?v=GipTWtfaiLs" target="_blank">https://www.youtube.com/watch?v=GipTWtfaiLs</a></div>
+  </div>
+
+  <div class="news-section-title">二、 热门 GitHub 开源项目精选</div>
+
+  <div class="news-item">
+    <div class="news-item-title">1. ccch1mneyyy / dsh-Go：把 DeepSeek Harness 装进口袋</div>
+    <div class="news-item-desc">基于 Go 语言重构，DeepSeek Harness 装进口袋：手机本机直接运行轻量智能体，并可无缝反向遥控操作桌面电脑。</div>
+    <div class="news-source-link">仓库地址：<a href="https://github.com/ccch1mneyyy/dsh-Go" target="_blank">https://github.com/ccch1mneyyy/dsh-Go</a></div>
+  </div>
+
+  <div class="news-item">
+    <div class="news-item-title">2. wangzan101 / Mika：Android 原生端侧自动化 AI Agent</div>
+    <div class="news-item-desc">运行在 Android 设备上的端侧 AI Agent，实时看懂手机屏幕，自主操作各类 App 与移动网页代办日常事务。</div>
+    <div class="news-source-link">仓库地址：<a href="https://github.com/wangzan101/Mika" target="_blank">https://github.com/wangzan101/Mika</a></div>
+  </div>
+
+  <div class="news-item">
+    <div class="news-item-title">3. QingYunA / answer-me-with-html：用单页交互 HTML 回答问题</div>
+    <div class="news-item-desc">一套让 Agent 摆脱纯文本回复的实用技能包，遇到复杂分析时自动生成图文并茂、开箱即读的交互式单页 HTML。</div>
+    <div class="news-source-link">仓库地址：<a href="https://github.com/QingYunA/answer-me-with-html" target="_blank">https://github.com/QingYunA/answer-me-with-html</a></div>
+  </div>
+</div>
+
+<script>
+function copyFullReport() {
+  const text = document.getElementById('reportContent').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('已复制客观通报全文到剪贴板！');
+  }).catch(() => {
+    alert('复制失败，请手动选中文本复制。');
+  });
+}
+</script>
+</body>
+</html>
