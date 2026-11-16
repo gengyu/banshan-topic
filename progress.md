@@ -296,3 +296,25 @@
 - `export/topic_01.png`: 产出 1170×1560 超高清封面实图。
 - `progress.md`: 追加本轮单篇热点图文交付记录。
 - 回滚方式：执行 `git checkout HEAD~1`。
+
+## 2026-11-16 - Task: 现场根据监控库真实数据生成“DeepSeek 终端与代码能力暴涨”单篇深度图文
+
+### What was done
+- 从 `youtube-news-monitor` 数据库中只读提取 Two Minute Papers 关于 DeepSeek（4.1 flash 1017）的真实原片字幕与数据，按照“四步爆款公式”全自动重构生成：
+  - 提取悬念钩子：版本号只改了个后缀，发版只隔 5 周，外网为什么被逼疯？
+  - 剥开公关与成本算账：标价便宜 15 倍，但因重试 Token 较多，单任务真实成本便宜 5~7 倍。
+  - 交付读者实操：终端报错自动回传与自我纠错闭环姿势。
+  - 老手避坑：规避天价多卡硬件自建，推荐 API 与坐等社区蒸馏。
+- 构建 `topic_deepseek.html` 专用卡片模板，利用 Chrome CDP 截帧渲染出 1170×1560 高精度实体封面大图 `export/topic_deepseek.png`（371 KB）。
+- 全量同步热部署至阿里云生产环境 `https://ai.midtell.com/banshan-pu/export/topic_deepseek.png`。
+- 输出全渠道文案包并沉淀展示工件 `topic_deepseek_deliverable.md`。
+
+### Testing
+- 视觉渲染核验：PIL 验证 `export/topic_deepseek.png`，精准达到 1170×1560 规格。
+- 线上部署核验：`curl -sI https://ai.midtell.com/banshan-pu/export/topic_deepseek.png` 返回 HTTP 200 OK。
+
+### Notes
+- `topic_deepseek.html`: 新增 DeepSeek 爆款大字封面模板。
+- `export/topic_deepseek.png`: 产出 1170×1560 超高清封面实图。
+- `progress.md`: 追加本轮 DeepSeek 实战生成交付记录。
+- 回滚方式：执行 `git checkout HEAD~1`。
