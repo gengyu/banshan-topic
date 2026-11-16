@@ -277,3 +277,22 @@
 - `scripts/render_cards.js`: 新增 CDP 本地高清卡片导出管线。
 - `export/xhs_01.png` ~ `xhs_07.png`: 刷新产出全套 7 张高清实图。
 - 回滚方式：执行 `git checkout HEAD~1 && rsync -avz --exclude '.git' ./ ali:/root/docker/nginx/www/ai/banshan-pu/`。
+
+## 2026-11-16 - Task: 制作交付单篇重磅爆款图文（OpenAI 50美元 Pro 与 Sol 6.2 灰度）
+
+### What was done
+- 针对用户提供的爆款图文参考范式（左侧大字爆款卡片 + 右侧口语化辛辣长文），迅速开辟单篇热点图文制作管线：
+  - 构建 `topic.html` 专用卡片渲染模板：米粉暖质感底色（`#FAF4F0`）、陶土红人文楷宋大标题（`#B84332`）、荧光笔高亮手写焦点（`OpenAI`、`Pro` 荧光粉，`Sol 6.2` 荧光黄）。
+  - 通过 Chrome CDP 截帧渲染出 1170×1560 高精度实体封面图 `export/topic_01.png`（356 KB，色彩数 3275，质感细腻）。
+  - 全量同步热部署至阿里云生产环境 `https://ai.midtell.com/banshan-pu/export/topic_01.png`。
+  - 编排完整全渠道文案包（包含小红书爆款笔记带标签版、公众号深度专栏版），并生成图文并茂展示工件 `topic_openai_50_dollar_deliverable.md`。
+
+### Testing
+- 视觉渲染核验：PIL 验证 `export/topic_01.png`，精准达到 1170×1560 规格，无任何变形或溢出。
+- 线上部署核验：`curl -sI https://ai.midtell.com/banshan-pu/export/topic_01.png` 返回 HTTP 200 OK。
+
+### Notes
+- `topic.html`: 新增大字爆款图文封面模板。
+- `export/topic_01.png`: 产出 1170×1560 超高清封面实图。
+- `progress.md`: 追加本轮单篇热点图文交付记录。
+- 回滚方式：执行 `git checkout HEAD~1`。
