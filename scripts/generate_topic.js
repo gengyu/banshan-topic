@@ -1,0 +1,422 @@
+#!/usr/bin/env node
+/**
+ * generate_topic.js — 一键生成爆款图文包
+ *
+ * 用法:
+ *   node scripts/generate_topic.js                     # 取最新一条有转录的视频
+ *   node scripts/generate_topic.js --topic "DeepSeek"  # 按关键词筛选
+ *   node scripts/generate_topic.js --id "abc123"       # 指定 video_id
+ *   node scripts/generate_topic.js --deploy            # 生成后 rsync 到 ali
+ *
+ * 输出: output/cover.png, output/xiaohongshu.md, output/wechat.md, output/weibo.md
+ */
+
+const { spawn, execSync } = require('child_process');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const OUTPUT = path.join(ROOT, 'output');
+const PORT = 9885;
+const CHROME_PORT = 9464;
+
+// ─── CLI 参数解析 ───
+const args = process.argv.slice(2);
+const getArg = (name) => {
+  const i = args.indexOf(name);
+  return i >= 0 && i + 1 < args.length ? args[i + 1] : null;
+};
+const hasFlag = (name) => args.includes(name);
+
+const topicKeyword = getArg('--topic');
+const videoId = getArg('--id');
+const doDeploy = hasFlag('--deploy');
+
+if (hasFlag('--help')) {
+  console.log(`用法: node scripts/generate_topic.js [--topic "关键词"] [--id "video_id"] [--deploy]`);
+  process.exit(0);
+}
+
+// ─── Step 1: 从 mmr 读数据 ───
+async function fetchSourceData() {
+  console.log('\n[Step 1] 从监控数据库读取素材...');
+
+  let whereClause = `v.ai_summary IS NOT NULL AND v.ai_summary != ''`;
+  if (videoId) {
+    whereClause += ` AND v.video_id = '${videoId}'`;
+  } else if (topicKeyword) {
+    whereClause += ` AND (v.title LIKE '%${topicKeyword}%' OR v.ai_summary LIKE '%${topicKeyword}%')`;
+  }
+
+  // 写临时 Python 脚本到本地，scp 到 mmr 执行，避免 SSH 转义地狱
+  const pyScript = `import sqlite3, json, sys
+conn = sqlite3.connect("/Users/gengyu/code/youtube-news-monitor/data/youtube_news.db")
+conn.row_factory = sqlite3.Row
+cur = conn.cursor()
+cur.execute("""
+  SELECT v.video_id, v.title, v.ai_summary, v.key_points, v.published_at,
+         c.name as channel_name,
+         (SELECT t.clean_text FROM transcripts t WHERE t.video_id = v.video_id) as transcript
+  FROM videos v
+  JOIN channels c ON v.source_id = c.source_id
+  WHERE ${whereClause}
+  ORDER BY v.published_at DESC
+  LIMIT 1
+""")
+row = cur.fetchone()
+conn.close()
+if not row:
+    print(json.dumps({"error": "no matching video found"}))
+    sys.exit(0)
+d = dict(row)
+if d.get("transcript") and len(d["transcript"]) > 4000:
+    d["transcript"] = d["transcript"][:4000]
+print(json.dumps(d, ensure_ascii=False))
+`;
+
+  const tmpScript = path.join('/tmp', `bs_query_${Date.now()}.py`);
+  fs.writeFileSync(tmpScript, pyScript);
+
+  try {
+    execSync(`scp -q ${tmpScript} mmr:/tmp/_bs_query.py`, { timeout: 10000 });
+    const result = execSync(`ssh mmr 'python3 /tmp/_bs_query.py && rm -f /tmp/_bs_query.py'`, {
+      encoding: 'utf-8',
+      timeout: 15000
+    }).trim();
+    fs.unlinkSync(tmpScript);
+
+    const data = JSON.parse(result);
+    if (data.error) {
+      console.error(`[Step 1] 错误: ${data.error}`);
+      process.exit(1);
+    }
+
+    console.log(`[Step 1] 选中: ${data.title}`);
+    console.log(`[Step 1] 频道: ${data.channel_name} | 摘要: ${(data.ai_summary || '').length} 字 | 转录: ${(data.transcript || '').length} 字`);
+    return data;
+  } catch (err) {
+    try { fs.unlinkSync(tmpScript); } catch (e) {}
+    throw err;
+  }
+}
+
+// ─── Step 2: LLM 生成文案 ───
+async function generateContent(source) {
+  console.log('\n[Step 2] 调用 LLM 生成文案...');
+
+  // 读取 API key
+  const envContent = execSync(`ssh mmr 'cat /Users/gengyu/code/youtube-news-monitor/.env'`, {
+    encoding: 'utf-8',
+    timeout: 10000
+  });
+  const apiKey = envContent.match(/SILICONFLOW_API_KEY=(.+)/)?.[1]?.trim();
+  const apiBase = envContent.match(/SILICONFLOW_API_BASE_URL=(.+)/)?.[1]?.trim() || 'https://api.siliconflow.cn/v1';
+  const model = envContent.match(/SILICONFLOW_MODEL=(.+)/)?.[1]?.trim() || 'Qwen/Qwen2.5-7B-Instruct';
+
+  if (!apiKey) {
+    console.error('[Step 2] 未找到 SILICONFLOW_API_KEY');
+    process.exit(1);
+  }
+
+  const transcript = source.transcript
+    ? `\n\n【视频转录节选】\n${source.transcript}`
+    : '';
+
+  const prompt = `你是一个中文自媒体爆款写手，专注 AI/科技领域。
+
+以下是一条 YouTube 视频的信息：
+【标题】${source.title}
+【频道】${source.channel_name}
+【AI 摘要】${source.ai_summary}
+【要点】${source.key_points || '无'}${transcript}
+
+请基于以上素材，用"四步爆款公式"生成以下内容：
+
+## 四步公式
+1. **悬念钩子**：制造认知反差，戳痛点，让人忍不住点进来
+2. **剥开公关**：用大白话说清楚到底怎么回事，泼冷水、讲实话
+3. **交付实操**：给读者一个现在就能去试的动作
+4. **老手避坑**：实用的坑和合规提醒
+
+## 输出要求
+返回严格 JSON（不要 markdown 代码块），格式如下：
+{
+  "badge": "实测爆料",
+  "title_lines": [
+    "便宜 15 倍？",
+    "DeepSeek 新版",
+    "终端操控暴涨",
+    "但老外发现了",
+    "一个“猫腻”"
+  ],
+  "highlight_words": ["DeepSeek", "15", "猫腻"],
+  "xiaohongshu": "小红书图文正文。800-1200字。标题用emoji开头。结尾带5-8个标签 #AI #科技 等",
+  "wechat": "公众号文章。1200-2000字。开头用悬念钩子，结尾引导关注。段落间用空行分隔",
+  "weibo": "微博短评。200-300字。犀利观点，带话题标签 #话题#"
+}
+
+## 标题设计规则（严格遵守！）
+- title_lines 必须是 4 到 5 个字符串组成的数组
+- **单行长度严格限制**：每行最多 5 到 7 个中文字符（含标点）。切勿超长！
+- highlight_words：选 1 到 3 个最吸睛的词（如产品名、核心数字、反差词），会自动生成荧光笔高亮
+- 标题要有悬念感、冲突感，让人想点进来
+
+直接输出纯 JSON，不要包含任何 markdown 标记或解释。`;
+
+  const body = JSON.stringify({
+    model,
+    messages: [{ role: 'user', content: prompt }],
+    temperature: 0.75,
+    max_tokens: 4000
+  });
+
+  const url = `${apiBase}/chat/completions`;
+  console.log(`[Step 2] 调用 ${model}...`);
+
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    },
+    body
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    console.error(`[Step 2] API 错误 ${resp.status}: ${errText}`);
+    process.exit(1);
+  }
+
+  const result = await resp.json();
+  const raw = result.choices?.[0]?.message?.content?.trim();
+  if (!raw) {
+    console.error('[Step 2] LLM 返回为空');
+    process.exit(1);
+  }
+
+  // 清理 markdown 代码块包裹
+  let jsonStr = raw;
+  if (jsonStr.startsWith('```')) {
+    jsonStr = jsonStr.replace(/^```\w*\n?/, '').replace(/\n?```$/, '');
+  }
+
+  let content;
+  try {
+    content = JSON.parse(jsonStr);
+  } catch (e) {
+    console.error('[Step 2] LLM 输出无法解析为 JSON:');
+    console.error(jsonStr.substring(0, 500));
+    // 写入临时文件方便调试
+    fs.writeFileSync(path.join(OUTPUT, 'llm_raw.txt'), raw);
+    process.exit(1);
+  }
+
+  const lines = content.title_lines || content.cover_title?.lines || [source.title];
+  console.log('[Step 2] 文案生成完成');
+  console.log(`[Step 2] 封面标题行数: ${lines.length}`);
+  return content;
+}
+
+// ─── Step 3: 渲染封面图 ───
+async function renderCover(coverData) {
+  console.log('\n[Step 3] 渲染封面卡片...');
+
+  return new Promise((resolve, reject) => {
+    // 启动本地 HTTP 服务
+    const server = http.createServer((req, res) => {
+      const safePath = path.normalize(decodeURIComponent(req.url.split('?')[0].split('#')[0]));
+      const fullPath = path.join(ROOT, safePath === '/' ? 'topic_template.html' : safePath);
+      if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+        const ext = path.extname(fullPath).toLowerCase();
+        const mime = {
+          '.html': 'text/html; charset=utf-8',
+          '.css': 'text/css',
+          '.js': 'application/javascript',
+          '.png': 'image/png',
+          '.jpg': 'image/jpeg',
+          '.svg': 'image/svg+xml'
+        }[ext] || 'application/octet-stream';
+        res.writeHead(200, { 'Content-Type': mime });
+        fs.createReadStream(fullPath).pipe(res);
+      } else {
+        res.writeHead(404);
+        res.end();
+      }
+    });
+
+    server.listen(PORT, async () => {
+      const userDataDir = path.join('/tmp', `chrome_topic_${Date.now()}`);
+      const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
+        '--headless',
+        `--remote-debugging-port=${CHROME_PORT}`,
+        `--user-data-dir=${userDataDir}`,
+        '--window-size=1200,1600',
+        '--no-first-run',
+        '--disable-gpu',
+        'about:blank'
+      ]);
+
+      const cleanup = () => {
+        try { chrome.kill(); } catch (e) {}
+        try { server.close(); } catch (e) {}
+        try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch (e) {}
+      };
+
+      setTimeout(async () => {
+        try {
+          const resp = await fetch(`http://127.0.0.1:${CHROME_PORT}/json`);
+          const tabs = await resp.json();
+          const tab = tabs.find(t => t.type === 'page') || tabs[0];
+          const ws = new WebSocket(tab.webSocketDebuggerUrl);
+
+          let msgId = 1;
+          const send = (method, params = {}) => new Promise((resolve, reject) => {
+            const id = msgId++;
+            const timer = setTimeout(() => reject(new Error(`Timeout: ${method}`)), 12000);
+            const handler = (event) => {
+              const d = JSON.parse(event.data);
+              if (d.id === id) {
+                clearTimeout(timer);
+                ws.removeEventListener('message', handler);
+                resolve(d.result);
+              }
+            };
+            ws.addEventListener('message', handler);
+            ws.send(JSON.stringify({ id, method, params }));
+          });
+
+          ws.onopen = async () => {
+            try {
+              await send('Page.enable');
+
+              // 把封面数据编码到 URL hash
+              const hashData = encodeURIComponent(JSON.stringify(coverData));
+              const url = `http://127.0.0.1:${PORT}/topic_template.html#${hashData}`;
+
+              await send('Page.navigate', { url });
+              await new Promise(r => setTimeout(r, 1000));
+
+              // 获取卡片真实坐标
+              const evalRes = await send('Runtime.evaluate', {
+                expression: `(() => {
+                  const r = document.getElementById('card').getBoundingClientRect();
+                  return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) };
+                })()`,
+                returnByValue: true
+              });
+              const rect = evalRes?.result?.value || { x: 0, y: 0, width: 390, height: 520 };
+
+              const shot = await send('Page.captureScreenshot', {
+                format: 'png',
+                clip: { ...rect, scale: 3 }
+              });
+
+              const outPath = path.join(OUTPUT, 'cover.png');
+              fs.writeFileSync(outPath, Buffer.from(shot.data, 'base64'));
+              const sz = (fs.statSync(outPath).size / 1024).toFixed(1);
+              console.log(`[Step 3] 封面已保存: ${outPath} (${sz} KB)`);
+
+              cleanup();
+              resolve(outPath);
+            } catch (err) {
+              cleanup();
+              reject(err);
+            }
+          };
+
+          ws.onerror = (err) => {
+            cleanup();
+            reject(err);
+          };
+        } catch (err) {
+          cleanup();
+          reject(err);
+        }
+      }, 1500);
+    });
+  });
+}
+
+// ─── Step 4: 输出文案包 ───
+function writeOutput(content, source) {
+  console.log('\n[Step 4] 输出文案包...');
+
+  fs.mkdirSync(OUTPUT, { recursive: true });
+
+  // 小红书
+  const xhsPath = path.join(OUTPUT, 'xiaohongshu.md');
+  fs.writeFileSync(xhsPath, content.xiaohongshu || '');
+  console.log(`[Step 4] 小红书: ${xhsPath}`);
+
+  // 公众号
+  const wxPath = path.join(OUTPUT, 'wechat.md');
+  fs.writeFileSync(wxPath, content.wechat || '');
+  console.log(`[Step 4] 公众号: ${wxPath}`);
+
+  // 微博
+  const wbPath = path.join(OUTPUT, 'weibo.md');
+  fs.writeFileSync(wbPath, content.weibo || '');
+  console.log(`[Step 4] 微博: ${wbPath}`);
+
+  // 元信息
+  const meta = {
+    generated_at: new Date().toISOString(),
+    source_title: source.title,
+    source_channel: source.channel_name,
+    source_video_id: source.video_id
+  };
+  fs.writeFileSync(path.join(OUTPUT, 'meta.json'), JSON.stringify(meta, null, 2));
+  console.log(`[Step 4] 元信息: output/meta.json`);
+}
+
+// ─── 主流程 ───
+async function main() {
+  console.log('═══════════════════════════════════════════');
+  console.log('  半山有间铺 · 爆款图文一键生成器');
+  console.log('═══════════════════════════════════════════');
+
+  // Step 1
+  const source = await fetchSourceData();
+
+  // Step 2
+  const content = await generateContent(source);
+
+  // Step 3
+  const lines = content.title_lines || content.cover_title?.lines || [source.title];
+  const coverData = {
+    badge: content.badge || content.cover_title?.badge || '实测爆料',
+    lines: lines,
+    highlights: content.highlight_words || []
+  };
+  await renderCover(coverData);
+
+  // Step 4
+  writeOutput(content, source);
+
+  // 可选部署
+  if (doDeploy) {
+    console.log('\n[Deploy] 同步到生产服务器...');
+    execSync('rsync -avz output/ ali:/root/docker/nginx/www/ai/banshan-pu/output/', {
+      cwd: ROOT,
+      stdio: 'inherit'
+    });
+    console.log('[Deploy] 完成');
+  }
+
+  console.log('\n═══════════════════════════════════════════');
+  console.log('  ✅ 全部完成！检查 output/ 目录');
+  console.log('═══════════════════════════════════════════');
+  console.log('\n文件清单:');
+  console.log('  📸 output/cover.png      — 封面卡片 (1170×1560)');
+  console.log('  📕 output/xiaohongshu.md — 小红书文案');
+  console.log('  📗 output/wechat.md      — 公众号文章');
+  console.log('  📘 output/weibo.md       — 微博短评');
+  console.log('  📋 output/meta.json      — 源视频元信息');
+}
+
+main().catch(err => {
+  console.error('\n❌ 生成失败:', err.message || err);
+  process.exit(1);
+});

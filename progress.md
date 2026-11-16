@@ -318,3 +318,25 @@
 - `export/topic_deepseek.png`: 产出 1170×1560 超高清封面实图。
 - `progress.md`: 追加本轮 DeepSeek 实战生成交付记录。
 - 回滚方式：执行 `git checkout HEAD~1`。
+
+## 2026-11-16 - Task: 实现一键批量生产爆款图文单命令流水线 scripts/generate_topic.js
+
+### What was done
+- 交付一键生成流水线脚本 `scripts/generate_topic.js` 与动态卡片模板 `topic_template.html`：
+  - **Step 1 素材抓取**：跨机只读查询 Mac Mini 监控 SQLite 数据库（支持 `--topic` 关键词过滤、`--id` 定向查询或最新视频自动获取）。
+  - **Step 2 爆款文案与视觉结构生成**：调用 SiliconFlow Qwen 大模型，执行“四步爆款公式”（悬念钩子、剥开公关、交付实操、老手避坑），并同时解耦输出吸睛标题行与荧光高亮词。
+  - **Step 3 无头浏览器渲染出图**：本地动态启动 Chrome CDP，注入 `--window-size=1200,1600` 与真实元素 `getBoundingClientRect()` 抓取，精准渲染 1170×1560 高清海报封面。
+  - **Step 4 多平台文案打包**：输出 `output/cover.png`、`output/xiaohongshu.md`、`output/wechat.md`、`output/weibo.md` 与 `output/meta.json`。
+- 新增管道使用文档 `docs/GENERATE_TOPIC_PIPELINE.md`。
+
+### Testing
+- Anthropic 视频端到端测试：`node scripts/generate_topic.js --topic "Claude"` 验证成功，耗时约 25 秒，产出高清卡片与全套文案。
+- DeepSeek 视频端到端测试：`node scripts/generate_topic.js --topic "DeepSeek"` 验证成功，输出文件规范且视觉排版完美对齐。
+- 视觉与边界验证：通过 PIL 验证图片尺寸精准为 1170×1560，自动换行与字号弹性缩放工作正常，底部品牌与提示栏完整显示。
+
+### Notes
+- `scripts/generate_topic.js`: 核心流水线脚本（支持参数抓取、LLM重写、CDP截图与可选一键部署）。
+- `topic_template.html`: 动态大字海报模板（包含 DOM 级高亮分词解析与自适应字号收敛）。
+- `docs/GENERATE_TOPIC_PIPELINE.md`: 流水线工具完整使用文档。
+- `progress.md`: 追加本轮任务记录。
+- 回滚方式：执行 `git checkout HEAD~1`。

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic Cover Template</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: transparent;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "STKaiti", "KaiTi", "Songti SC", serif;
+  }
+
+  /* 3:4 竖屏标准卡片画布 (1170 x 1560) */
+  .card-wrap {
+    width: 390px;
+    height: 520px;
+    background: #faf4f0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 38px 30px 32px;
+  }
+
+  .card-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 12% 18%, rgba(255,255,255,0.75) 0%, transparent 60%),
+                radial-gradient(circle at 88% 82%, rgba(255,230,220,0.45) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .card-top {
+    position: absolute;
+    top: 24px;
+    left: 30px;
+    right: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    color: #a87968;
+    text-transform: uppercase;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  }
+  .card-top .badge {
+    background: #f0e1d8;
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: #b84332;
+    font-weight: 800;
+  }
+
+  .title-box {
+    position: relative;
+    z-index: 2;
+    font-size: 36px;
+    line-height: 1.34;
+    font-weight: 800;
+    color: #b84332;
+    letter-spacing: 0.2px;
+    word-break: break-all;
+    overflow: hidden;
+    max-height: 300px;
+    font-family: "STKaiti", "KaiTi", "Songti SC", "PingFang SC", serif;
+  }
+
+  .title-line {
+    display: block;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .hl {
+    position: relative;
+    display: inline-block;
+    padding: 0 4px;
+    color: #b84332;
+  }
+  .hl::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 4px;
+    height: 18px;
+    background: rgba(255, 82, 168, 0.42);
+    border-radius: 3px;
+    z-index: -1;
+    transform: rotate(-0.5deg);
+  }
+  .hl.yellow::after {
+    background: rgba(254, 222, 85, 0.7);
+    height: 18px;
+  }
+
+  .en {
+    font-family: "SF Pro Display", -apple-system, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .card-foot {
+    position: absolute;
+    bottom: 24px;
+    left: 30px;
+    right: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px dashed #eedacf;
+    padding-top: 14px;
+    font-size: 11px;
+    color: #9c6c5b;
+  }
+  .card-foot .brand {
+    font-weight: 700;
+    color: #b84332;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .card-foot .brand::before {
+    content: "";
+    width: 6px; height: 6px;
+    background: #b84332;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .card-foot .hint {
+    color: #a87968;
+    font-size: 10.5px;
+  }
+</style>
+</head>
+<body>
+<div class="card-wrap" id="card">
+  <div class="card-top">
+    <span>AI INSIDER · 深度图文</span>
+    <span class="badge" id="badge">实测爆料</span>
+  </div>
+  <div class="title-box" id="titleBox"></div>
+  <div class="card-foot">
+    <div class="brand">半山有间铺</div>
+    <div class="hint">左滑看完整拆解与避坑 ➔</div>
+  </div>
+</div>
+
+<script>
+  // 从 URL hash 读取 JSON 数据，渲染标题
+  try {
+    const data = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    if (data.badge) document.getElementById('badge').textContent = data.badge;
+
+    const titleBox = document.getElementById('titleBox');
+    const highlights = (data.highlights || []).filter(Boolean);
+    const colors = ['pink', 'yellow', 'pink'];
+
+    (data.lines || []).forEach(line => {
+      const span = document.createElement('span');
+      span.className = 'title-line';
+
+      if (typeof line === 'string') {
+        const hlPattern = highlights.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter(Boolean).join('|');
+        const pattern = hlPattern ? `(${hlPattern}|[a-zA-Z0-9\\.\\-\\+]+)` : `([a-zA-Z0-9\\.\\-\\+]+)`;
+        const regex = new RegExp(pattern, 'g');
+        let lastIdx = 0;
+        let match;
+
+        while ((match = regex.exec(line)) !== null) {
+          if (match.index > lastIdx) {
+            span.appendChild(document.createTextNode(line.substring(lastIdx, match.index)));
+          }
+          const text = match[0];
+          const isHl = highlights.some(h => h.toLowerCase() === text.toLowerCase());
+          const isEn = /^[a-zA-Z0-9\.\-\+]+$/.test(text);
+
+          const s = document.createElement('span');
+          if (isHl) {
+            const hlIdx = highlights.findIndex(h => h.toLowerCase() === text.toLowerCase());
+            s.className = 'hl' + (colors[hlIdx % colors.length] === 'yellow' ? ' yellow' : '');
+          }
+          if (isEn) s.classList.add('en');
+          s.textContent = text;
+          span.appendChild(s);
+          lastIdx = regex.lastIndex;
+        }
+        if (lastIdx < line.length) {
+          span.appendChild(document.createTextNode(line.substring(lastIdx)));
+        }
+      } else {
+        const items = Array.isArray(line) ? line : [line];
+        items.forEach(seg => {
+          if (typeof seg === 'string') {
+            span.appendChild(document.createTextNode(seg));
+          } else if (typeof seg === 'object' && seg !== null) {
+            const s = document.createElement('span');
+            if (seg.en) s.classList.add('en');
+            if (seg.hl) {
+              const hl = document.createElement('span');
+              hl.className = 'hl' + (seg.color === 'yellow' ? ' yellow' : '');
+              if (seg.en) hl.classList.add('en');
+              hl.textContent = seg.text || '';
+              span.appendChild(hl);
+            } else {
+              s.textContent = seg.text || '';
+              span.appendChild(s);
+            }
+          }
+        });
+      }
+
+      titleBox.appendChild(span);
+    });
+  } catch (e) {
+    document.getElementById('titleBox').textContent = 'DATA ERROR: ' + e.message;
+  }
+
+  // 自动缩放：如果标题溢出高度或宽度，缩小字号
+  requestAnimationFrame(() => {
+    const box = document.getElementById('titleBox');
+    const maxH = 290;
+    const maxW = 330;
+    let fontSize = 36;
+    while ((box.scrollHeight > maxH || box.scrollWidth > maxW) && fontSize > 20) {
+      fontSize -= 1;
+      box.style.fontSize = fontSize + 'px';
+    }
+  });
+</script>
+</body>
+</html>
