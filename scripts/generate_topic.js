@@ -398,7 +398,7 @@ async function main() {
   // 可选部署
   if (doDeploy) {
     console.log('\n[Deploy] 同步到生产服务器...');
-    execSync('rsync -avz output/ ali:/root/docker/nginx/www/ai/banshan-pu/output/', {
+    execSync('rsync -avz output/ ali:/root/docker/nginx/www/ai/banshan-topic/output/', {
       cwd: ROOT,
       stdio: 'inherit'
     });
