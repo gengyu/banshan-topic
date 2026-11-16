@@ -365,3 +365,24 @@
 - `/Users/gengyu/code/banshan-topic`: 真实物理目录更名完成，保留 `/Users/gengyu/code/banshan-pu` 兼容软链接。
 - `progress.md`: 追加本轮清理更名记录。
 - 回滚方式：如需恢复旧版系统，执行 `git checkout v1.0-legacy-archive`；如需恢复原目录名，执行 `rm /Users/gengyu/code/banshan-pu && mv /Users/gengyu/code/banshan-topic /Users/gengyu/code/banshan-pu`。
+
+## 2026-11-16 - Task: 彻底删除旧目录 banshan-pu 及软链接，完成全栈硬切换
+
+### What was done
+- 本地彻底删除旧目录与软链接：移除 `/Users/gengyu/code/banshan-pu`，全机唯一留存真实目录 `/Users/gengyu/code/banshan-topic`。
+- 线上服务器彻底切换：
+  - 移除阿里云上的 `banshan-topic` 软链接。
+  - 将原物理目录 `/root/docker/nginx/www/ai/banshan-pu` 重命名为 `/root/docker/nginx/www/ai/banshan-topic`。
+  - 通过 `rsync --delete` 将本地精简后状态全量镜像同步至线上，旧资产完全移除。
+  - 同步更新 Nginx 配置 `/root/docker/nginx/conf.d/ai.conf`，将路由规则更新为 `/banshan-topic/` 并热重载 Nginx。
+- 全链路上线核验：`https://ai.midtell.com/banshan-topic/output/cover.png` 返回 HTTP 200 OK。
+
+### Testing
+- 本地校验：仅存 `/Users/gengyu/code/banshan-topic` 实体目录，无任何软链接。
+- 远端目录校验：`ssh ali` 确认 `/root/docker/nginx/www/ai/banshan-topic` 为实体目录，`banshan-pu` 已不存在。
+- 访问校验：`curl -sI https://ai.midtell.com/banshan-topic/output/cover.png` 返回 HTTP 200 OK。
+
+### Notes
+- `/Users/gengyu/code/banshan-topic`: 唯一本地工作目录。
+- `progress.md`: 追加本轮硬切换记录。
+- 回滚方式：如需恢复旧目录名，执行 `mv /Users/gengyu/code/banshan-topic /Users/gengyu/code/banshan-pu`。
