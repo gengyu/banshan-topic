@@ -340,3 +340,28 @@
 - `docs/GENERATE_TOPIC_PIPELINE.md`: 流水线工具完整使用文档。
 - `progress.md`: 追加本轮任务记录。
 - 回滚方式：执行 `git checkout HEAD~1`。
+
+## 2026-11-16 - Task: 项目精简重构并更名为 banshan-topic (半山图文)
+
+### What was done
+- 创建永久归档标签 `v1.0-legacy-archive`，完整保留旧版多比例卡片与历史代码。
+- 全量清理与当前爆款图文无关的历史文件与目录：
+  - 清理旧版展示与分析页：`index.html`、`preview.html`、`news.html`、`workflow-analysis.html`、`ARTICLE.md`。
+  - 清理旧版前端静态资源与脚本：`assets/` 全目录、`scripts/render_cards.js`。
+  - 清理旧版静态测试模板与导出：`topic.html`、`topic_deepseek.html`、`export/` 全目录。
+- 重写 `README.md`，聚焦 `banshan-topic` 单命令流水线使用说明与极简架构。
+- 完成目录重命名：将 `/Users/gengyu/code/banshan-pu` 正式重命名为 `/Users/gengyu/code/banshan-topic`，并保留无缝兼容软链接；同时在阿里云生产服务器建立同名软链接 `ali:/root/docker/nginx/www/ai/banshan-topic`。
+- 更新 `scripts/generate_topic.js` 的生产同步目标为 `banshan-topic`。
+
+### Testing
+- Git 归档验证：确认 tag `v1.0-legacy-archive` 已打并可随时秒级回滚。
+- 文件目录校验：当前根目录下仅保留核心流水线文件（`scripts/generate_topic.js`、`topic_template.html`、`docs/`、`output/` 等）。
+- 功能执行验证：在新路径 `/Users/gengyu/code/banshan-topic` 下执行 `node scripts/generate_topic.js --help` 正常退出（code 0）。
+- 生产环境同步校验：`ssh ali` 确认软链接 `banshan-topic -> banshan-pu` 创建生效。
+
+### Notes
+- `README.md`: 重构为 banshan-topic 专有文档。
+- `scripts/generate_topic.js`: 更新生产部署目录路径。
+- `/Users/gengyu/code/banshan-topic`: 真实物理目录更名完成，保留 `/Users/gengyu/code/banshan-pu` 兼容软链接。
+- `progress.md`: 追加本轮清理更名记录。
+- 回滚方式：如需恢复旧版系统，执行 `git checkout v1.0-legacy-archive`；如需恢复原目录名，执行 `rm /Users/gengyu/code/banshan-pu && mv /Users/gengyu/code/banshan-topic /Users/gengyu/code/banshan-pu`。
