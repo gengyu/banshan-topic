@@ -53,12 +53,12 @@ async function fetchSourceData() {
   }
 
   // 写临时 Python 脚本到本地，scp 到 mmr 执行，避免 SSH 转义地狱
-  const pyScript = `import sqlite3, json, sys
+  const pyScript = `import sqlite3, json, sys, subprocess
 conn = sqlite3.connect("/Users/gengyu/code/youtube-news-monitor/data/youtube_news.db")
 conn.row_factory = sqlite3.Row
 cur = conn.cursor()
 cur.execute("""
-  SELECT v.video_id, v.title, v.ai_summary, v.key_points, v.published_at,
+  SELECT v.video_id, v.title, v.ai_summary, v.key_points, v.published_at, v.created_at,
          c.name as channel_name,
          (SELECT t.clean_text FROM transcripts t WHERE t.video_id = v.video_id) as transcript
   FROM videos v
@@ -73,6 +73,24 @@ if not row:
     print(json.dumps({"error": "no matching video found"}))
     sys.exit(0)
 d = dict(row)
+
+# 动态精准补齐发布时间
+pub = (d.get("published_at") or "").strip()
+if not pub or len(pub) < 8:
+    try:
+        out = subprocess.check_output(
+            ["/opt/homebrew/bin/yt-dlp", "--no-warnings", "--print", "upload_date", f"https://www.youtube.com/watch?v={d['video_id']}"],
+            timeout=8, text=True
+        ).strip()
+        if len(out) == 8 and out.isdigit():
+            pub = f"{out[:4]}-{out[4:6]}-{out[6:8]}"
+    except Exception:
+        pass
+if not pub or len(pub) < 8:
+    created = (d.get("created_at") or "").strip()
+    pub = created[:10] if created else "2026-11-16"
+d["published_date"] = pub
+
 if d.get("transcript") and len(d["transcript"]) > 4000:
     d["transcript"] = d["transcript"][:4000]
 print(json.dumps(d, ensure_ascii=False))
@@ -131,12 +149,14 @@ async function generateContent(source) {
 
 【素材标题】${source.title}
 【发布主体】${source.channel_name}
+【发布/监控时间】${source.published_date}（基准年份：2026年）
 【AI 摘要】${source.ai_summary}
 【内容节选】${transcript}
 
 ## ⚠️ 绝对红线（严格遵守）：
 - 严禁使用营销煽动词（如“震惊”、“猫腻”、“惊呆了”、“别高兴太早”、“彻底炸锅”等）。
 - 严禁凭空捏造假数据或虚假剧情。
+- 【时间真实性准则】：本素材记录的是 2026 年最新前沿行业事件。素材节选中出现的“2023”、“2024”、“2025”均为视频作者回顾历史演进的参照物（例如“早在 2023 年模型还不会做四位数加法...”）。事实快讯的时间必须严格锁定事件真实发生的 2026 年（如 2026年11月），严禁将历史参照年份误当作事件发生时间！
 - 各字段必须填充你完整撰写的内容，绝不能返回占位符或描述说明！
 
 ## 参考范本（严格对照这种严肃、结构化、参数翔实的情报内参风格）：
