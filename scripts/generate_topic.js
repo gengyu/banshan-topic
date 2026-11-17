@@ -48,8 +48,8 @@ async function fetchSourceData() {
   } else if (topicKeyword) {
     whereClause += ` AND (v.title LIKE '%${topicKeyword}%' OR v.ai_summary LIKE '%${topicKeyword}%')`;
   } else {
-    // 默认选取有实际字幕转录且字数充足的视频，确保内容详实有料
-    whereClause += ` AND (SELECT length(t.clean_text) FROM transcripts t WHERE t.video_id = v.video_id) > 500`;
+    // 默认选取字幕长度充足的高密度视频（>2500字），过滤掉1分钟营销宣传短片
+    whereClause += ` AND (SELECT length(t.clean_text) FROM transcripts t WHERE t.video_id = v.video_id) > 2500`;
   }
 
   // 写临时 Python 脚本到本地，scp 到 mmr 执行，避免 SSH 转义地狱
@@ -115,7 +115,8 @@ async function generateContent(source) {
   });
   const apiKey = envContent.match(/SILICONFLOW_API_KEY=(.+)/)?.[1]?.trim();
   const apiBase = envContent.match(/SILICONFLOW_API_BASE_URL=(.+)/)?.[1]?.trim() || 'https://api.siliconflow.cn/v1';
-  const model = envContent.match(/SILICONFLOW_MODEL=(.+)/)?.[1]?.trim() || 'Qwen/Qwen2.5-7B-Instruct';
+  // 生产级爆款图文需要顶级垂直思考与写作能力，默认采用 DeepSeek-V3，支持 CLI --model 覆盖
+  const model = getArg('--model') || 'deepseek-ai/DeepSeek-V3';
 
   if (!apiKey) {
     console.error('[Step 2] 未找到 SILICONFLOW_API_KEY');
@@ -126,44 +127,59 @@ async function generateContent(source) {
     ? `\n\n【视频转录节选】\n${source.transcript}`
     : '';
 
-  const prompt = `你是一个中文自媒体爆款写手，专注 AI/科技领域。
+  const prompt = `你是一位拥有 10 年大模型算法与全栈工程经验的科技产业首席主笔。你的文章以“刺破公关泡沫、技术下钻硬核、算清真实账目、交付极客实操”闻名，深受一线工程师和高阶极客的推崇。
 
-以下是一条 YouTube 视频的信息：
+以下是一期技术视频的信源素材：
 【标题】${source.title}
 【频道】${source.channel_name}
 【AI 摘要】${source.ai_summary}
 【要点】${source.key_points || '无'}${transcript}
 
-请基于以上素材，用"四步爆款公式"生成以下内容：
+请基于上述素材，按照“四步爆款黄金骨架”生成垂直深度极高、干货拉满的图文包。
 
-## 四步公式
-1. **悬念钩子**：制造认知反差，戳痛点，让人忍不住点进来
-2. **剥开公关**：用大白话说清楚到底怎么回事，泼冷水、讲实话
-3. **交付实操**：给读者一个现在就能去试的动作
-4. **老手避坑**：实用的坑和合规提醒
+## ⚠️ 严禁使用的外行套话（负向约束）
+- 严禁空泛抒情和无意义填充词（如“🌟你会发现”、“🔍让我们揭开幕后秘密”、“究竟怎么回事呢”、“快来看看吧”、“背后有惊喜”）。
+- 严禁单纯复读官方宣传稿或空洞反问，每一段都必须交付确定性的技术事实、参数对比、机制解析或工程建议。
+
+## 四步黄金骨架核心规范
+1. **【悬念钩子】**：
+   - 提取具体版本号、关键指标对比、或者打破直觉的技术反差（例如发版周期短却能力代差、参数未变却跑分暴涨）。
+2. **【剥开公关与硬核技术解构】**：
+   - 深入到底层机制：是模型底座更新、强化学习轨迹学习、自适应反馈、上下文窗口管理、还是外部工具链/Agent闭环？
+   - 算清一笔“真实账”（标价 vs 真实任务单价、Token消耗倍数、延迟吞吐、实测成功率与宣传基准落差）。
+3. **【交付实操（极客姿势）】**：
+   - 提供读者能马上落地的具体技术动作（如在 Cursor/终端中的配合参数、报错自动回传姿势、Prompt 控制技巧、或测试脚本）。
+4. **【老手避坑指南】**：
+   - 给出 2 条一线踩坑的真诚建议（如天价私有化硬件门槛、API 调优避坑、社区蒸馏预期、或场景失效边界）。
+
+## 标杆范文参考（请对照这种专业度与高信息密度）：
+《便宜 15 倍？DeepSeek 终端与代码能力暴涨，但老外实测发现了“猫腻”》
+“版本号只多了个 1017 后缀，发版只隔 5 周，外网为什么被逼疯？
+海外学者实测：接管 Bash 终端操控电脑能力暴涨。底层架构没改，纯靠自我反馈机制（Self-feedback）在轨迹里强化。
+但算一笔真实账：官方吹比 Claude Opus 便宜 15 倍（百万 Token 1 刀出头），实测解决同一个任务尝试与推理 Token 是 Opus 的 2~3 倍，单次任务真实成本便宜 5~7 倍！
+读者实操姿势：在 Cursor/终端中开启‘命令行报错自动回传’，让它读 Bash 报错闭环自我修复。
+避坑指南：别买多卡服务器本地私有化（跑满血版要天价），调用托管 API，等社区蒸馏到几十 G 再离线跑。”
 
 ## 输出要求
 返回严格 JSON（不要 markdown 代码块），格式如下：
 {
   "badge": "实测爆料",
   "title_lines": [
-    "便宜 15 倍？",
-    "DeepSeek 新版",
-    "终端操控暴涨",
-    "但老外发现了",
-    "一个“猫腻”"
+    "大字标题行1",
+    "大字标题行2",
+    "大字标题行3",
+    "大字标题行4"
   ],
-  "highlight_words": ["DeepSeek", "15", "猫腻"],
-  "xiaohongshu": "小红书图文正文。800-1200字。标题用emoji开头。结尾带5-8个标签 #AI #科技 等",
-  "wechat": "公众号文章。1200-2000字。开头用悬念钩子，结尾引导关注。段落间用空行分隔",
-  "weibo": "微博短评。200-300字。犀利观点，带话题标签 #话题#"
+  "highlight_words": ["核心词1", "核心词2"],
+  "xiaohongshu": "小红书图文正文。800-1200字。包含上述4步结构，分段清晰，带emoji与话题标签",
+  "wechat": "公众号长文。1200-2000字。深度技术解构，段落间空行，文末引导交流",
+  "weibo": "微博短评。200-300字。锋利洞察，带话题标签"
 }
 
 ## 标题设计规则（严格遵守！）
 - title_lines 必须是 4 到 5 个字符串组成的数组
-- **单行长度严格限制**：每行最多 5 到 7 个中文字符（含标点）。切勿超长！
-- highlight_words：选 1 到 3 个最吸睛的词（如产品名、核心数字、反差词），会自动生成荧光笔高亮
-- 标题要有悬念感、冲突感，让人想点进来
+- 每行最多 5 到 7 个中文字符宽（含标点）。切勿超长！
+- highlight_words：必须直接从你生成的 title_lines 中选取 1 到 3 个词（如技术名、核心数字、反差词），系统将为其自动添加荧光笔高亮。例如 title_lines 里有 "快10倍"，highlight_words 可以是 ["10倍"]。
 
 直接输出纯 JSON，不要包含任何 markdown 标记或解释。`;
 

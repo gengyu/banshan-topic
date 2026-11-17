@@ -406,3 +406,24 @@
 - `scripts/generate_topic.js`: 强化素材过滤规则与 JSON 容错。
 - `progress.md`: 追加本日实战记录。
 - 回滚方式：执行 `git checkout HEAD~1`。
+
+## 2026-11-17 - Task: 解决垂直深度不足问题（升级 DeepSeek-V3 引擎 + 深度信源过滤 + 工业级 Prompt）
+
+### What was done
+- **信源门槛大幅提升**：转录长度阈值提高至 `> 2500` 字，过滤掉无技术信息量的 1 分钟营销预告片，锁定高信息密度的一线评测与实验视频。
+- **写作引擎全面升级**：将文案生成模型由轻量级 7B 升级为顶级大模型 `deepseek-ai/DeepSeek-V3`，释放超强工程分析与行业洞察力。
+- **重构工业级 Prompt**：
+  - 注入“10年算法与工程首席主笔”人设，增加严苛负向约束（严禁空泛反问、空洞套话与单纯公关复读）。
+  - 强制四步要求：必须包含具体技术架构下钻、必须算清真实成本账（标价 vs 真实消耗、样本损耗率）、必须交付极客工程姿势（含代码或配置参数）、必须给出真实避坑警示。
+  - 增加封面高亮词闭环规则：强制从生成的标题中提取词汇，实现封面荧光笔视觉完美匹配。
+- **实战验证并上线**：生成 Anthropic 神经科学实验室物理硬件自动化专题（*AI models can now help run physical science experiments*），产出封面大图并同步部署至 `https://ai.midtell.com/banshan-topic/output/cover.png`。
+
+### Testing
+- 执行 `node scripts/generate_topic.js --deploy` 端到端完成，耗时约 35 秒，退出码 0。
+- 文本质量核验：微信与小红书正文全面具备深度技术拆解（MHS 标准、DAL 抽象层、实测对比表、Python SDK 注册代码、38% 样本报废率避坑警示）。
+- 视觉排版校验：1170×1560 封面标题“设备互语”与“80%”成功应用双色荧光高亮笔触。
+
+### Notes
+- `scripts/generate_topic.js`: 默认模型升级为 `deepseek-ai/DeepSeek-V3`，更新高深度 Prompt 与字数过滤。
+- `progress.md`: 追加本次深度优化记录。
+- 回滚方式：执行 `git checkout HEAD~1`。
