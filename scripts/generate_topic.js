@@ -176,22 +176,24 @@ async function generateContent(source) {
 返回严格 JSON（不要 markdown 代码块），各正文字段必须是你实际撰写的完整文本，格式如下：
 {
   "badge": "情报内参",
+  "eyebrow": "TOPIC INTELLIGENCE // 深度特刊",
   "title_lines": [
-    "封面大字第1行",
-    "封面大字第2行",
-    "封面大字第3行",
-    "封面大字第4行"
+    "封面大字第1行（核心主体与动向，如：Anthropic确认突破）",
+    "封面大字第2行（最抓人的数据与事实，如：AI开始自主研发AI）",
+    "封面大字第3行（关键参数或指标，如：跨越2倍安全阈值）",
+    "封面大字第4行（行业定局或拐点，如：AGI临界点提前至2027）"
   ],
-  "highlight_words": ["从title_lines中直接选取的词1", "词2"],
-  "wechat": "【必须完整撰写】微信公众号版完整情报内参（Markdown格式）。必须包含：1. 事实快讯（时间/主体/版本型号/核心技术目标）；2. 核心技术特性与规格参数表（标准Markdown表格，包含维度、特性、工程表现）；3. 研发背景与行业影响深挖；4. 工程建议与边界；5. 参考来源。",
-  "xiaohongshu": "【必须完整撰写】小红书图文版正文（带清晰emoji分类清单、参数要点整理、客观事实与5个专业标签）。",
+  "highlight_words": ["从title_lines中直接选取的1-3个核心关键词"],
+  "core_takeaway": "一句话精炼硬核结论（用于参数卡片底部的核心研判胶囊，客观、深刻、有洞察力）",
+  "wechat": "【必须完整撰写】微信公众号版完整情报内参（Markdown格式）。包含：1. 事实快讯；2. 核心技术特性与规格参数表；3. 研发背景与行业影响；4. 工程建议与边界；5. 参考来源。严禁在正文中输出类似'深挖'等无意义字样！",
+  "xiaohongshu": "【必须完整撰写】小红书高信噪比图文正文（约350-450字，具备极强阅读吸引力与极客干货深度）。必须包含：\n- 🚨 核心突变事实（直击最新线索）\n- 📊 核心技术规格速览（清单化关键数据对比）\n- 💡 底层发生了什么质变？（用通俗极客口吻透视本质）\n- ⚠️ 工程安全警示与边界（一线实操避坑）\n- 🏷️ 5个精准专业标签",
   "weibo": "【必须完整撰写】微博快讯短文（150-200字客观速报+核心规格提炼+专业话题）。"
 }
 
-## 封面标题规则
-- title_lines 必须是 4 到 5 个字符串组成的数组（严肃客观、事实感强）
-- 每行最多 5 到 7 个中文字符宽（含标点）。切勿超长！
-- highlight_words：必须直接从 title_lines 中选取 1 到 3 个核心词，系统会自动添加荧光高亮。
+## 封面标题黄金规则
+- title_lines 必须是 4 到 5 行字符串，每行控制在 6 到 9 个中文字符宽
+- 多使用硬核数字与动词（如 2倍、80%、2027、自研发、触发），拒绝空泛大词
+- highlight_words：直接从 title_lines 中选取，系统自动渲染荧光高亮笔触
 
 直接输出纯 JSON，不要包含任何 markdown 标记或解释。`;
 
@@ -288,22 +290,54 @@ function parseWechatSections(wechatMd) {
     sections.facts = factsMatch[1].replace(/^[•\-]\s*/gm, '').replace(/^\*(?!\*)\s*/gm, '').trim();
   }
 
-  // 3. Background
-  const bgMatch = wechatMd.match(/(?:##\s*研发背景与行业影响|【研发背景与行业影响】)\s*([\s\S]*?)(?=(?:##|【|$))/);
+  // 3. Background / 机制突破 / 行业影响
+  const bgMatch = wechatMd.match(/##\s*(?:研发背景|机制突破|行业影响|技术突破|背景深挖)[^\n]*\n([\s\S]*?)(?=\n##|$)/);
   if (bgMatch) {
-    sections.background = bgMatch[1].split('\n').map(l => l.trim()).filter(Boolean);
+    sections.background = bgMatch[1].split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length > 3 && !/^(深挖|背景|研发背景|行业影响|机制突破)$/.test(l));
   }
 
-  // 4. Boundaries
-  const boundMatch = wechatMd.match(/(?:##\s*工程建议与边界|【工程建议与边界】)\s*([\s\S]*?)(?=(?:##|【|$))/);
+  // 4. Boundaries / 工程边界 / 工程建议 / 安全边界
+  const boundMatch = wechatMd.match(/##\s*(?:工程边界|工程建议|安全边界|建议与边界|避坑警示)[^\n]*\n([\s\S]*?)(?=\n##|$)/);
   if (boundMatch) {
-    sections.boundaries = boundMatch[1].split('\n').map(l => l.trim()).filter(Boolean);
+    sections.boundaries = boundMatch[1].split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length > 3 && !/^(建议|工程建议|边界|安全边界)$/.test(l));
   }
 
-  // 5. Sources
-  const srcMatch = wechatMd.match(/(?:##\s*参考来源|【参考来源】)\s*([\s\S]*?)(?=(?:##|【|$))/);
+  // 5. Sources / 信源 / 参考来源
+  const srcMatch = wechatMd.match(/##\s*(?:参考来源|信源|参考信源|参考)[^\n]*\n([\s\S]*?)(?=\n##|$)/);
   if (srcMatch) {
-    sections.sources = srcMatch[1].split('\n').map(l => l.trim()).filter(Boolean);
+    sections.sources = srcMatch[1].split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length > 2);
+  }
+
+  // 6. Section-by-order 兜底：如果关键词正则遗漏，按 ## 顺序切分
+  const allSections = wechatMd.split(/\n(?=##\s+)/).map(s => s.trim()).filter(Boolean);
+  if (sections.background.length === 0 && allSections.length >= 3) {
+    const s3 = allSections[2].replace(/^##[^\n]+\n/, '').trim();
+    sections.background = s3.split('\n').map(l => l.trim()).filter(l => l.length > 3);
+  }
+  if (sections.boundaries.length === 0 && allSections.length >= 4) {
+    const s4 = allSections[3].replace(/^##[^\n]+\n/, '').trim();
+    sections.boundaries = s4.split('\n').map(l => l.trim()).filter(l => l.length > 3);
+  }
+  if (sections.sources.length === 0 && allSections.length >= 5) {
+    const s5 = allSections[4].replace(/^##[^\n]+\n/, '').trim();
+    sections.sources = s5.split('\n').map(l => l.trim()).filter(l => l.length > 2);
+  }
+
+  // 7. Core takeaway
+  const takeMatch = wechatMd.match(/(?:##\s*核心研判|【核心研判】)\s*([\s\S]*?)(?=(?:##|【|$))/);
+  if (takeMatch) {
+    sections.takeaway = takeMatch[1].replace(/^[•\-\*]\s*/gm, '').trim();
+  } else if (sections.background && sections.background.length > 0) {
+    const firstBg = sections.background.find(l => l.length > 15);
+    if (firstBg) {
+      sections.takeaway = firstBg.replace(/^[0-9]+[\.、]\s*/, '').replace(/^[•\-\*]\s*/, '').replace(/\*\*/g, '').trim();
+    }
   }
 
   return sections;
@@ -354,10 +388,27 @@ async function renderAllCards(cardsToRender) {
         try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch (e) {}
       };
 
-      setTimeout(async () => {
+      (async () => {
         try {
-          const resp = await fetch(`http://127.0.0.1:${CHROME_PORT}/json`);
-          const tabs = await resp.json();
+          // 循环重试探测 Chrome 端口，避免启动时延导致的连接拒绝
+          let tabs = null;
+          for (let attempt = 0; attempt < 20; attempt++) {
+            await new Promise(r => setTimeout(r, 300));
+            try {
+              const resp = await fetch(`http://127.0.0.1:${CHROME_PORT}/json`);
+              if (resp.ok) {
+                tabs = await resp.json();
+                if (Array.isArray(tabs) && tabs.length > 0) break;
+              }
+            } catch (ce) {
+              // 等待端口开放
+            }
+          }
+
+          if (!tabs || tabs.length === 0) {
+            throw new Error(`Chrome 无法在端口 ${CHROME_PORT} 就绪`);
+          }
+
           const tab = tabs.find(t => t.type === 'page') || tabs[0];
           const ws = new WebSocket(tab.webSocketDebuggerUrl);
 
@@ -427,7 +478,7 @@ async function renderAllCards(cardsToRender) {
           cleanup();
           reject(err);
         }
-      }, 1500);
+      })();
     });
   });
 }
@@ -439,17 +490,13 @@ function writeOutput(content, source) {
   fs.mkdirSync(OUTPUT, { recursive: true });
 
   // 小红书（结构化笔记文案 + 图文发布指引）
-  const xhsTitle = content.title_lines ? `${content.title_lines[0]}！附最新规格参数表` : `${source.title} · 规格参数表`;
-  const xhsContent = `📌 【小红书推荐标题】
-${xhsTitle}
-
-${content.xiaohongshu || ''}
-
-──────────────────────
-📸 【小红书配图指南 (按顺序上传 3 张)】:
-• 图 1: output/card_1_cover.png   (封面大字，抓眼球引流)
-• 图 2: output/card_2_spec.png    (事实快讯 + 核心技术特性与规格参数表)
-• 图 3: output/card_3_insight.png (研发背景深挖 + 工程建议与边界 + 参考来源)`;
+  let cleanXhs = (content.xiaohongshu || '').trim();
+  let titleHeader = '';
+  if (!cleanXhs.includes('【推荐标题】') && !cleanXhs.startsWith('📌')) {
+    const defaultTitle = content.title_lines ? `${content.title_lines[0]}！附最新规格参数表` : `${source.title} · 规格参数表`;
+    titleHeader = `📌 【小红书推荐标题】\n${defaultTitle}\n\n`;
+  }
+  const xhsContent = `${titleHeader}${cleanXhs}\n\n──────────────────────\n📸 【小红书配图指南 (按顺序上传 3 张)】:\n• 图 1: output/card_1_cover.png   (封面大字，抓眼球引流)\n• 图 2: output/card_2_spec.png    (事实快讯 + 核心技术特性与规格参数表)\n• 图 3: output/card_3_insight.png (研发背景深挖 + 工程建议与边界 + 参考来源)`;
 
   const xhsPath = path.join(OUTPUT, 'xiaohongshu.md');
   fs.writeFileSync(xhsPath, xhsContent);
@@ -466,14 +513,18 @@ ${content.xiaohongshu || ''}
   console.log(`[Step 4] 微博: ${wbPath}`);
 
   // 元信息
+  const parsed = parseWechatSections(content.wechat);
+  const takeaway = content.core_takeaway || parsed.takeaway || '';
   const meta = {
     generated_at: new Date().toISOString(),
     source_title: source.title,
     source_channel: source.channel_name,
     source_video_id: source.video_id,
     badge: content.badge,
+    eyebrow: content.eyebrow,
     title_lines: content.title_lines,
-    highlight_words: content.highlight_words
+    highlight_words: content.highlight_words,
+    core_takeaway: takeaway
   };
   fs.writeFileSync(path.join(OUTPUT, 'meta.json'), JSON.stringify(meta, null, 2));
   fs.writeFileSync(path.join(OUTPUT, 'content.json'), JSON.stringify(content, null, 2));
@@ -508,14 +559,16 @@ async function main() {
   const coverData = {
     type: 'cover',
     badge: content.badge || content.cover_title?.badge || '技术情报',
+    eyebrow: content.eyebrow || 'TOPIC INTELLIGENCE // 深度特刊',
     lines: lines,
     highlights: content.highlight_words || []
   };
 
   const parsed = parseWechatSections(content.wechat);
+  const takeaway = content.core_takeaway || parsed.takeaway || '';
   const cardsToRender = [
     { filename: 'card_1_cover.png', label: 'P1 封面卡片', data: coverData },
-    { filename: 'card_2_spec.png', label: 'P2 规格参数卡片', data: { type: 'spec', facts: parsed.facts, table: parsed.table } },
+    { filename: 'card_2_spec.png', label: 'P2 规格参数卡片', data: { type: 'spec', facts: parsed.facts, table: parsed.table, takeaway } },
     { filename: 'card_3_insight.png', label: 'P3 研判与边界卡片', data: { type: 'insight', background: parsed.background, boundaries: parsed.boundaries, sources: parsed.sources } }
   ];
 
