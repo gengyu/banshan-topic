@@ -263,9 +263,55 @@ async function generateContent(source) {
   return content;
 }
 
-// ─── Step 3: 渲染封面图 ───
-async function renderCover(coverData) {
-  console.log('\n[Step 3] 渲染封面卡片...');
+// ─── 解析微信正文各个板块 ───
+function parseWechatSections(wechatMd) {
+  const sections = {
+    facts: '',
+    table: [],
+    background: [],
+    boundaries: [],
+    sources: []
+  };
+  if (!wechatMd) return sections;
+
+  // 1. Table
+  const tableLines = wechatMd.split('\n').map(l => l.trim()).filter(l => l.startsWith('|'));
+  if (tableLines.length >= 2) {
+    sections.table = tableLines
+      .filter(l => !l.includes('---'))
+      .map(l => l.split('|').map(c => c.trim()).filter(Boolean));
+  }
+
+  // 2. Facts
+  const factsMatch = wechatMd.match(/(?:##\s*事实快讯|【事实快讯】)\s*([\s\S]*?)(?=(?:##|【|$))/);
+  if (factsMatch) {
+    sections.facts = factsMatch[1].replace(/^[•\-]\s*/gm, '').replace(/^\*(?!\*)\s*/gm, '').trim();
+  }
+
+  // 3. Background
+  const bgMatch = wechatMd.match(/(?:##\s*研发背景与行业影响|【研发背景与行业影响】)\s*([\s\S]*?)(?=(?:##|【|$))/);
+  if (bgMatch) {
+    sections.background = bgMatch[1].split('\n').map(l => l.trim()).filter(Boolean);
+  }
+
+  // 4. Boundaries
+  const boundMatch = wechatMd.match(/(?:##\s*工程建议与边界|【工程建议与边界】)\s*([\s\S]*?)(?=(?:##|【|$))/);
+  if (boundMatch) {
+    sections.boundaries = boundMatch[1].split('\n').map(l => l.trim()).filter(Boolean);
+  }
+
+  // 5. Sources
+  const srcMatch = wechatMd.match(/(?:##\s*参考来源|【参考来源】)\s*([\s\S]*?)(?=(?:##|【|$))/);
+  if (srcMatch) {
+    sections.sources = srcMatch[1].split('\n').map(l => l.trim()).filter(Boolean);
+  }
+
+  return sections;
+}
+
+// ─── Step 3: 渲染全套小红书图文卡片 ───
+async function renderAllCards(cardsToRender) {
+  console.log(`\n[Step 3] 渲染 ${cardsToRender.length} 张高清视觉卡片 (1170×1560)...`);
 
   return new Promise((resolve, reject) => {
     // 启动本地 HTTP 服务
@@ -316,15 +362,15 @@ async function renderCover(coverData) {
           const ws = new WebSocket(tab.webSocketDebuggerUrl);
 
           let msgId = 1;
-          const send = (method, params = {}) => new Promise((resolve, reject) => {
+          const send = (method, params = {}) => new Promise((resP, rejP) => {
             const id = msgId++;
-            const timer = setTimeout(() => reject(new Error(`Timeout: ${method}`)), 12000);
+            const timer = setTimeout(() => rejP(new Error(`Timeout: ${method}`)), 12000);
             const handler = (event) => {
               const d = JSON.parse(event.data);
               if (d.id === id) {
                 clearTimeout(timer);
                 ws.removeEventListener('message', handler);
-                resolve(d.result);
+                resP(d.result);
               }
             };
             ws.addEventListener('message', handler);
@@ -335,35 +381,38 @@ async function renderCover(coverData) {
             try {
               await send('Page.enable');
 
-              // 把封面数据编码到 URL hash
-              const hashData = encodeURIComponent(JSON.stringify(coverData));
-              const url = `http://127.0.0.1:${PORT}/topic_template.html#${hashData}`;
+              const renderedFiles = [];
+              for (const cardItem of cardsToRender) {
+                const hashData = encodeURIComponent(JSON.stringify(cardItem.data));
+                const url = `http://127.0.0.1:${PORT}/topic_template.html?card=${encodeURIComponent(cardItem.filename)}&t=${Date.now()}#${hashData}`;
 
-              await send('Page.navigate', { url });
-              await new Promise(r => setTimeout(r, 1000));
+                await send('Page.navigate', { url });
+                await new Promise(r => setTimeout(r, 800));
 
-              // 获取卡片真实坐标
-              const evalRes = await send('Runtime.evaluate', {
-                expression: `(() => {
-                  const r = document.getElementById('card').getBoundingClientRect();
-                  return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) };
-                })()`,
-                returnByValue: true
-              });
-              const rect = evalRes?.result?.value || { x: 0, y: 0, width: 390, height: 520 };
+                // 获取卡片真实坐标
+                const evalRes = await send('Runtime.evaluate', {
+                  expression: `(() => {
+                    const r = document.getElementById('card').getBoundingClientRect();
+                    return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) };
+                  })()`,
+                  returnByValue: true
+                });
+                const rect = evalRes?.result?.value || { x: 0, y: 0, width: 390, height: 520 };
 
-              const shot = await send('Page.captureScreenshot', {
-                format: 'png',
-                clip: { ...rect, scale: 3 }
-              });
+                const shot = await send('Page.captureScreenshot', {
+                  format: 'png',
+                  clip: { ...rect, scale: 3 }
+                });
 
-              const outPath = path.join(OUTPUT, 'cover.png');
-              fs.writeFileSync(outPath, Buffer.from(shot.data, 'base64'));
-              const sz = (fs.statSync(outPath).size / 1024).toFixed(1);
-              console.log(`[Step 3] 封面已保存: ${outPath} (${sz} KB)`);
+                const outPath = path.join(OUTPUT, cardItem.filename);
+                fs.writeFileSync(outPath, Buffer.from(shot.data, 'base64'));
+                const sz = (fs.statSync(outPath).size / 1024).toFixed(1);
+                console.log(`[Step 3] ${cardItem.label}已保存: ${outPath} (${sz} KB)`);
+                renderedFiles.push(outPath);
+              }
 
               cleanup();
-              resolve(outPath);
+              resolve(renderedFiles);
             } catch (err) {
               cleanup();
               reject(err);
@@ -389,9 +438,21 @@ function writeOutput(content, source) {
 
   fs.mkdirSync(OUTPUT, { recursive: true });
 
-  // 小红书
+  // 小红书（结构化笔记文案 + 图文发布指引）
+  const xhsTitle = content.title_lines ? `${content.title_lines[0]}！附最新规格参数表` : `${source.title} · 规格参数表`;
+  const xhsContent = `📌 【小红书推荐标题】
+${xhsTitle}
+
+${content.xiaohongshu || ''}
+
+──────────────────────
+📸 【小红书配图指南 (按顺序上传 3 张)】:
+• 图 1: output/card_1_cover.png   (封面大字，抓眼球引流)
+• 图 2: output/card_2_spec.png    (事实快讯 + 核心技术特性与规格参数表)
+• 图 3: output/card_3_insight.png (研发背景深挖 + 工程建议与边界 + 参考来源)`;
+
   const xhsPath = path.join(OUTPUT, 'xiaohongshu.md');
-  fs.writeFileSync(xhsPath, content.xiaohongshu || '');
+  fs.writeFileSync(xhsPath, xhsContent);
   console.log(`[Step 4] 小红书: ${xhsPath}`);
 
   // 公众号
@@ -425,20 +486,42 @@ async function main() {
   console.log('  半山有间铺 · 爆款图文一键生成器');
   console.log('═══════════════════════════════════════════');
 
-  // Step 1
-  const source = await fetchSourceData();
+  const renderOnly = hasFlag('--render-only');
+  let content, source;
 
-  // Step 2
-  const content = await generateContent(source);
+  if (renderOnly && fs.existsSync(path.join(OUTPUT, 'content.json'))) {
+    console.log('[Step 1 & 2] 从已保存的 output/content.json 读取文案数据 (--render-only)...');
+    content = JSON.parse(fs.readFileSync(path.join(OUTPUT, 'content.json'), 'utf-8'));
+    source = fs.existsSync(path.join(OUTPUT, 'meta.json'))
+      ? JSON.parse(fs.readFileSync(path.join(OUTPUT, 'meta.json'), 'utf-8'))
+      : { title: '前沿技术内参', channel_name: '科技信源', video_id: '' };
+  } else {
+    // Step 1
+    source = await fetchSourceData();
+
+    // Step 2
+    content = await generateContent(source);
+  }
 
   // Step 3
   const lines = content.title_lines || content.cover_title?.lines || [source.title];
   const coverData = {
+    type: 'cover',
     badge: content.badge || content.cover_title?.badge || '技术情报',
     lines: lines,
     highlights: content.highlight_words || []
   };
-  await renderCover(coverData);
+
+  const parsed = parseWechatSections(content.wechat);
+  const cardsToRender = [
+    { filename: 'card_1_cover.png', label: 'P1 封面卡片', data: coverData },
+    { filename: 'card_2_spec.png', label: 'P2 规格参数卡片', data: { type: 'spec', facts: parsed.facts, table: parsed.table } },
+    { filename: 'card_3_insight.png', label: 'P3 研判与边界卡片', data: { type: 'insight', background: parsed.background, boundaries: parsed.boundaries, sources: parsed.sources } }
+  ];
+
+  await renderAllCards(cardsToRender);
+  // 为保持向后兼容，同时拷贝一份到 cover.png
+  fs.copyFileSync(path.join(OUTPUT, 'card_1_cover.png'), path.join(OUTPUT, 'cover.png'));
 
   // Step 4
   writeOutput(content, source);
@@ -456,12 +539,14 @@ async function main() {
   console.log('\n═══════════════════════════════════════════');
   console.log('  ✅ 全部完成！检查 output/ 目录');
   console.log('═══════════════════════════════════════════');
-  console.log('\n文件清单:');
-  console.log('  📸 output/cover.png      — 封面卡片 (1170×1560)');
-  console.log('  📕 output/xiaohongshu.md — 小红书文案');
-  console.log('  📗 output/wechat.md      — 公众号文章');
-  console.log('  📘 output/weibo.md       — 微博短评');
-  console.log('  📋 output/meta.json      — 源视频元信息');
+  console.log('\n小红书三图轮播套件:');
+  console.log('  📸 output/card_1_cover.png   — P1 封面大字卡片 (1170×1560)');
+  console.log('  📸 output/card_2_spec.png    — P2 核心规格参数表卡片 (1170×1560)');
+  console.log('  📸 output/card_3_insight.png — P3 深度研判与边界卡片 (1170×1560)');
+  console.log('\n发布文案:');
+  console.log('  📕 output/xiaohongshu.md     — 小红书结构化文案与图文指引');
+  console.log('  📗 output/wechat.md          — 公众号完整文章');
+  console.log('  📘 output/weibo.md           — 微博短评');
 }
 
 main().catch(err => {
