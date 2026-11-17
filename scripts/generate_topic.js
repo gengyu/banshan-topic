@@ -127,59 +127,51 @@ async function generateContent(source) {
     ? `\n\n【视频转录节选】\n${source.transcript}`
     : '';
 
-  const prompt = `你是一位专注 AI 与前沿科技产业的资深专栏主笔。你的读者是一线开发者、科技自媒体人和大模型高频用户。
+  const prompt = `你是一位专注于前沿科技与高端产业的首席情报分析师。请基于以下素材，撰写一期客观、严肃、带结构化参数表格的前沿技术情报内参。
 
-以下是一期技术视频的信源素材：
-【标题】${source.title}
-【频道】${source.channel_name}
+【素材标题】${source.title}
+【发布主体】${source.channel_name}
 【AI 摘要】${source.ai_summary}
-【要点】${source.key_points || '无'}${transcript}
+【内容节选】${transcript}
 
-请基于上述素材，按照对标样板的“大白话内幕风”，生成一期适合小红书和微信图文的高穿透力文案包。
+## ⚠️ 绝对红线（严格遵守）：
+- 严禁使用营销煽动词（如“震惊”、“猫腻”、“惊呆了”、“别高兴太早”、“彻底炸锅”等）。
+- 严禁凭空捏造假数据或虚假剧情。
+- 各字段必须填充你完整撰写的内容，绝不能返回占位符或描述说明！
 
-## ⚠️ 绝对红线（违者直接废稿）
-- **严禁捏造假数据**：绝对不要无中生有编造“我们实测翻车XX%”、“视频第几分钟”等虚假戏码。
-- **严禁 AI 废话套话**：禁止“🌟你会发现”、“揭开秘密”、“惊呆了”、“快来看看”等廉价感叹。
-- **严禁冷门生化硬件**：必须站在普通开发者和 AI 用户的视角，讲与编程、工具效率、模型能力、版本实操直接相关的人话。
-
-## 📖 文风标杆（严格对照这种克制、老练、通俗的行文节奏！）：
-“OpenAI 最近两件事，一个可能救重度用户的命，一个悄悄在测下一代模型。
-每月 50 美元的 Pro Mini，正被考虑推出。流传的说法是取消 Plus 现有的 5 小时额度限制，还能用 Dots 功能。不过别高兴太早——没说完全不限量，具体权限还得等官方。
-GPT-6.2 Sol 据说已经进入灰度测试了。想自己测一把？关掉联网直接问它“什么是 Fable 5”，答得出来可能就碰上新版本了。但这招只能瞎猜，当不了真凭实据。
-真正让我期待的，还是它在复杂编程、长上下文和 Agent 任务上的表现。现在模型不缺，缺的是能稳定干活的好脑子。
-最后提醒一句：账号千万别共享、别高并发调用。轻则限流，重则模型明显“降智”，而且可能半天都恢复不过来。”
-
-## 核心正文结构（直奔主题，拒绝虚头巴脑，400-500字）：
-不要绕弯子，不要文艺抒情，直接用清晰的分段和清单交付事实：
-
-1. **导语（1-2句）**：直接说明发了什么版本/功能，核心为了解决什么实际问题。
-2. **📌 核心升级了什么？（条理清晰，3-4个点）**：
-   - 用清单列出关键技术/功能更新，必须具体到场景（如：跨文件全量重构、长链条自检、错误路径回传等）。
-3. **📌 实际达到了什么效果？（直击结果，2-3个点）**：
-   - 相比上一代或同类模型，在具体任务（如代码、财务报表、多步骤逻辑）上到底提升了多少？表现有多稳？
-4. **📌 怎么上手与避坑建议（1-2个点）**：
-   - 告诉读者一个立即可测的场景指令，并提示 1 个真实存在的使用边界或避雷点。
+## 参考范本（严格对照这种严肃、结构化、参数翔实的情报内参风格）：
+【参考标题】：俄罗斯成功发射两颗0.5米分辨率对地观测卫星（附带卫星参数）
+【参考正文】：
+莫斯科时间11月14日凌晨4:16，俄罗斯成功发射入轨两颗0.5米级光学对地观测卫星，搭载“联盟-2.1b”运载火箭从东方航天发射场升空，分别由MT-LAB开发的“KOEN”号与SPUTNIX开发的“KinoSputnik”号。
+根据开源信息，整理“KOEN”和“KinoSputnik”的卫星载荷参数表：
+| 参数项 | 参数值 |
+| 传感器分辨率 | 0.5 米 |
+| 卫星质量 | 500 千克 |
+| 有效寿命 | 5 年 |
+| 轨道高度 | 450–550 km |
+研发背景：KOEN为光电观测综合体缩写，为俄罗斯国家技术倡议（NTI）资助的高分辨率卫星之一；SPUTNIX为主营微小卫星制造的私营企业...
+参考来源：1. 官方网站 2. Skyrocket 3. 通讯社报道
 
 ## 输出要求
-返回严格 JSON（不要 markdown 代码块），格式如下：
+返回严格 JSON（不要 markdown 代码块），各正文字段必须是你实际撰写的完整文本，格式如下：
 {
-  "badge": "实测爆料",
+  "badge": "情报内参",
   "title_lines": [
-    "大字标题行1",
-    "大字标题行2",
-    "大字标题行3",
-    "大字标题行4"
+    "封面大字第1行",
+    "封面大字第2行",
+    "封面大字第3行",
+    "封面大字第4行"
   ],
-  "highlight_words": ["核心词1", "核心词2"],
-  "xiaohongshu": "小红书正文（带清晰小标题与emoji清单，400-500字，末尾带5个标签）",
-  "wechat": "微信公众号图文（大白话干货版，直述升级与效果，400-500字）",
-  "weibo": "微博短评（150-200字，核心升级+实测效果，观点精炼）"
+  "highlight_words": ["从title_lines中直接选取的词1", "词2"],
+  "wechat": "【必须完整撰写】微信公众号版完整情报内参（Markdown格式）。必须包含：1. 事实快讯（时间/主体/版本型号/核心技术目标）；2. 核心技术特性与规格参数表（标准Markdown表格，包含维度、特性、工程表现）；3. 研发背景与行业影响深挖；4. 工程建议与边界；5. 参考来源。",
+  "xiaohongshu": "【必须完整撰写】小红书图文版正文（带清晰emoji分类清单、参数要点整理、客观事实与5个专业标签）。",
+  "weibo": "【必须完整撰写】微博快讯短文（150-200字客观速报+核心规格提炼+专业话题）。"
 }
 
 ## 封面标题规则
-- title_lines 必须是 4 到 5 个字符串组成的数组
+- title_lines 必须是 4 到 5 个字符串组成的数组（严肃客观、事实感强）
 - 每行最多 5 到 7 个中文字符宽（含标点）。切勿超长！
-- 标题要有事实感和吸睛点，highlight_words 必须直接从 title_lines 中选取 1 到 3 个词进行荧光高亮。
+- highlight_words：必须直接从 title_lines 中选取 1 到 3 个核心词，系统会自动添加荧光高亮。
 
 直接输出纯 JSON，不要包含任何 markdown 标记或解释。`;
 
@@ -397,10 +389,14 @@ function writeOutput(content, source) {
     generated_at: new Date().toISOString(),
     source_title: source.title,
     source_channel: source.channel_name,
-    source_video_id: source.video_id
+    source_video_id: source.video_id,
+    badge: content.badge,
+    title_lines: content.title_lines,
+    highlight_words: content.highlight_words
   };
   fs.writeFileSync(path.join(OUTPUT, 'meta.json'), JSON.stringify(meta, null, 2));
-  console.log(`[Step 4] 元信息: output/meta.json`);
+  fs.writeFileSync(path.join(OUTPUT, 'content.json'), JSON.stringify(content, null, 2));
+  console.log(`[Step 4] 元信息与完整结构体: output/meta.json, output/content.json`);
 }
 
 // ─── 主流程 ───
@@ -418,7 +414,7 @@ async function main() {
   // Step 3
   const lines = content.title_lines || content.cover_title?.lines || [source.title];
   const coverData = {
-    badge: content.badge || content.cover_title?.badge || '实测爆料',
+    badge: content.badge || content.cover_title?.badge || '技术情报',
     lines: lines,
     highlights: content.highlight_words || []
   };

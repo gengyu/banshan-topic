@@ -466,3 +466,28 @@
 - `scripts/generate_topic.js`: 提示词结构全面切换为“直述更新 + 直击效果 + 清单实操”硬核极简版。
 - `progress.md`: 追加本次干货体改造记录。
 - 回滚方式：执行 `git checkout HEAD~1`。
+
+## 2026-11-17 - Task: 全面重构为《前沿技术情报内参》（硬核事实快讯 + 规格参数 Markdown 表格 + 严禁营销煽动词）
+
+### What was done
+- **彻底确立用户对标样板**：依据用户提供的俄罗斯遥感卫星开源情报样板（*俄罗斯成功发射两颗0.5米分辨率对地观测卫星（附带卫星参数）*），彻底将生成形态锁定为“前沿技术情报内参”。
+- **严苛红线规则写入 Prompt**：
+  1. 严禁任何营销煽动词（如“震惊”、“猫腻”、“惊呆了”、“别高兴太早”、“彻底炸锅”等）；
+  2. 严禁凭空捏造假数据或虚假故事情节；
+  3. 正文必须包含五大板块：事实快讯（时间/主体/版本型号/核心目标）、核心技术特性与规格参数表（标准 Markdown 表格）、研发背景与行业影响深挖、工程建议与边界、权威参考来源。
+- **封面卡片与视觉体系全面适配**：
+  - 顶部徽标统一升级为 `TECH INSIDER · 情报内参` / `技术简报`。
+  - 底部引导文案由原“避坑”改为 `左滑查看完整规格参数 ➔`。
+  - 渲染器升级：增加 Chrome Headless 视口固定（`--window-size=1200,1600`）与 `getBoundingClientRect()` 精准裁切，DOM 级分词安全高亮与自适应字号防溢出。
+  - 输出新增 `output/content.json`，保存完整生成的结构化数据（`badge`, `title_lines`, `highlight_words`, 各端正文）。
+- **实测与部署全通**：针对 Anthropic 视频重新生成并同步部署至阿里云服务器，封面卡片呈现 1170×1560 高清排版，高亮笔精准匹配。
+
+### Testing
+- 执行 `node scripts/generate_topic.js --id ROF2Nv_KjOM --deploy` 退出码 0，耗时 24 秒。
+- 生产验证：`https://ai.midtell.com/banshan-topic/output/cover.png` 与 `output/wechat.md` 输出严谨客观，带有完整 Markdown 参数表格，零噱头无废话。
+
+### Notes
+- `scripts/generate_topic.js`: 落地情报内参 Prompt，增加 `content.json` 输出与严肃兜底策略。
+- `topic_template.html`: 更新底部引导文案与字号自适应防折行。
+- `progress.md`: 追加本次重构记录。
+- 回滚方式：执行 `git checkout HEAD~1`。
