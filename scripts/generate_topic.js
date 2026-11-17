@@ -64,7 +64,7 @@ cur.execute("""
   FROM videos v
   JOIN channels c ON v.source_id = c.source_id
   WHERE ${whereClause}
-  ORDER BY v.published_at DESC
+  ORDER BY v.id DESC
   LIMIT 1
 """)
 row = cur.fetchone()
