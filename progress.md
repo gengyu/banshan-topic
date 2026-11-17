@@ -427,3 +427,24 @@
 - `scripts/generate_topic.js`: 默认模型升级为 `deepseek-ai/DeepSeek-V3`，更新高深度 Prompt 与字数过滤。
 - `progress.md`: 追加本次深度优化记录。
 - 回滚方式：执行 `git checkout HEAD~1`。
+
+## 2026-11-17 - Task: 彻底对齐参考样板文风，重构生成《Claude 5.1 实测》真正大众爆款图文
+
+### What was done
+- **文风全量对齐用户样板**：
+  - 彻底抛弃冷门生化硬件黑话与虚构的“实验室翻车假数据”，将生成基准直接对齐用户发来的微信/小红书爆款样板（克制、老练、大白话、400~600字短段落流）。
+  - 严格规范四步走：开篇钩子交代大动作 -> 剥开公关讲清长链条任务防崩原理 -> 交付读者立即可用的实操姿势 -> 给出账号/精度真实避坑指南。
+- **锁定顶流大模型热点**：针对 Anthropic 最新升级的旗舰模型视频 *《Introducing Claude Fable 5.1》* 重新跑通全流程。
+- **重新产出全套图文与海报**：
+  - 产出封面实图 `output/cover.png`（大字：`Claude 5.1 来了 / 专治复杂任务 / 科研编程两不误 / 但有个坑别踩`）。
+  - 生成 `output/xiaohongshu.md`（小红书专属 300 字高转化笔记）、`output/wechat.md`（公众号图文消息版）与 `output/weibo.md`。
+  - 同步热部署至生产环境 `https://ai.midtell.com/banshan-topic/output/cover.png`。
+
+### Testing
+- 退出码 0，全流程执行耗时 28 秒。
+- 文本质量抽检：彻底摆脱 AI 废话套话与学术生化偏门，行文自然流畅，完美匹配小红书与微信公众号图文消息排版需求。
+
+### Notes
+- `scripts/generate_topic.js`: 提示词结构全面更新为对标样板的“短篇大白话内幕风”。
+- `progress.md`: 追加本次文风对齐与重构记录。
+- 回滚方式：执行 `git checkout HEAD~1`。
