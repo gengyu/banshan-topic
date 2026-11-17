@@ -386,3 +386,23 @@
 - `/Users/gengyu/code/banshan-topic`: 唯一本地工作目录。
 - `progress.md`: 追加本轮硬切换记录。
 - 回滚方式：如需恢复旧目录名，执行 `mv /Users/gengyu/code/banshan-topic /Users/gengyu/code/banshan-pu`。
+
+## 2026-11-17 - Task: 今日实战生成与脚本健壮性提升（OpenAI LifeVal 主题）
+
+### What was done
+- 优化素材筛选算法：当未传 `--topic` 时，默认强制筛选字幕长度 `> 500` 字的视频，杜绝选中无字幕或无实质内容的空视频。
+- 增强 LLM JSON 容错解析：引入正则级字符串字面量控制字符转义修复（`replace(/"((?:[^"\\]|\\.)*)"/gs, ...)`），彻底杜绝多段换行引发的 JSON Parse 报错。
+- 一键完成今日实战生成并同步部署上线：
+  - **信源**：OpenAI 官方新发布视频 *《LifeVal: Measuring AI progress on the tasks that matter in everyday life.》*（视频 ID: `hJOwOkLHRN0`）。
+  - **核心反差与钩子**：AI 不再只刷学术 Benchmark，而是开始测“真实生活代理任务”（如根据病历与预算自动在电商下单采买一周糖尿病食谱）。
+  - **视觉物料**：生成 1170×1560 高清大字卡片 `output/cover.png`（391 KB），标题多层荧光高亮对齐。
+  - **线上部署**：已通过 `--deploy` 自动热同步至 `https://ai.midtell.com/banshan-topic/output/cover.png`。
+
+### Testing
+- 执行 `node scripts/generate_topic.js --deploy` 端到端全通，耗时约 20 秒，退出码 0。
+- 线上接口验证：`curl -sI https://ai.midtell.com/banshan-topic/output/cover.png` 返回 HTTP 200 OK。
+
+### Notes
+- `scripts/generate_topic.js`: 强化素材过滤规则与 JSON 容错。
+- `progress.md`: 追加本日实战记录。
+- 回滚方式：执行 `git checkout HEAD~1`。

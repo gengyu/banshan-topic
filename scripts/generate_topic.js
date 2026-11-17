@@ -47,6 +47,9 @@ async function fetchSourceData() {
     whereClause += ` AND v.video_id = '${videoId}'`;
   } else if (topicKeyword) {
     whereClause += ` AND (v.title LIKE '%${topicKeyword}%' OR v.ai_summary LIKE '%${topicKeyword}%')`;
+  } else {
+    // 默认选取有实际字幕转录且字数充足的视频，确保内容详实有料
+    whereClause += ` AND (SELECT length(t.clean_text) FROM transcripts t WHERE t.video_id = v.video_id) > 500`;
   }
 
   // 写临时 Python 脚本到本地，scp 到 mmr 执行，避免 SSH 转义地狱
@@ -205,13 +208,26 @@ async function generateContent(source) {
   let content;
   try {
     content = JSON.parse(jsonStr);
-  } catch (e) {
-    console.error('[Step 2] LLM 输出无法解析为 JSON:');
-    console.error(jsonStr.substring(0, 500));
-    // 写入临时文件方便调试
-    fs.writeFileSync(path.join(OUTPUT, 'llm_raw.txt'), raw);
-    process.exit(1);
+  } catch (e1) {
+    // 修复字符串字面量中未转义的真实换行与控制字符
+    try {
+      const cleaned = jsonStr.replace(/"((?:[^"\\]|\\.)*)"/gs, (m, inner) => {
+        return '"' + inner.replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t') + '"';
+      });
+      content = JSON.parse(cleaned);
+    } catch (e2) {
+      console.error('[Step 2] LLM 输出无法解析为 JSON:');
+      console.error(jsonStr.substring(0, 500));
+      fs.writeFileSync(path.join(OUTPUT, 'llm_raw.txt'), raw);
+      process.exit(1);
+    }
   }
+
+  // 统一文案段落合并
+  const toText = (v) => Array.isArray(v) ? v.join('\n\n') : (typeof v === 'string' ? v : '');
+  content.xiaohongshu = toText(content.xiaohongshu_paragraphs || content.xiaohongshu);
+  content.wechat = toText(content.wechat_paragraphs || content.wechat);
+  content.weibo = toText(content.weibo_paragraphs || content.weibo);
 
   const lines = content.title_lines || content.cover_title?.lines || [source.title];
   console.log('[Step 2] 文案生成完成');
