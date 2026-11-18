@@ -91,8 +91,8 @@ if not pub or len(pub) < 8:
     pub = created[:10] if created else "2026-11-16"
 d["published_date"] = pub
 
-if d.get("transcript") and len(d["transcript"]) > 4000:
-    d["transcript"] = d["transcript"][:4000]
+if d.get("transcript") and len(d["transcript"]) > 8000:
+    d["transcript"] = d["transcript"][:8000]
 print(json.dumps(d, ensure_ascii=False))
 `;
 
