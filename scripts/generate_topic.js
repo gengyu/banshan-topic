@@ -589,7 +589,11 @@ async function main() {
       cwd: ROOT,
       stdio: 'inherit'
     });
-    console.log('[Deploy] 完成');
+    execSync('rsync -avz index.html ali:/root/docker/nginx/www/ai/banshan-topic/index.html', {
+      cwd: ROOT,
+      stdio: 'inherit'
+    });
+    console.log('[Deploy] 完成 (在线预览地址: https://ai.midtell.com/banshan-topic/)');
   }
 
   console.log('\n═══════════════════════════════════════════');

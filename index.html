@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>半山有间铺 · 前沿技术情报内参在线预览台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card-bg: #181b24;
+    --card-inner: #212634;
+    --border: #2a3042;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #b84332;
+    --accent-light: #ff7b63;
+    --badge-bg: rgba(184, 67, 50, 0.15);
+    --code-bg: #13161f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    padding-bottom: 60px;
+  }
+
+  /* 顶部导航 */
+  header {
+    background: rgba(15, 17, 23, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-capsule {
+    background: linear-gradient(135deg, #b84332, #ff7b63);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand span.sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .badge-status {
+    background: var(--badge-bg);
+    color: var(--accent-light);
+    border: 1px solid rgba(184, 67, 50, 0.35);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge-status::before {
+    content: "";
+    width: 6px; height: 6px;
+    background: var(--accent-light);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-light);
+  }
+  .btn-refresh {
+    background: #2a3042;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-refresh:hover { background: #373f57; }
+
+  /* 主容器 */
+  main {
+    max-width: 1440px;
+    margin: 24px auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  @media (max-width: 1080px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  /* 标题横幅 */
+  .hero-banner {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(24, 27, 36, 0.95), rgba(33, 38, 52, 0.7));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .hero-info h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .hero-info p {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .hero-capsule {
+    background: rgba(184, 67, 50, 0.12);
+    border: 1px dashed rgba(255, 123, 99, 0.4);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #ffb5a6;
+    max-width: 580px;
+  }
+
+  /* 左侧：卡片画廊 */
+  .gallery-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 640px) {
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+  .card-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(184, 67, 50, 0.6);
+  }
+  .card-label {
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    background: var(--card-inner);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .card-img-wrap {
+    aspect-ratio: 3 / 4;
+    background: #0b0c10;
+    overflow: hidden;
+    position: relative;
+  }
+  .card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+    transition: transform 0.25s;
+  }
+  .card-img-wrap img:hover {
+    transform: scale(1.02);
+  }
+  .card-item-footer {
+    padding: 8px 12px;
+    background: var(--card-bg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-item-footer a {
+    color: var(--accent-light);
+    font-size: 11px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .card-item-footer a:hover { text-decoration: underline; }
+
+  /* 右侧：文案发布工作台 */
+  .copy-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .tabs-bar {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    background: var(--card-inner);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .tab-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 600px;
+  }
+  .content-header {
+    background: var(--card-inner);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .content-header span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .btn-copy {
+    background: #2b3245;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .btn-copy:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .editor-body {
+    flex: 1;
+    padding: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #d1d5db;
+    background: var(--code-bg);
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* Toast 提示 */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #1e2433;
+    border: 1px solid #384259;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 1000;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-capsule">TOPIC</div>
+    <div>
+      <h1>半山有间铺 · 前沿技术情报内参</h1>
+      <span class="sub">客观严肃 · 事实快讯 · 规格参数表 · 去 AI 味工程师手记</span>
+    </div>
+  </div>
+  <div class="actions">
+    <div class="badge-status">生产环境已就绪</div>
+    <button class="btn-refresh" onclick="loadLatest()">🔄 刷新素材</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero-banner">
+    <div class="hero-info">
+      <h2 id="heroTitle">正在加载最新技术情报...</h2>
+      <p id="heroMeta">发布时间：-- | 信源基线：2026年前沿动态</p>
+    </div>
+    <div class="hero-capsule" id="heroTakeaway">
+      💡 核心研判加载中...
+    </div>
+  </section>
+
+  <!-- 左侧：卡片展台 -->
+  <section class="gallery-pane">
+    <div class="section-title">
+      <span>小红书 3:4 视觉卡片套件 (1170 × 1560)</span>
+      <span style="font-size:11px;font-weight:400">点击图片可在新标签页查看高清原图</span>
+    </div>
+    <div class="cards-grid">
+      <div class="card-item">
+        <div class="card-label"><span>P1 封面大字卡</span><span>385 KB</span></div>
+        <div class="card-img-wrap">
+          <a href="output/card_1_cover.png" target="_blank">
+            <img id="imgCard1" src="output/card_1_cover.png" alt="P1 封面卡片">
+          </a>
+        </div>
+        <div class="card-item-footer">
+          <span style="font-size:11px;color:var(--text-dim)">抓取公域流量</span>
+          <a href="output/card_1_cover.png" target="_blank" download>下载原图</a>
+        </div>
+      </div>
+
+      <div class="card-item">
+        <div class="card-label"><span>P2 规格参数卡</span><span>347 KB</span></div>
+        <div class="card-img-wrap">
+          <a href="output/card_2_spec.png" target="_blank">
+            <img id="imgCard2" src="output/card_2_spec.png" alt="P2 规格参数卡">
+          </a>
+        </div>
+        <div class="card-item-footer">
+          <span style="font-size:11px;color:var(--text-dim)">技术规格对比</span>
+          <a href="output/card_2_spec.png" target="_blank" download>下载原图</a>
+        </div>
+      </div>
+
+      <div class="card-item">
+        <div class="card-label"><span>P3 研判与边界卡</span><span>470 KB</span></div>
+        <div class="card-img-wrap">
+          <a href="output/card_3_insight.png" target="_blank">
+            <img id="imgCard3" src="output/card_3_insight.png" alt="P3 研判与边界卡">
+          </a>
+        </div>
+        <div class="card-item-footer">
+          <span style="font-size:11px;color:var(--text-dim)">实操避坑警示</span>
+          <a href="output/card_3_insight.png" target="_blank" download>下载原图</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右侧：多平台发布文案工作台 -->
+  <section class="copy-pane">
+    <div class="section-title">
+      <span>各平台分发文案（一键复制）</span>
+      <span style="font-size:11px;font-weight:400;color:var(--accent-light)">遵循 Humanizer-zh 规范 · 纯粹工程师手记</span>
+    </div>
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('xiaohongshu')">📕 小红书图文</button>
+      <button class="tab-btn" onclick="switchTab('wechat')">📗 微信公众号全文</button>
+      <button class="tab-btn" onclick="switchTab('weibo')">📘 微博即时短讯</button>
+      <button class="tab-btn" onclick="switchTab('json')">⚙️ 结构化 JSON</button>
+    </div>
+
+    <div class="tab-content">
+      <div class="content-header">
+        <span id="tabLabel">小红书发布文案（包含推荐标题与标签）</span>
+        <button class="btn-copy" onclick="copyCurrent()">📋 一键复制文案</button>
+      </div>
+      <div class="editor-body" id="editorBody">正在读取文本...</div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">已复制到剪贴板！</div>
+
+<script>
+  let rawData = {};
+  let currentTab = 'xiaohongshu';
+
+  async function loadLatest() {
+    const timestamp = Date.now();
+    try {
+      // 刷新图片缓存
+      document.getElementById('imgCard1').src = `output/card_1_cover.png?t=${timestamp}`;
+      document.getElementById('imgCard2').src = `output/card_2_spec.png?t=${timestamp}`;
+      document.getElementById('imgCard3').src = `output/card_3_insight.png?t=${timestamp}`;
+
+      const [resContent, resMeta] = await Promise.all([
+        fetch(`output/content.json?t=${timestamp}`),
+        fetch(`output/meta.json?t=${timestamp}`).catch(() => null)
+      ]);
+
+      if (resContent.ok) {
+        rawData = await resContent.json();
+        renderData(rawData);
+      }
+      if (resMeta && resMeta.ok) {
+        const meta = await resMeta.json();
+        document.getElementById('heroMeta').textContent = `发布/基准：${meta.published_at || '2026-11-18'} | 频道：${meta.channel_name || 'YouTube Technical Source'}`;
+      }
+    } catch (e) {
+      console.error(e);
+      document.getElementById('editorBody').textContent = "加载失败，请检查网络或刷新页面。";
+    }
+  }
+
+  function renderData(data) {
+    if (data.title_lines && data.title_lines.length > 0) {
+      document.getElementById('heroTitle').textContent = data.title_lines.join(' · ');
+    }
+    if (data.core_takeaway) {
+      document.getElementById('heroTakeaway').textContent = `💡 核心研判：${data.core_takeaway}`;
+    }
+    updateTabContent();
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const labels = {
+      xiaohongshu: '小红书发布文案（包含推荐标题与标签）',
+      wechat: '微信公众号完整内参文章（Markdown 格式，含规格表）',
+      weibo: '微博即时快讯短文（含核心规格）',
+      json: '原始 content.json 结构化数据'
+    };
+    document.getElementById('tabLabel').textContent = labels[tab];
+    updateTabContent();
+  }
+
+  function updateTabContent() {
+    const body = document.getElementById('editorBody');
+    if (!rawData) return;
+    if (currentTab === 'xiaohongshu') {
+      body.textContent = rawData.xiaohongshu || '暂无内容';
+    } else if (currentTab === 'wechat') {
+      body.textContent = rawData.wechat || '暂无内容';
+    } else if (currentTab === 'weibo') {
+      body.textContent = rawData.weibo || '暂无内容';
+    } else if (currentTab === 'json') {
+      body.textContent = JSON.stringify(rawData, null, 2);
+    }
+  }
+
+  function copyCurrent() {
+    const text = document.getElementById('editorBody').textContent;
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast("✅ 已成功复制到剪贴板！可以直接粘贴发布。");
+    }).catch(err => {
+      showToast("❌ 复制失败，请手动全选复制");
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  window.addEventListener('DOMContentLoaded', loadLatest);
+</script>
+
+</body>
+</html>
