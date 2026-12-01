@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能能力 · 横条图表</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .track {
+    height: 28px;
+    background: var(--surface-soft);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .fill.secondary {
+    background: #78716c;
+  }
+</style>
+</head>
+<body>
+  <section class="module">
+    <h2 class="module-title">智能能力实测：文字直接嵌在进度条里</h2>
+    <div class="bars">
+      <div>
+        <div class="row-head"><span>复杂代码重构</span><span class="accent">92 分 · 第一梯队</span></div>
+        <div class="track"><div class="fill" style="width: 92%;">跨文件修改稳定通过</div></div>
+      </div>
+      <div>
+        <div class="row-head"><span>多步逻辑推理</span><span>85 分 · 够用主力</span></div>
+        <div class="track"><div class="fill" style="width: 85%;">长链路思考偶尔偏长</div></div>
+      </div>
+      <div>
+        <div class="row-head"><span>实时响应速度</span><span class="accent">106 tps · 极快</span></div>
+        <div class="track"><div class="fill" style="width: 95%;">接近老旗舰 2 倍吞吐</div></div>
+      </div>
+      <div>
+        <div class="row-head"><span>极限数学证明</span><span>71 分 · 旗舰更稳</span></div>
+        <div class="track"><div class="fill secondary" style="width: 71%;">硬核科研建议切旗舰</div></div>
+      </div>
+    </div>
+  </section>
+  <script>
+    window.addEventListener('load', () => {
+      parent.postMessage({ type: 'resize', height: document.body.scrollHeight }, '*');
+    });
+  </script>
+</body>
+</html>

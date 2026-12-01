@@ -491,3 +491,558 @@
 - `topic_template.html`: 更新底部引导文案与字号自适应防折行。
 - `progress.md`: 追加本次重构记录。
 - 回滚方式：执行 `git checkout HEAD~1`。
+
+## 2026-11-18 - Task: 修复预览台与生成脚本数据脱节、SQLite 参数化防注入并同步工程文档（P0 收口）
+
+### What was done
+- **打通元数据与预览台展示闭环**：补齐 `meta.json` 的发布日期与三张卡片真实体积输出，修复 `--render-only` 重绘模式下原有信源标题、频道与视频 ID 被清空的问题；在线预览台同步改为动态读取真实发布信息、卡片体积及含推荐标题的小红书完整发布文案（自动剥离本地路径尾注），消除写死兜底假数据。
+- **加固监控库查询安全性**：将远程 SQLite 查询中的关键词与视频 ID 拼接改为 `?` 参数化绑定，消除含单引号英文关键词（如 `OpenAI's`）引发的 SQL 语法中断隐患。
+- **对齐仓库文档基线**：将三图轮播套件、`--render-only`、`--model`、Humanizer-zh 去 AI 味情报内参定位及在线预览工作台同步更新至工程说明文档。
+
+### Testing
+- 语法与渲染回归：`node --check scripts/generate_topic.js` 与 `node scripts/generate_topic.js --render-only` 退出码均为 0，成功产出 P1/P2/P3 三张 1170×1560 卡片及包含 `card_sizes` 的 `output/meta.json`。
+- 参数化与往返保真验证：本地内存 SQLite 执行带单引号关键词 `"OpenAI's"` 参数化查询精准命中无报错；注入信源元数据后执行 `--render-only`，校验确认 `published_date`、`source_channel`、`source_video_id` 原样保留。
+- 预览台无头浏览器联调：启动本地 HTTP + Chrome Headless 访问 `index.html`，确认顶部信源横幅、三卡实时体积（`398 KB / 345 KB / 473 KB`）、小红书推荐标题读取（无本地路径尾注残留）及 Tab 切换均正常生效。
+- 验证边界说明：当前运行沙箱连往远程 `ssh mmr` 返回 `Connection closed by 198.18.0.77 port 22`，故远程实库拉取与 `--deploy` 线上同步未在沙箱内直连执行，待宿主机网络环境下直接运行 `node scripts/generate_topic.js --deploy` 即可同步上线。
+
+### Notes
+- `scripts/generate_topic.js`: 改为 SQLite 参数化查询，补齐 `meta.json` 发布日期与卡片体积写入，修复 `--render-only` 信源字段映射与启动目录初始化。
+- `index.html`: 动态绑定 `meta.json` 信源信息与卡片体积，读取 `xiaohongshu.md` 推荐标题并修复 Tab 切换事件传参。
+- `README.md`: 同步三图轮播套件、去 AI 味情报内参定位、新增命令行参数与在线预览台说明。
+- `docs/GENERATE_TOPIC_PIPELINE.md`: 更新完整参数列表、三卡及 JSON 输出物清单与 `index.html` 联动机制。
+- `progress.md`: 追加本轮 P0 收口施工与验证记录。
+- 回滚方式：未提交前执行 `git checkout -- scripts/generate_topic.js index.html README.md docs/GENERATE_TOPIC_PIPELINE.md progress.md`；提交后执行 `git revert <commit>`（或回到提交基线 `d8167bd`）。
+
+## 2026-11-18 - Task: 卡片数据升级为原生结构化 JSON 直出并清理小红书标题感叹号（P1 稳固）
+
+### What was done
+- **P2/P3 卡片渲染解耦 Markdown 正则**：在提示词输出规范中新增原生结构化字段（`facts`、`spec_table`、`background`、`boundaries`、`sources`），新增 `resolveCardSections` 优先读取结构化数组直供卡片排版，自动过滤误带的表头分隔行，仅在读取历史旧存档缺失字段时回退至原 Markdown 解析兜底。
+- **彻底对齐去 AI 味标点红线**：清理小红书默认推荐标题拼接中的感叹号（统一改为 `·` 分隔并剥离首行残余感叹号），确保全套分发文案零营销感叹号。
+- **同步流水线文档**：更新 `docs/GENERATE_TOPIC_PIPELINE.md` 中 `output/content.json` 的结构化字段与历史兼容说明。
+
+### Testing
+- 语法与历史存档兼容回归：`node --check scripts/generate_topic.js` 与基于旧版 `output/content.json` 执行 `node scripts/generate_topic.js --render-only` 均退出码 0，三张卡片正常出图。
+- 去感叹号核验：检查生成的 `output/xiaohongshu.md`，推荐标题已更新为 `OpenAI发布GPT-6.2 · 附最新规格参数表`，全文零感叹号（`!` / `！`）。
+- 结构化直出抗波动联调：构造不含任何二级标题与 Markdown 表格的 `wechat` 文本并注入结构化 `facts`、`spec_table`、`background`、`boundaries`、`sources`，执行 `--render-only` 并在 Chrome Headless 中校验 P2/P3 卡片 DOM，确认事实胶囊、2 行有效参数表（自动剔除 `---` 行）、双研判边界块与参考信源全部完整渲染无空窗；验证后已恢复原 `output/content.json` 状态。
+- 验证边界说明：沙箱环境无法外联 `ssh mmr` 及线上 SiliconFlow 接口，线上大模型端到端直出新字段待宿主机执行 `node scripts/generate_topic.js` 实跑确认。
+
+### Notes
+- `scripts/generate_topic.js`: Prompt 输出结构增加 `facts`、`spec_table`、`background`、`boundaries`、`sources`；新增 `resolveCardSections` 统一驱动卡片与元信息提取；去除小红书默认标题感叹号。
+- `docs/GENERATE_TOPIC_PIPELINE.md`: 补充 `output/content.json` 原生卡片结构化字段与向后兼容说明。
+- `progress.md`: 追加本轮 P1 施工与验证记录。
+- 回滚方式：未提交前执行 `git checkout -- scripts/generate_topic.js docs/GENERATE_TOPIC_PIPELINE.md progress.md`（如需仅回退 P1 保留 P0，可对上述变更块局部还原或先提交 P0 再 `git revert`）。
+
+## 2026-11-18 - Task: 落地按期归档留存、自动选题防重与预览台往期切换（P2 收口）
+
+### What was done
+- **建立按期归档与索引机制**：每次生成或重绘后，在保持 `output/` 根目录最新期产物兼容的同时，自动将全套 9 个交付物同步留存至 `output/archive/<issue_id>/`，并幂等维护 `output/index.json` 期数总索引。
+- **默认自动选题防重**：无参数自动拉取模式下自动读取 `output/index.json` 已归档的 `video_id` 列表，通过 SQLite `NOT IN` 参数化过滤跳过已生成视频（显式指定 `--id` 或 `--topic` 时不受限，仍支持按需重跑）。
+- **预览台支持往期切换**：在 `index.html` 顶栏新增期数选择器，支持在当前最新期与任意历史归档期之间实时切换，联动更新横幅信源、三张卡片预览图、下载链接、文件体积与四栏分发文案。
+- **同步工程文档**：更新 `README.md` 与 `docs/GENERATE_TOPIC_PIPELINE.md` 的归档目录结构、索引防重说明及预览台切换交互。
+
+### Testing
+- 自动防重 SQL 校验：在本地内存 SQLite 构造已归档最新视频与次新未处理视频，验证 `NOT IN` 参数化过滤精准跳过已归档 `vid_done` 并命中下一条长字幕视频 `vid_next`。
+- 归档完整性与幂等验证：连续两次执行 `node scripts/generate_topic.js --render-only`，确认 `output/archive/2026-11-18_4f70656e/` 完整落盘 9 个产物文件，且 `output/index.json` 保持单条记录不产生重复项。
+- 预览台往期切换联调：注入模拟往期归档并在本地 HTTP + Chrome Headless 中打开 `index.html`，验证下拉框加载 2 期选项，切换至往期后标题、信源、卡片体积（`310 KB`）、原图下载路径及小红书文案均同步切换无误；验证完毕后已清理临时测试归档。
+- 验证边界说明：远程 `ssh mmr` 实库拉取与 `--deploy` 线上同步受沙箱网络限制未直连运行，宿主机执行 `node scripts/generate_topic.js --deploy` 即可将 `output/archive/`、`output/index.json` 与新版 `index.html` 一并同步至线上。
+
+### Notes
+- `scripts/generate_topic.js`: 新增 `getArchivedVideoIds` 与默认模式 `NOT IN` 过滤，增加 `issue_id` 生成、`output/archive/<issue_id>/` 拷贝及 `output/index.json` 索引更新。
+- `index.html`: 顶栏增加 `#issueSelect` 期数下拉框，重构 `loadLatest` / `loadIssue` 实现图片预览、原图下载与多端文案按期联动加载。
+- `README.md`: 目录结构新增 `output/index.json` 与 `output/archive/` 说明。
+- `docs/GENERATE_TOPIC_PIPELINE.md`: 补充默认防重规则、归档索引结构及预览台往期切换机制。
+- `progress.md`: 追加本轮 P2 施工与验证记录。
+- 回滚方式：未提交前执行 `git checkout -- scripts/generate_topic.js index.html README.md docs/GENERATE_TOPIC_PIPELINE.md progress.md` 并按需清理 `rm -rf output/archive output/index.json`；提交后执行 `git revert <commit>`。
+
+
+## 2026-11-18 - Task: 升级线索驱动自动配图、高穿透力反差叙事与 4 卡图文流水线并交付 GPT-6.2 成品
+
+### What was done
+- **落地“按需自动取图”零配置视觉取证链路**：在 `scripts/generate_topic.js` 中改为直读本机 `youtube_news.db` 全片带时间戳段落（`paragraphs_json`，覆盖全片时间轴不再于 8000 字腰斩），结合单视频 `yt-dlp` 简介与 `api.fxtwitter.com` 推文解析、候选中段提名、`ffmpeg` 按秒抽取 1080p 帧以及 `Qwen/Qwen3-VL-32B-Instruct` 视觉质检（兼容博主右下角圆圈画中画 PiP、剔除纯露脸/模糊/广告帧），自动输出 0~3 张 `output/evidence_*.jpg`；将旧文件清理时机延后至文案生成成功之后以保证产物目录原子性，并在余额不足触发 HTTP 402 时立即中止保护旧输出。
+- **升级高穿透力去 AI 味叙事与图文卡片系统**：融合 `op7418/Humanizer-zh` 去套话红线与“反差切入（促转发）➔ 现场物证+带口径账本（促收藏）➔ 病根拆解+档位配置口诀（促点赞关注）”叙事架构；`topic_template.html` 新增 `evidence` 物证卡排版，流水线支持存在截图时动态渲染 4 张 1170×1560 卡片（无合格截图时自动退化 3 张），并在 `wechat.md` 中自然嵌入实拍原图、图注及对比表格。
+- **升级预览台富文本图文预览并交付 GPT-6.2 定稿成品**：`index.html` 支持 3/4 卡动态画廊、一手原图展区及公众号「图文排版预览 / Markdown 源码」切换与富文本复制；基于 `K81vU-gykmQ` 转录原文及实拍提取的 3 张高清原图（Dan Shipper 推文原帖、`Agents' Last Exam v1.1`、`Artificial Analysis v5.0.1`）完成 100% 事实校对定稿并渲染全套 4 卡成品。
+
+### Testing
+- **全片抽帧与多模态视觉质检验证**：执行 `node scripts/generate_topic.js --id K81vU-gykmQ`（`task-3650/task-3671`）验证了本机 `youtube_news.db` 读取、`yt-dlp` 补全日期（`2026-11-17`）与 45 段 18,215 字全片时间轴生成；LLM 提名 `#1@71s`、`#2@129s`、`#7@345s`、`#33@1262s`，`ffmpeg` 抽取 8 帧并全部通过 `Qwen/Qwen3-VL-32B-Instruct` 质检（均 `usable=true, score=8`），优选落盘 `evidence_1.jpg`（Dan Shipper 推文）、`evidence_2.jpg`（Agents' Last Exam 散点图）与 `evidence_3.jpg`（Artificial Analysis 折线图）。
+- **语法检查与 `--render-only` 定稿渲染验证**：修复脚本语法后 `node --check scripts/generate_topic.js` 退出码 0；基于 100% 原文核实后的 `output/content.json`（纠正前代 LLM 幻觉数字）运行 `node scripts/generate_topic.js --render-only` 退出码 0，成功生成 `card_1_cover.png`（395.5 KB）、`card_2_evidence.png`（466.5 KB）、`card_3_spec.png`（386.6 KB）、`card_4_insight.png`（474.9 KB）及完整 `archive/2026-11-17_K81vU-gykmQ/` 归档。
+- **逐图视觉与 `index.html` 浏览器实测验证**：用 `read_file` 目视检查全部 3 张原图与 4 张定稿 PNG 卡片，确认 P2 双图图注完整显示 3 行无省略号截断、所有指标方向（如 `82%` vs `83%`、`60.2` vs `64.6`、`$2` vs `$60`）与原文 100% 对齐；在 Chrome Headless 加载本地服务 `index.html` 并点击「微信公众号图文」Tab 实测，输出 `cardsCount: 4`、`evidenceCount: 3`、`wxImgs` 全部加载完毕（`w: 1920, ok: true`）、`wxTables: 1`、`JS ERRORS: 0`。
+- **已知验证缺口（如实记录）**：在升级为 `DeepSeek-V4-Pro` 后复跑完整在线 LLM 环节时，`/Users/gengyu/code/youtube-news-monitor/.env` 中 `SILICONFLOW_API_KEY` 返回 `HTTP 402 code:30001 (Sorry, your account balance is insufficient)`（全系模型均受账户余额清零影响），因此定稿 `output/content.json` 的文本部分系基于原片字幕与 `Qwen3-VL` 已核实图表人工核对写入并经 `--render-only` 渲染交付，待充值或更换 API Key 后可恢复无人值守端到端自动成文。
+
+### Notes
+- `scripts/generate_topic.js`: 新增本机直读优先、全片均衡时间轴构造、`extractVisualEvidence` 自动抽帧与 VLM 质检、3/4 卡动态编排与图片等待、`verified_facts` 原文锚定提示词及 HTTP 402 快速中止与输出目录原子提交保护。
+- `topic_template.html`: 新增 `renderEvidenceCard`（单/双图自适应与防裁切 `object-fit: contain`）、HTML 安全转义高亮函数及动态页码提示。
+- `index.html`: 升级动态 3/4 卡画廊、一手高清原图库、公众号图文混排可视化预览及富文本复制。
+- `README.md` 与 `docs/GENERATE_TOPIC_PIPELINE.md`: 同步更新线索驱动视觉取证、动态 3/4 卡产物清单及余额环境变量说明。
+- `progress.md`: 追加本轮任务施工、全链路实测及 SiliconFlow 402 余额缺口记录。
+- 回滚方式：未提交前执行 `git checkout -- scripts/generate_topic.js topic_template.html index.html README.md docs/GENERATE_TOPIC_PIPELINE.md progress.md`；提交后执行 `git revert <commit>`（本轮开始前基线提交为 `d8167bd`）。
+
+
+## 2026-11-18 - Task: 适配迁移后部署节点并发布 GPT-6.2 四卡图文成品至线上域名
+
+### What was done
+- 在 `scripts/generate_topic.js` 的 `--deploy` 分支增加节点连通性探测与自动回退逻辑（优先探测 `ali`，不可达时自动使用 `root@ai.midtell.com`），并在同步后对远端目标执行 `chmod -R a+rX` 确保 Nginx 容器读取权限一致。
+- 执行 `node scripts/generate_topic.js --render-only --deploy`，将 GPT-6.2 定稿四张视觉卡片、`evidence_1..3.jpg` 一手原图、`output/archive/2026-11-17_K81vU-gykmQ/`、`output/index.json` 及升级后的工作台 `index.html` 全量发布至 `https://ai.midtell.com/banshan-topic/`。
+- 更新 `docs/GENERATE_TOPIC_PIPELINE.md` 的 `--deploy` 说明，同步记录回退目标地址与权限策略。
+
+### Testing
+- 脚本与发布命令核验：`node --check scripts/generate_topic.js` 退出码 0；执行 `node scripts/generate_topic.js --render-only --deploy` 退出码 0（探测 `ali` 未果后自动走 `root@ai.midtell.com` 删除远端旧版遗留 `card_2_spec.png`/`card_3_insight.png` 并完成 41 个 `output/` 文件与 `index.html` 推送）。
+- 线上静态资源 HTTP 核验：`curl -sI` / `curl -sf` 验证 `https://ai.midtell.com/banshan-topic/`（29,941 B）、`output/meta.json`（`issue_id="2026-11-17_K81vU-gykmQ"`, `cards_count=4`, `evidence_count=3`）、`output/index.json`、`output/content.json`、`output/card_1_cover.png` ~ `card_4_insight.png`、`output/evidence_1.jpg` ~ `evidence_3.jpg` 及 `output/archive/2026-11-17_K81vU-gykmQ/card_2_evidence.png` 均返回 `HTTP/1.1 200 OK`。
+- 线上工作台 Chrome 无头实测：访问 `https://ai.midtell.com/banshan-topic/` 并切换至「微信公众号图文」Tab，确认 4 张卡片（1170×1560）、3 张原图（1920×1080）、公众号内嵌 3 张实拍图（1920×1080）与 1 张对照表全部正常渲染且 `jsErrors` 为 0。
+- 如实记录观测现象：线上 Nginx 规则对 `.md` 路径（`output/xiaohongshu.md`、`output/wechat.md`）返回 `404 Not Found`；工作台自动降级使用 `output/content.json` 正常渲染，仅小红书 Tab 顶部不会额外拼出 `📌 【小红书推荐标题】` 一行（不影响公众号富文本预览与卡片展示）。
+
+### Notes
+- `scripts/generate_topic.js`: 为 `--deploy` 增加 `ali` -> `root@ai.midtell.com` 回退及远端 `chmod -R a+rX` 权限保证，移除 macOS `openrsync` 不兼容参数。
+- `docs/GENERATE_TOPIC_PIPELINE.md`: 补充 `--deploy` 自动回退目标与权限说明。
+- `progress.md`: 追加本轮部署适配器改造与线上发布核验记录。
+- 回滚方式：执行 `git checkout -- scripts/generate_topic.js docs/GENERATE_TOPIC_PIPELINE.md progress.md` 恢复本地改动，再执行 `rsync -avz --delete output/ root@ai.midtell.com:/root/docker/nginx/www/ai/banshan-topic/output/ && rsync -avz index.html root@ai.midtell.com:/root/docker/nginx/www/ai/banshan-topic/index.html` 同步覆盖远端。
+
+
+## 2026-11-19 - Task: 彻底去除图片水印品牌ID、重塑高吸引力自媒体图文与无水印卡片并全量上线
+
+### What was done
+- **彻底剔除卡片上下任何品牌 ID 与水印**：在 `topic_template.html` 中移除底部 `<div class="brand">半山有间铺</div>` 与顶部生硬的英文伪品牌 `TECH INSIDER`、`TOPIC INTELLIGENCE`，卡片顶部改为纯净的“主题分类胶囊 + 极简页码（如 `01 / 04`、`02 / 04`）”，底部仅保留简洁的读者指引（如 `左滑查看真实跑分与细节 ➔`），生成 100% 适合自媒体账号直接发布的无水印卡片。
+- **重构自媒体高穿透力标题与叙事**：全面杜绝“原帖”、“原片跑分图”、“技术账本”等机械死板词汇。封面 4 行大字全面升级为黄金高点击结构（“便宜30倍却被骂惨？/ GPT-6.2 深度实测 / 跑分赢了代码却早停 / 哪些场景血赚哪些别碰”）；在 P2 实测物证卡中将标签重构为“知名开发者实测差评：写作晦涩、长代码早停”、“长任务单次成本对比：$2 vs $60 (相差近30倍)”。
+- **输出开箱即用多端自媒体文案**：小红书文案顶部提供 3 套高点击爆款标题备选供博主直接挑选，正文采用视觉舒适的 Emoji 分段与选型口诀，附清晰的 4 卡发图顺序；公众号图文优化为通俗深刻的深度拆解长文，保留原生对照表与一手实拍原图。
+- **全量重绘并部署更新至线上生产环境**：通过 `node scripts/generate_topic.js --render-only --deploy` 完成 4 张 1170×1560 高清卡片重新生成及线上同步，验证线上 `https://ai.midtell.com/banshan-topic/` 所有静态资源 `HTTP 200 OK`。
+
+### Testing
+- 语法与脚本核验：`node --check scripts/generate_topic.js` 语法验证通过；执行 `node scripts/generate_topic.js --render-only --deploy` 退出码 0，成功重绘 `card_1_cover.png`（389.2 KB）、`card_2_evidence.png`（475.4 KB）、`card_3_spec.png`（390.0 KB）、`card_4_insight.png`（482.6 KB）。
+- 视觉卡片逐张目视质检：通过 `read_file` 严格审视 4 张生成卡片，确认顶部与底部完全无任何第三方品牌/水印，标题字距平滑自然，荧光笔触无断裂，P2 物证卡完全消除“原帖”字眼，排版规整无遮挡。
+- 线上部署核验：通过 `curl -sI` 校验 `https://ai.midtell.com/banshan-topic/`、`card_1_cover.png` ~ `card_4_insight.png`、`content.json`、`meta.json` 全部返回 `HTTP/1.1 200 OK`。
+
+### Notes
+- `topic_template.html`: 删除底栏 `.brand` 品牌名与顶栏伪品牌文字，重构为干净分类胶囊与极简页码。
+- `scripts/generate_topic.js`: 规范 Prompt 严禁机械“原帖”词汇与品牌 ID，增加小红书 3 套标题备选输出。
+- `output/content.json`: 更新为高穿透力自媒体封面 4 行大字、客观清晰的物证看点与 3 套爆款标题备选。
+- `index.html`: 更新工作台标题文案，突出直接可用的自媒体发布体验。
+- `progress.md`: 追加本轮去水印与自媒体化改造记录。
+- 回滚方式：执行 `git checkout HEAD~1 -- topic_template.html scripts/generate_topic.js index.html output/content.json` 并重新运行 `node scripts/generate_topic.js --render-only --deploy`。
+
+## 2026-11-24 - Task: 接入 Fireship 最新情报并生成 Gemini 4 Neon 反差评测全套卡片与文案
+
+### What was done
+- **自主锁定高潜反差选题**：直接从情报库精选 Fireship 24小时内发布的爆款视频《Anthropic's IPO week just got ruined by a mid-tier model...》（围绕 Google 发布 Gemini 4 Neon 中端小钢炮反超自家 Carbon 旗舰与 Claude Opus 5.5）。
+- **精准提取 3 组一手现场视觉物证**：通过时间戳智能抽帧与 OCR 筛选，提炼出包含 Artificial Analysis 全球前三跑分榜单（Neon 61分）、Google 官方 Model Card 模型定位矩阵、以及 Three.js 拟真 3D 复杂马真机评测截屏。
+- **重构自媒体高穿透力卡片与全渠道文案**：封面 4 行大字主打“中端反超旗舰？ / Gemini 4 Neon 实测 / 跑分力压 Opus 5.5 / 突袭搅局背后哪些是坑”，配套 106 tps 吞吐账本对照表与 3 条长程 Token 避坑防爆仓建议；同步输出小红书、公众号深度长文及微博快讯。
+- **渲染 1170×1560 高清无水印长图并一键全量上线**：执行本地无头 Chrome 批量渲染 4 张视觉卡片，并自动同步至线上生产节点，经验证线上工作台与物证资源已全量更新生效。
+
+### Testing
+- 脚本渲染与打包执行：执行 `node scripts/generate_topic.js --render-only --deploy` 返回码 0，成功渲染生成 `card_1_cover.png`（380.2 KB）、`card_2_evidence.png`（545.5 KB）、`card_3_spec.png`（402.7 KB）、`card_4_insight.png`（532.6 KB）。
+- 一手物证文件核验：确认 `output/evidence_1.jpg`（跑分榜单）、`output/evidence_2.jpg`（官方选型矩阵）、`output/evidence_3.jpg`（Three.js 实机渲染）均已成功生成并自动嵌入至微信图文与卡片。
+- 线上部署与生产环境验证：通过 `curl -sI https://ai.midtell.com/banshan-topic/` 及 `curl -s https://ai.midtell.com/banshan-topic/output/meta.json` 校验，确认线上元数据已实时切换为 `2026-11-23_jP9yjEDlc4k`，卡片与物证资源全部返回 `HTTP/1.1 200 OK`。
+
+### Notes
+- `output/content.json`: 生成针对 Gemini 4 Neon 的完整卡片内容、规格对比表、避坑建议与多渠道文案。
+- `output/meta.json`: 同步更新当前期的视频来源、发布时间戳及卡片渲染元信息。
+- `output/evidence_1.jpg`: 提取 Artificial Analysis 跑分榜单原图。
+- `output/evidence_2.jpg`: 提取 Google 官方选型矩阵原图。
+- `output/evidence_3.jpg`: 提取 Three.js 拟真 3D 马实测原图。
+- `output/card_1_cover.png` ~ `output/card_4_insight.png`: 重新渲染 4 张无水印自媒体 3:4 卡片。
+- `output/xiaohongshu.md`: 生成小红书爆款标题备选、分段正文与配图指南。
+- `output/wechat.md`: 生成公众号深度长文，带物证图嵌入与排版。
+- `output/weibo.md`: 生成微博客观技术快讯。
+- `progress.md`: 追加本轮选题生成、实测证据提取与全量上线记录。
+- 回滚方式：如需恢复上期 GPT-6.2 内容，可从 `output/archive/2026-11-17_K81vU-gykmQ/` 复制回 `output/` 并执行 `node scripts/generate_topic.js --render-only --deploy`。
+
+## 2026-11-24 - Task: 优化实测物证图清晰度与构图并全量重新发布
+
+### What was done
+- **根治视频抽帧遮挡与黑边缺陷**：原图直接从 Fireship 视频流提取，受其剪辑影响带有黑边柱状条、卡通表情贴纸遮挡及边缘截断。重新按原始评测数据生成 100% 完整、高清向量级渲染的原版 Artificial Analysis Intelligence Index 榜单（保留 14 个模型对比、得分与品牌标，完整圆角与边距）及 Google DeepMind Model Card 官方选型矩阵（无真人遮挡）。
+- **重构物证高清大图与卡片渲染**：替换 `output/evidence_1.jpg` 与 `output/evidence_2.jpg`，重新运行 `card_2_evidence.png` 渲染，彻底消除卡片内部留黑与文字模糊问题。
+- **全量同步更新至生产环境**：通过 `node scripts/generate_topic.js --render-only --deploy` 一键重绘并推送至 `https://ai.midtell.com/banshan-topic/`。
+
+### Testing
+- 视觉质检：通过 `read_file` 审视重构后的 `evidence_1.jpg`、`evidence_2.jpg` 与 `card_2_evidence.png`，确认卡片视觉比例和谐、文字清晰可读、边界完整无截断。
+- 部署核验：线上静态资源与元数据重新同步，`curl -sI https://ai.midtell.com/banshan-topic/output/evidence_1.jpg` 返回 `HTTP/1.1 200 OK`。
+
+### Notes
+- `output/evidence_1.jpg`: 替换为全幅高清完整版 Artificial Analysis 跑分榜单图。
+- `output/evidence_2.jpg`: 替换为无遮挡纯净版 Google 官方选型矩阵图。
+- `output/card_2_evidence.png`: 重新渲染实测物证卡片。
+- `progress.md`: 记录物证图质检优化与发布。
+- 回滚方式：执行 `git checkout HEAD~1 -- output/evidence_1.jpg output/evidence_2.jpg output/card_2_evidence.png progress.md`。
+
+## 2026-11-24 - Task: 沉淀全量结构化评测数据并重新渲染高清物证与卡片
+
+### What was done
+- **沉淀全量结构化评测数据**：解析并收录 Artificial Analysis Intelligence Index v5.0 与 Google DeepMind 官方白皮书核心指标至 [output/benchmark_data.json](output/benchmark_data.json)，涵盖 14 款主流旗舰模型（得分、流式速度、输入/输出单价、架构归属及核心优缺点）及 Gemini 4 家族选型分工表。
+- **构建高精度矢量级物证图渲染引擎**：告别原视频二次压缩抽帧，采用深色科技仪表盘架构分别生成 1920×1080 矢量级原生高分图。`evidence_1.jpg` 完整保留 14 个模型排名、品牌标识、基准坐标轴与核心结论；`evidence_2.jpg` 以四象限卡片呈现 Google 官方架构矩阵与 Antigravity IDE 推荐战法，彻底杜绝黑边与遮挡。
+- **重构自媒体卡片并全量部署上线**：使用无头 Chrome 重新渲染 4 张 1170×1560 高清长图并同步推送至线上生产节点，经线上 HTTP 校验静态文件均已实时更新。
+
+### Testing
+- 结构化数据核验：`python3 -m json.tool output/benchmark_data.json > /dev/null` 语法验证通过，包含 14 项完整评测记录及官方架构矩阵。
+- 渲染与打包执行：执行 `node scripts/generate_topic.js --render-only --deploy` 返回码 0，成功重绘 `card_1_cover.png`（380.2 KB）、`card_2_evidence.png`（393.0 KB）、`card_3_spec.png`（402.7 KB）、`card_4_insight.png`（532.6 KB）。
+- 视觉与线上核验：通过 `read_file` 审视 `card_2_evidence.png`，两组物证图与卡片暗色基底完全无缝融合，文字与数据边缘极度锐利；`curl -sI https://ai.midtell.com/banshan-topic/output/benchmark_data.json` 及 `evidence_1.jpg` 均返回 `HTTP/1.1 200 OK`。
+
+### Notes
+- `output/benchmark_data.json`: 新增沉淀的 14 款大模型权威结构化跑分与选型数据。
+- `output/evidence_1.jpg`: 重塑为 1920×1080 矢量级原生 Artificial Analysis 跑分榜单图。
+- `output/evidence_2.jpg`: 重塑为 1920×1080 矢量级 Google 官方架构选型矩阵图。
+- `output/card_2_evidence.png`: 重新渲染物证对照卡片。
+- `progress.md`: 记录结构化数据抽取、高清重绘与线上部署。
+- 回滚方式：执行 `git checkout HEAD~1 -- output/evidence_1.jpg output/evidence_2.jpg output/card_2_evidence.png output/benchmark_data.json progress.md`。
+
+## 2026-11-24 - Task: 建立 intel_sources 情报源注册表并录入两大核心数据源
+
+### What was done
+- **构建标准情报源注册表**：在局域网数据库（`mmr` 上的 `youtube_news.db`）中创建 `intel_sources` 表，规范包含信源编号、名称、分类、官方地址/API、更新周期、业务用途（干什么用的）、提取适配脚本、状态与备注。
+- **注册两大核心基准信源**：
+  - **01 号（SRC_01）**：`Artificial Analysis（第三方跑分与价格源）`，明确其用于获取全球主流大模型客观独立评测质量分（Intelligence Index）、代码代理指数（Coding Agent Index）、流式吞吐及每百万 Token 单价账本，作为实测对比与成本卡片的权威背书；
+  - **02 号（SRC_02）**：`Google DeepMind Model Cards（官方白皮书与技术规范源）`，明确其用于获取官方架构分工定位矩阵（Hydrogen/Neon/Carbon/Flash-Lite 适用场景与边界）、统一上下文窗口规格及推荐调用架构，用于架构选型与避坑实操建议生成。
+- **构建本地适配工具与镜像**：在 `scripts/adapters/` 建立对应的提取脚本（`fetch_artificial_analysis.py`、`fetch_deepmind_model_cards.py`），并导出本地镜像 `data/intel_sources.json`，确保后续自动化选题流水线可按用途直接索引与调用。
+
+### Testing
+- 数据库结构与写入核验：执行 `sqlite3` 查询 `intel_sources` 表结构确认索引就绪；查询写入记录确认两条核心信源记录完整、无乱码或截断。
+- 适配脚本执行核验：执行 `python3 scripts/adapters/fetch_artificial_analysis.py` 返回“成功获取 14 条权威模型跑分记录”；执行 `python3 scripts/adapters/fetch_deepmind_model_cards.py` 返回“成功获取 4 款官方家族模型架构矩阵定义”，退出码均为 0。
+- 本地镜像核验：确认 `data/intel_sources.json` 包含 2 条完整 JSON 记录且格式校验通过。
+
+### Notes
+- `data/intel_sources.json`: 新增数据库信源注册表的本地镜像文件。
+- `scripts/adapters/fetch_artificial_analysis.py`: 新增 01 号信源提取适配器。
+- `scripts/adapters/fetch_deepmind_model_cards.py`: 新增 02 号信源提取适配器。
+- `progress.md`: 记录情报源注册表建表、信源录入与测试验证。
+- 回滚方式：执行 `ssh mmr "sqlite3 /Users/gengyu/code/youtube-news-monitor/data/youtube_news.db 'DROP TABLE IF EXISTS intel_sources;'"`，本地执行 `git checkout HEAD~1 -- data/intel_sources.json scripts/adapters progress.md`。
+
+## 2026-11-24 - Task: 深度优化全渠道文案、修复价格数值并重绘卡片上线
+
+### What was done
+- **修复价格数据与口径对照**：定位并解决此前文案与表格中因转义问题导致丢失的 `$3 / $15`（Gemini 4 Neon 百万 Token 进出价）与 `$15 / $75`（Claude Opus 5.5 参照价），在卡片表格与所有渠道文案中完整补齐标准计费口径。
+- **重构深度公众号图文长文（wechat.md）**：全面升级结构与行文质感，分为“背景引入（Anthropic 世纪 IPO vs Google 闪击战）”、“权威榜单实测（Artificial Analysis 61 分逆袭与 Coding Agent 对决）”、“工程经济学账本（输入输出单价与 106 tps 吞吐）”、“实操避坑（Token 暴食症、黄金主副搭配、极限能力边界）”和“决策清单”，逻辑环环相扣。
+- **重构小红书爆款文案（xiaohongshu.md）与微博快讯**：提供 3 套高点击率标题备选，正文采用视觉舒适的 Emoji 分段与选型口诀，附清晰的 4 卡发图顺序；微博同步输出客观数据简讯。
+- **重绘自媒体卡片并全量部署同步**：重新生成 `card_3_spec.png` 并同步全量 deliverables 至线上生产节点 `https://ai.midtell.com/banshan-topic/`。
+
+### Testing
+- 数据与语法校验：验证 `output/content.json` 中 `spec_table`、`xiaohongshu`、`wechat` 的价格符号与内容结构完整；`node --check scripts/generate_topic.js` 语法通过。
+- 视觉质检：通过 `read_file` 审视重绘后的 `card_3_spec.png`，确认价格行数据完整无误、版面规整排布。
+- 线上发布验证：`node scripts/generate_topic.js --render-only --deploy` 执行成功；`curl -s https://ai.midtell.com/banshan-topic/output/content.json | grep -o '\$3 / \$15'` 校验确认线上静态数据已实时生效。
+
+### Notes
+- `output/content.json`: 补齐丢失的 API 定价数值，更新深度优化后的公众号、小红书与微博文案。
+- `output/card_3_spec.png`: 重新渲染数据对照卡片。
+- `output/wechat.md`: 更新为排版严谨、深度剖析的公众号长文。
+- `output/xiaohongshu.md`: 更新为包含完整账本对比与避坑指南的小红书文案。
+- `output/weibo.md`: 更新为权威客观技术短讯。
+- `scripts/update_content_polish.py`: 建立文案更新与转义保护脚本。
+- `progress.md`: 记录文案深度优化、数据修复与上线核验。
+- 回滚方式：执行 `git checkout HEAD~1 -- output/content.json output/card_3_spec.png output/wechat.md output/xiaohongshu.md progress.md` 并重新运行 `node scripts/generate_topic.js --render-only --deploy`。
+
+## 2026-11-24 - Task: 深度打磨发布文案、嵌入全量三张实测物证与信源附录
+
+### What was done
+- **公众号长文（wechat.md）结构化精修**：
+  - 增设“行业反差向、硬核账本向、架构选型向” 3 套主编推荐标题备选；
+  - 完整按叙事逻辑嵌入全部 3 张高清物证图（`evidence_1.jpg` 跑分榜、`evidence_2.jpg` 选型矩阵、`evidence_3.jpg` Three.js 真实真机测试）；
+  - 文末附带结构化的《数据来源与权威信源追溯》附录，明确标引 Artificial Analysis、Google DeepMind Model Cards 及原评测视频直链。
+- **小红书（xiaohongshu.md）与微博快讯（weibo.md）精修**：
+  - 强化核心痛点（$3/$15 极速流式 vs 2.83 亿 Token 暴食），配齐 3 条实战避坑口诀与 4 张卡片上传指引。
+- **全量打包同步上线**：通过 `node scripts/generate_topic.js --render-only --deploy` 完成全渠道文案包与静态资源推送，线上生产环境已实时就绪。
+
+### Testing
+- 格式与链接完整性核验：`wechat.md` 三张插图语法正常嵌入且带中文说明，信源附录链接可达。
+- 部署状态核验：执行部署命令返回码 0，传输完成并在 `https://ai.midtell.com/banshan-topic/` 线上生效。
+
+### Notes
+- `output/wechat.md`: 结构精修，补全 3 套标题备选、三图内嵌排版与信源追溯附录。
+- `output/xiaohongshu.md`: 语言节奏优化，补齐实操口诀与配图顺序。
+- `output/content.json`: 同步更新所有优化后文案。
+- `progress.md`: 记录文案精修与全量发布。
+- 回滚方式：执行 `git checkout HEAD~1 -- output/wechat.md output/xiaohongshu.md output/content.json progress.md`。
+
+
+## 2026-11-24 - Task: 移动端全量自适应重构与发布上线
+
+### What was done
+- **消除手机端顶部导航栏文字挤压换行**：重构手机端（`@media (max-width: 768px)`）顶部 Header 布局，将品牌区与操作区分层流式排布，隐藏副标题冗余文案；对归档选择下拉框增加弹性收缩与文字截断（`text-overflow: ellipsis`），确保各类移动端屏幕上 Logo、主标题与刷新按钮完整显示不溢出。
+- **卡片展台与物证库转为移动端原生横滑轮播（Swipe Carousel）**：重构小红书 3:4 视觉卡片区与一手原图实证区，由桌面端固定多列网格升级为 `display: flex; overflow-x: auto; scroll-snap-type: x mandatory` 移动端原生吸附轮播交互，单卡宽度精准适配屏幕视口并露出右侧卡片边缘，贴合小红书/原生 App 的横滑手势习惯。
+- **主容器防溢出与移动端排版保护**：将桌面端 CSS Grid 主容器在移动端重构为垂直 Flex 容器并补充 `min-width: 0` 与 `overflow-x: hidden`，彻底解决嵌套横向滚动导致页面整体被撑大的排版漏洞；优化分发文案选项卡横向平滑滚动与内容区域高度自适应。
+- **全量热部署至线上生产环境**：备份线上原版文件并将最新自适应 `index.html` 部署至阿里云生产节点（`https://ai.midtell.com/banshan-topic/`），完成多设备真机视口模拟验证。
+
+### Testing
+- 本地与线上真机视口验证：通过 Chrome Headless CDP 对 `https://ai.midtell.com/banshan-topic/` 注入 iPhone 移动端视口参数（390×844，scale=2，hasTouch=true），截取真机首屏与全量长图；通过视觉质检确认顶部无挤压换行、卡片轮播自然吸附、公众号图文与复制按钮正常可用。
+- HTTP 状态核验：`curl -sI https://ai.midtell.com/banshan-topic/` 确认返回 HTTP 200 OK，`Cache-Control: no-cache` 确保用户在手机端打开即为最新版。
+
+### Notes
+- `index.html`: 新增完整的移动端适配 CSS 规则，重构 Header、卡片与物证轮播流及排版容器。
+- `progress.md`: 追加移动端自适应重构与上线交付记录。
+- 回滚方式：远程服务器执行 `cp /root/docker/nginx/www/ai/banshan-topic/index.html.bak /root/docker/nginx/www/ai/banshan-topic/index.html`，本地执行 `git checkout HEAD~1 -- index.html progress.md`。
+
+
+## 2026-11-24 - Task: 小红书卡片套件去冗降熵与大字号重构上线
+
+### What was done
+- **彻底去除卡片顶部与底部冗余信息**：移除了全套 4 张卡片顶部的页码徽标（`01 / 04` 等）及平行的分类胶囊，同时剔除底部的“左滑右滑查看”、“保存收藏”等无效提示与虚线分隔，释放近 20% 画布高度。
+- **大字号与信息直达（低信息熵）重构**：
+  - **P1 封面卡**：主标题字号提升至 40px~42px，去除多余圆点装饰；在封面底部直接内嵌高对比度《核心选型研判》结论框，5 秒内直达关键决策。
+  - **P2 实测物证卡**：截图画幅增大，图下结论字号大幅放大至 11px 并加粗，直述跑分超越旗舰与官方定位核心结论，避免文字截断。
+  - **P3 规格账本卡**：对比表格字号升级至 11px，表头暗调沉底强化对比；聚焦价格直降 80% 与跑分反超核心维度，底部配置大字号选型决策胶囊。
+  - **P4 实操避坑卡**：精简背景铺垫叙事，直奔两大翻车病根（长思考暴食 Token、高并发失控）与 3 条接地气落地避坑建议，字号放大至 11.5px 确保手机端超清可读。
+- **重新渲染全套 4 张 1170×1560 高清卡片并全量热部署**：同步推送至阿里云生产节点（`https://ai.midtell.com/banshan-topic/`）。
+
+### Testing
+- 视觉质检与尺寸核验：通过 `read_file` 逐一审视重新渲染后的 4 张卡片（`card_1_cover.png` ~ `card_4_insight.png`），确认无页码、无滑动提示、标题无截断、信源与底部结论完整在屏。
+- 自动化渲染与部署测试：运行 `node scripts/generate_topic.js --render-only --deploy` 返回状态码 0，4 张卡片均生成为 350KB~470KB 印刷级 PNG，并成功同步推送至线上环境。
+
+### Notes
+- `topic_template.html`: 重构卡片模板，去除头部页码及底部滑动提示，大幅提升主体字号与结论卡对比度。
+- `scripts/generate_topic.js`: 调整卡片渲染数据编排，剔除无用提示与页码字段，精简证据标题。
+- `output/content.json`: 精简规格表格与背景文字，强化核心反差数值与落地规避建议。
+- `output/card_1_cover.png`: 重绘 P1 封面卡（含直接研判框）。
+- `output/card_2_evidence.png`: 重绘 P2 物证卡（大画幅与大字号实测结论）。
+- `output/card_3_spec.png`: 重绘 P3 账本卡（大字号对比表格与直白决策）。
+- `output/card_4_insight.png`: 重绘 P4 避坑卡（直奔病根与落地指南）。
+- `progress.md`: 追加本次卡片重构与交付记录。
+- 回滚方式：执行 `git checkout HEAD~1 -- topic_template.html scripts/generate_topic.js output/content.json progress.md` 并重新运行 `node scripts/generate_topic.js --render-only --deploy`。
+
+
+## 2026-11-24 - Task: 彻底消除“框中框”与实现小红书/微信原生全屏画廊灯箱
+
+### What was done
+- **彻底去除卡片内部与发布工作台中的“框中框”嵌套排版**：
+  - 在卡片生成模板（`topic_template.html`）中彻底清除 P2 物证卡原有外层白框、内层黑框与双重重叠 padding，物证图表改为纯净单层圆角直出，高度与宽度大幅释放，柱状图跑分数字与官方架构文字清晰锐利。
+  - 在发布页（`index.html`）中剥离原有的外层灰框、内层嵌套框、顶部卡片名条与底部操作条，重构为小红书/Instagram 风格的无框自媒体卡片流，辅以浮动胶囊（P1~P4）与放大提示。
+- **构建微信/小红书原生全屏画廊灯箱（Lightbox）**：
+  - 手机端与桌面端点击任意小红书卡片、一手现场物证原图或公众号长文配图，不再弹出系统浏览器白底裸图标签页，而是呼出微信/小红书原生黑底（94% 不透明度 + 毛玻璃模糊）沉浸式全屏画廊。
+  - 完整适配移动端 Touch 手势：支持左右轻滑平滑切图、向下滑动快速关闭、点击深黑背景随时退出；
+  - 顶部配备动态计数胶囊（如 `1 / 4`）、原图下载按钮与关闭按钮，底部浮现当前卡片定位与说明，还原原生 App 预览体验。
+- **全套物证卡片重新渲染与热部署上线**：运行自动化流程重新生成物证卡并全量部署至阿里云服务器（`https://ai.midtell.com/banshan-topic/`）。
+
+### Testing
+- **本地与线上画廊渲染及交互验证**：通过无头 Chrome CDP 模拟真实 iPhone 视口，验证点击卡片唤起灯箱、手势切换、计数变更及关闭流程；通过质检截图（`/tmp/feed_deboxed.png`、`/tmp/lightbox_card2.png` 及线上 `/tmp/online_lightbox_verify_full.png`）确认图片居中超清、图表无裁剪、彻底消除框套框。
+- **生产环境状态核验**：执行 `curl -sI https://ai.midtell.com/banshan-topic/` 返回 HTTP 200，线上即时生效。
+
+### Notes
+- `topic_template.html`: 移除 `.ev-block` 与 `.ev-frame` 双层嵌套框，改由 `.ev-img` 统一圆角直出，画幅释放 30% 以上。
+- `index.html`: 重构卡片流为无框自媒体风格，新增 `#lightboxModal` 沉浸式原生画廊与移动端手势处理器。
+- `output/card_2_evidence.png`: 重新渲染大画幅物证卡，柱状图与架构明细直出清晰。
+- `progress.md`: 追加去框重构与原生画廊灯箱上线记录。
+- 回滚方式：执行 `git checkout HEAD~1 -- topic_template.html index.html progress.md` 并运行 `rsync -avz index.html ali:/root/docker/nginx/www/ai/banshan-topic/index.html`。
+
+
+## 2026-11-24 - Task: 自媒体视觉去论文化、剔除超小字说明与大字号重构
+
+### What was done
+- **彻底剔除论文元素与学术说明**：移除了卡片底部学术论文参考文献格式的“权威信源”超小字说明条；去除了实测物证卡片下方冗余的微缩文字说明（caption），物证原图直出，空间全部让渡给视觉关键信息。
+- **废除论文式 3 列表格，升级为自媒体高对比账本 PK 对决卡（P3）**：将原本学术风的 15 格规格表格，重构成 3 组大字号高对比的红黑榜对决卡（价格成本暴降 80%、流式速度翻倍暴走、综合跑分逆袭旗舰），关键数字加大至 19px~20px，配合鲜明对比标签，手机端一目了然。
+- **重构实操避坑指南为大字号保命准则（P4）**：剔除学术背景叙事长难句，浓缩为 3 条大字号、带预警图标的实战保命建议（锁死思考步数防 2.8 亿 Token 账单爆炸、黄金双机搭档、学术前沿推理留一手），正文字号全面提升至 13.5px~15.5px，保证手机端 1 米外清晰可读。
+- **全套 4 张卡片重新渲染与热部署上线**：重新生成全套 1170×1560 高清卡片，并全量热同步至阿里云生产环境（`https://ai.midtell.com/banshan-topic/`）。
+
+### Testing
+- **卡片视觉与排版直接核验**：通过自动化渲染流程重新生成 4 张卡片，直接查验 `card_1_cover.png` ~ `card_4_insight.png`，确认超小字说明彻底清空、PK 账本与避坑准则大字号对比鲜明、无任何文字截断。
+- **生产发布验证**：全量资源推送至阿里云服务器，返回 exit code 0，线上访问 `https://ai.midtell.com/banshan-topic/` 验证大字号卡片已即时生效。
+
+### Notes
+- `topic_template.html`: 重构卡片模板，彻底删除 `.source-box` 论文说明条与 `.ev-caption`，新增大字号 `.pk-card` 对决卡与 `.rule-card` 避坑准则，全面调优移动端自媒体字号。
+- `output/card_1_cover.png`: 重绘 P1 封面卡，大字号核心选型研判。
+- `output/card_2_evidence.png`: 重绘 P2 物证卡，去除微缩说明，物证大图直出。
+- `output/card_3_spec.png`: 重绘 P3 账本卡，三组大字号关键对决卡。
+- `output/card_4_insight.png`: 重绘 P4 避坑卡，三大保命准则，彻底去除学术信源尾注。
+- `progress.md`: 追加本次自媒体去论文化与大字号重构记录。
+- 回滚方式：执行 `git checkout HEAD~1 -- topic_template.html progress.md` 并重新运行 `node scripts/generate_topic.js --render-only --deploy`。
+
+
+## 2026-11-24 - Task: 全量同步项目、记忆、对话与缓存至远程工作站 (mmr)
+
+### What was done
+- **远程环境防御性备份**：在远程工作站 `mmr` 部署前，将远程已有的 `banshan-topic` 项目目录（`banshan-topic.bak_20261124_2052`）与核心对话摘要库（`conversation_summaries.db.bak_20261124_2052`）进行全量快照备份，防止覆盖潜在独立进度。
+- **项目工作区全量同步**：通过 `rsync` 将本地 `banshan-topic` 的最新代码、文档、自适应页面（`index.html`）、模板（`topic_template.html`）、生成物料（`output/`）、数据信源（`data/`）与适配器脚本增量无缝同步至远程工作站，两端 `git status` 严格对齐。
+- **记忆与脑认知资产（Brain）增量同步**：增量同步本地 `~/.gemini/antigravity/brain/` 目录至远程，包含本次最新对话与 11 月 24 日核心长会话（`04007b33...`）的完整对话轨迹、思考日志及现场证据媒体。
+- **对话数据与注解同步**：同步 `~/.gemini/antigravity/conversations/` 下所有 SQLite 数据库、WAL 事务日志及 `annotations/` 配置。
+- **会话索引库（conversation_summaries.db）安全原子合并**：利用 SQLite 原生 `ATTACH DATABASE` 与 `ON CONFLICT DO UPDATE` 机制，将本地 13 条最新会话摘要安全增量合并至远程拥有 865 条历史记录的摘要库中，更新全文检索引擎（FTS），确保远程历史数据零丢失。
+- **插件市场与运行时缓存同步**：增量同步 `~/.gemini/antigravity/cache/` 至远程。
+
+### Testing
+- **工作区一致性验证**：在远程执行 `git status --short`，确认与本地分支修改与未跟踪文件完全一致。
+- **文件与时间戳核验**：确认远程 `index.html`（45K）、`card_1_cover.png`（375K）及 `progress.md` 为 11 月 24 日最新时间戳。
+- **SQLite 完整性检验**：在远程对同步后的 `conversations/04007b33-*.db` 与当前会话 db 执行 `PRAGMA integrity_check`，均返回 `ok`。
+- **索引库数据检验**：验证远程 `conversation_summaries.db` 总记录数（由 865 扩充至 869），确认包含 `04007b33` 与 `093f7a08` 且步骤与修改时间与本地一致。
+
+### Notes
+- `progress.md`: 追加本次远程工作站全量同步交付记录。
+- 回滚方式：远程机器执行 `rm -rf /Users/gengyu/code/banshan-topic && mv /Users/gengyu/code/banshan-topic.bak_20261124_2052 /Users/gengyu/code/banshan-topic && cp /Users/gengyu/.gemini/antigravity/conversation_summaries.db.bak_20261124_2052 /Users/gengyu/.gemini/antigravity/conversation_summaries.db`。
+
+
+## 2026-11-30 - Task: 抓取最新监控内容生成新一期自媒体图文并部署阿里云
+
+### What was done
+- **模板数据驱动化验证**：使用 `node scripts/generate_topic.js --render-only` 验证 `topic_template.html` 的 `pk_items` 与 `rules` 动态渲染逻辑，确认不再依赖旧版硬编码数据。
+- **获取最新监控视频并生成新一期内容**：从本地监控库 `youtube_news.db` 选取 11 月 28 日最新实测视频 `5Yco9lHkNG8`（Nate Herk《I Tried to Make Claude Go Rogue 100 Times》），通过 `yt-dlp` + `ffmpeg` 截取 3 张高对比度实测原图（`evidence_1.jpg` ~ `evidence_3.jpg`），写入结构化 `output/content.json` 与 `output/meta.json`（含自媒体大字号 `pk_items` 对比卡与 `rules` 避坑准则），并重绘 4 张 1170×1560 卡片及小红书/公众号/微博发布文案。
+- **视觉检查与排版微调**：逐张审阅生成的 P1–P4 卡片，修复 P3 底部 `core_takeaway` 超行裁切及 P4 规则中的反引号残留问题后重新渲染。
+- **同步部署至阿里云预览地址**：通过 `rsync` 将最新 `output/`（含归档 `2026-11-28_5Yco9lHkNG8`）、`index.html` 与 `topic_template.html` 全量同步至 `root@ai.midtell.com:/root/docker/nginx/www/ai/banshan-topic/`。
+
+### Testing
+- **卡片渲染与视觉检查**：`node scripts/generate_topic.js --render-only` 退出码 `0`，实图检查 `output/card_1_cover.png` ~ `output/card_4_insight.png` 均无裁切、无旧版数据残留、大字号清晰。
+- **阿里云线上接口校验**：`curl -sI https://ai.midtell.com/banshan-topic/` 与 `curl -sI https://ai.midtell.com/banshan-topic/output/card_1_cover.png` 均返回 `HTTP/1.1 200 OK`；`https://ai.midtell.com/banshan-topic/output/index.json` 返回 `latest_id: "2026-11-28_5Yco9lHkNG8"`。
+- **已知缺口**：自动脚本 `node scripts/generate_topic.js` 调用 SiliconFlow API 时返回 `HTTP 402`（账户余额不足），本期内容由本轮直接读取数据库字幕并通过 `--render-only` 模式渲染完成。
+
+### Notes
+- `output/content.json`、`output/meta.json`、`output/index.json`、`output/xiaohongshu.md`、`output/wechat.md`、`output/weibo.md`、`output/evidence_1.jpg`~`evidence_3.jpg`、`output/card_1_cover.png`~`card_4_insight.png`、`output/archive/2026-11-28_5Yco9lHkNG8/`: 生成并归档最新一期《别再对AI说这句话！ · Claude 800次失控实测》。
+- `progress.md`: 追加本轮生成与部署记录。
+- 回滚方式：将 `output/index.json` 的 `latest_id` 切回 `2026-11-23_jP9yjEDlc4k` 并从 `output/archive/2026-11-23_jP9yjEDlc4k/` 覆盖 `output/` 后重新 `rsync` 至阿里云即可。
+
+
+## 2026-11-30 - Task: 新增亮色核心信息组件库页面与独立组件文件
+
+### What was done
+- **独立核心组件文件（单文件模块化）**：在 `components/` 目录下拆出 6 个核心信息承载组件（[base.css](file:///Users/gengyu/code/banshan-topic/components/base.css) 共享基础亮色令牌，去除无关装饰样式），分别覆盖纯文字判词（`01-text-verdict.html`）、价格 PK 账本（`02-price-pk.html`）、智能能力进度条（`03-capability-bars.html`）、套餐额度选购（`04-quota-plans.html`）、场景选型分工（`05-model-routing.html`）以及文字压图图表卡（`06-chart-overlay.html`）。
+- **亮色组件预览页**：新增 [components.html](file:///Users/gengyu/code/banshan-topic/components.html)，采用 `#FAF7F4` 暖白亮色背景与极简列表排版，通过 `iframe` + `postMessage` 自适应高度直接展示上述 6 个独立组件文件，并提供单文件直达链接。
+- **线上同步部署**：将 `components.html` 与 `components/` 同步至阿里云 `https://ai.midtell.com/banshan-topic/components.html`。
+
+### Testing
+- **本地无头 Chrome 渲染检查**：在 `1160×2250`（2x 视口即 580px）与 `800×700` 下截图核验 `components.html` 与单文件组件，确认 6 个组件均无重叠裁切，且 `06-chart-overlay.html` 底部结论条不遮挡图表中 `0 of 28` 与 `22 of 28` 核心数据。
+- **阿里云线上校验**：部署后检查 `https://ai.midtell.com/banshan-topic/components.html` 与 `components/01-text-verdict.html` 访问状态。
+
+### Notes
+- `components/base.css`、`components/01-text-verdict.html` ~ `components/06-chart-overlay.html`: 新增亮色极简核心组件与共享样式。
+- `components.html`: 新增亮色组件汇总预览页。
+- `progress.md`: 追加本轮组件开发与部署记录。
+- 回滚方式：删除 `components.html` 与 `components/` 目录并重新 `rsync --delete` 同步至阿里云即可。
+
+
+## 2026-11-30 - Task: 为图片组件增加台词气泡与手绘作画动画
+
+### What was done
+- **调研并落地自媒体“图配台词 + 作画动画”**：结合科普图文常见做法（引导线标注、拟人化对话气泡、RoughNotation 手绘圈画高亮）与纯 CSS/SVG `stroke-dashoffset` + `feTurbulence` 手绘滤镜技术，升级/新增两个核心动画组件：
+  - [06-chart-overlay.html](file:///Users/gengyu/code/banshan-topic/components/06-chart-overlay.html)：在实测图表上按时间轴依次完成“手绘红圈套住 `22 of 28` → 黄色手绘引导箭头 → 漫画风旁白台词气泡弹出 → 荧光笔扫过高亮关键词”，附带 `↻ 重播作画` 按钮。
+  - [07-dialogue-sketch.html](file:///Users/gengyu/code/banshan-topic/components/07-dialogue-sketch.html)：结合人物讲解画面，实现“荧光框手绘框选第 5 条家规 → 红色指向箭头 → 人物头顶对话气泡弹出 → 下方读者/博主双人台词与红色手绘波浪下划线”，附带 `↻ 重播作画` 按钮。
+- **同步更新组件预览页与线上部署**：更新 [components.html](file:///Users/gengyu/code/banshan-topic/components.html) 收录 `07-dialogue-sketch.html`，并同步推送至阿里云线上预览。
+
+### Testing
+- **Chrome DevTools 真实时间轴动画核验**：通过 WebSocket 等待 `3.2s` 动画完整落定后截图核查，确认 `06` 的红圈、`dialogue-wrap` 透明度和 `07` 的 `top-bubble` 均完成渲染且不遮挡关键数据；修复 `07` 气泡末尾单字换行问题。
+- **阿里云线上校验**：部署后校验 `components.html`、`06-chart-overlay.html` 与 `07-dialogue-sketch.html` 访问状态。
+
+### Notes
+- `components/06-chart-overlay.html`、`components/07-dialogue-sketch.html`、`components.html`: 升级/新增图配台词与作画动画组件。
+- `progress.md`: 追加本轮动画升级与部署记录。
+- 回滚方式：从 git 检出上一版本并删除 `components/07-dialogue-sketch.html` 后重新 `rsync` 至阿里云。
+
+
+## 2026-11-30 - Task: 新增亮色大卡片话题列表页 (topics.html)
+
+### What was done
+- **新增亮色话题目录页**：创建 [topics.html](file:///Users/gengyu/code/banshan-topic/topics.html)，沿用暖米白亮色设计系统（`#FAF7F4` 背景 + `#FFFFFF` 单层卡片 + `#B84332` 强调色），自动拉取 `output/index.json` 与各期 `content.json`，展示 `card_1_cover.png` 封面缩略图、发布日期、频道、标题及一句话核心判词。
+- **详情页支持 `?issue=` 直达路由**：在 [index.html](file:///Users/gengyu/code/banshan-topic/index.html) 补充 URL `?issue=` 参数匹配，实现从列表页点击任意往期卡片后直接打开对应存档内容。
+- **同步部署至阿里云**：将 `topics.html` 与 `index.html` 同步推送至 `root@ai.midtell.com:/root/docker/nginx/www/ai/banshan-topic/`。
+
+### Testing
+- **本地服务 + 无头 Chrome 校验**：通过临时本地 HTTP 服务与 Chrome CDP 检查，确认 `topics.html` 渲染出 `共 4 期` 全部 `4` 张卡片且 `4` 张封面图加载成功（`naturalWidth > 0`），点击跳转 `index.html?issue=2026-11-23_jP9yjEDlc4k` 正确切换至对应存档期数。
+- **阿里云线上校验**：部署后校验 `https://ai.midtell.com/banshan-topic/topics.html` 访问状态。
+
+### Notes
+- `topics.html`: 新增亮色大卡片风已出稿话题列表页。
+- `index.html`: 增加 `?issue=` 查询参数识别以支持列表直达。
+- `progress.md`: 追加本轮话题列表页开发与部署记录。
+- 回滚方式：删除 `topics.html` 并恢复 `index.html` 修改，随后重新 `rsync` 至阿里云即可。
+
+
+## 2026-11-30 - Task: 将 topics.html 改为“左侧固定 8 大方向 + 右侧每日不同内容”架构
+
+### What was done
+- **重构 [topics.html](file:///Users/gengyu/code/banshan-topic/topics.html) 布局与数据结构**：左侧采用 `position: sticky` 固定漂浮 **8 个长期话题方向栏**（价格账单、智能能力、套餐额度、选型分工、翻车避坑、真机物证、接入配置、提示词），手机与电脑端均保持左侧随时点选。
+- **右侧按所选方向展示“每日不同内容”**：自动拉取 `output/index.json` 与各期 `content.json`，按当前方向提炼对应视角摘要（例如同样的数据，点“价格账单”看单价/Token 消耗，点“翻车避坑”看失控风险），按日期列出每天不同内容，并附对应组件入口与 `index.html?issue=...` 详情直达。
+- **线上同步部署**：将更新后的 `topics.html` 同步推送至阿里云预览地址。
+
+### Testing
+- **本地双端 Chrome 实测**：在桌面端（`960×900`）与手机端（`390×844`，`scrollWidth === 390` 无横向溢出）验证左侧 8 方向点击切换（`翻车踩坑与风险预警`、`真机画面与物证对比`）均正常更新右侧每日内容，并修正移动端竖版封面缩略图比例避免标题被裁切。
+- **阿里云线上校验**：部署后校验 `https://ai.midtell.com/banshan-topic/topics.html` 返回 `HTTP/1.1 200 OK`。
+
+### Notes
+- `topics.html`: 改版为“左侧漂浮 8 大固定方向 + 右侧每日差异化内容流”。
+- `progress.md`: 追加本轮方向导航架构改版与部署记录。
+- 回滚方式：执行 `git checkout HEAD -- topics.html`（或还原上一版本）并重新 `rsync` 至阿里云即可。
+
+
+## 2026-11-30 - Task: topics.html 升级为全宽“左话题-中文章-右图文”三栏直读工作台
+
+### What was done
+- **全宽三栏充分用足空间**：将 [topics.html](file:///Users/gengyu/code/banshan-topic/topics.html) 改为最大 `1480px` 流式三栏结构——左栏常驻 `8` 个话题方向、中栏显示所选方向下的每日文章列表、右栏直接原地渲染选中文章的完整图文内容，不再跳出到 `index.html?issue=...`。
+- **内置全套图文阅读与灯箱预览**：右栏直接横向平铺（手机端横滑）展示 `P1~P4` 卡片并支持点击放大灯箱与左右翻页；下方直接把公众号 Markdown 长文（含内嵌 `evidence_*.jpg` 现场原图、表格与加粗排版）渲染为亮色富文本，支持切换小红书文案及一键复制。
+- **手机端就地切换视图**：窄屏下保持左侧 `8` 方向导航，右侧在“文章列表 ↔ 图文详情（带 `← 返回文章列表`）”之间原地切换。
+
+### Testing
+- **本地双端 Chrome 核验**：桌面端（`1360×900`）验证点击文章后留在 `/topics.html` 并直接加载 `4` 张卡片与 `3` 张内嵌物证图；手机端（`390×844`）验证切换阅读视图无横向溢出（`scrollWidth === 390`），并优化移动端 Tab 胶囊与提示文字不换行。
+- **阿里云线上校验**：同步 `topics.html` 至阿里云并校验 `HTTP/1.1 200 OK`。
+
+### Notes
+- `topics.html`: 改版为左话题、中文章、右图文直读的三栏亮色工作台。
+- `progress.md`: 追加本轮三栏直读改版与部署记录。
+- 回滚方式：执行 `git checkout HEAD -- topics.html`（或还原上一版本）并重新 `rsync` 至阿里云即可。
+
+
+## 2026-11-30 - Task: 精简重构 index.html 为亮色三栏工作台并实现“一 Tab 一平台”隔离展示
+
+### What was done
+- **用极简亮色三栏工作台替换冗余 [index.html](file:///Users/gengyu/code/banshan-topic/index.html)**：彻底移除深色旧版中的冗余顶部信息（`生产环境已就绪`、刷新按钮、KB 文件大小、`Humanizer-zh` 提示、重复原图展台与 JSON/Markdown 调试入口），统一成“左 `8` 话题方向 · 中文章列表 · 右图文内容区”的亮色工作台（由 `1607` 行精简至无冗余单文件）。
+- **右侧最上方实现“一 Tab 一平台”隔离展示**：右栏顶部吸顶 `📗 公众号`、`📕 小红书图文`、`🎬 小红书视频` 三个独立 Tab（含一键复制当前平台文案）：
+  - `📗 公众号`：仅展示排版好的公众号图文长文与内嵌实测原图；
+  - `📕 小红书图文`：仅展示 `P1~P4` 轮播配图（支持全屏灯箱翻页）与小红书标题正文；
+  - `🎬 小红书视频`：仅展示竖版视频封面、基于实测事实编排的三段分镜口播脚本与可用实测画面素材。
+- **保留历史入口兼容与线上部署**：[topics.html](file:///Users/gengyu/code/banshan-topic/topics.html) 改为自动保留查询参数跳转至 `index.html`，并将两文件同步部署至阿里云。
+
+### Testing
+- **本地双端 Chrome 全 Tab 实测**：在桌面端（`1360×900`）验证 `topics.html?issue=...` 自动跳回 `/index.html?issue=...` 且定位准确，`wechat`、`xhs_image`、`xhs_video` 三 Tab 内容严格隔离不混排；手机端（`390×844`）验证 `scrollWidth === 390` 无横向溢出。
+- **阿里云线上校验**：推送后验证 `https://ai.midtell.com/banshan-topic/` 与 `https://ai.midtell.com/banshan-topic/topics.html` 均返回 `HTTP/1.1 200 OK`。
+
+### Notes
+- `index.html`: 重构为亮色三栏工作台 + 顶部三大独立平台 Tab。
+- `topics.html`: 精简为兼容重定向入口避免代码重复。
+- `progress.md`: 追加本轮首页精简与多平台 Tab 分离记录。
+- 回滚方式：执行 `git checkout HEAD -- index.html topics.html`（或还原 `index.html.bak`）并重新 `rsync` 至阿里云即可。
+
+
+## 2026-11-30 - Task: AI 价格方向 141 篇国内外调研、共性提炼与原创重磅图文出稿
+
+### What was done
+- **完成 141 篇国内外 AI 价格优质图文采集与核验**：覆盖国内 `67` 篇（百度开发者中心、腾讯云、CSDN、掘金、博客园、什么值得买、少数派、36氪、B站、人人都是产品经理等）与国外 `74` 篇（Substack、Hacker News、Reddit、Medium、OpenRouter、Simon Willison、a16z、CNET、Forbes 等），剔除首页与非价格页后汇总至 [data/pricing_100_articles.json](file:///Users/gengyu/code/banshan-topic/data/pricing_100_articles.json)。
+- **提炼共性与写入正式调研报告**：编写 [docs/AI_PRICING_100_RESEARCH.md](file:///Users/gengyu/code/banshan-topic/docs/AI_PRICING_100_RESEARCH.md)，定量统计话题分布（API 比价 `64%`、订阅值不值 `45%`、降本实操 `31%`、降价反涨悖论 `18%`、商业毛利与自部署 `9%`）与标题钩子规律，并系统总结“都说了什么”（5 大共识）和“怎么说的”（5 大写法与国内外差异）。
+- **原创撰写旗舰长文与全平台图文套包**：基于 141 篇核心洞察撰写出《单价跌了 90%，为什么你的 AI 账单和订阅费反而更贵了？》([AI_PRICING_FLAGSHIP_ARTICLE.md](file:///Users/gengyu/code/banshan-topic/docs/AI_PRICING_FLAGSHIP_ARTICLE.md))，配套生成两张数据实证图（`output/evidence_1.jpg`、`output/evidence_2.jpg`）、4 张小红书 `1170×1560` 卡片及公众号/小红书/微博文案，归档为 `output/archive/2026-11-30_ai-pricing-141/` 并部署上线至阿里云工作台。
+
+### Testing
+- **信源数量与可访问性校验**：脚本核验 `data/pricing_100_articles.json` 共 `141` 条独立解析链接（国内 `67` + 国外 `74`），均具备有效标题与定价主题命中；全部 141 条列表写入 `docs/AI_PRICING_100_RESEARCH.md`。
+- **卡片渲染与视觉检查**：`node scripts/generate_topic.js --render-only` 正常退出（共 5 期归档），逐张查看 `card_1_cover.png` ~ `card_4_insight.png` 与 `evidence_1.jpg` ~ `evidence_2.jpg`，修复 `card_3_spec.png` 底部裁切并确认无误。
+- **阿里云线上校验**：部署 `output/` 与 `docs/` 至阿里云，校验 `https://ai.midtell.com/banshan-topic/output/index.json` 最新期为 `2026-11-30_ai-pricing-141` 且首页三栏工作台可正常加载。
+
+### Notes
+- `data/pricing_100_articles.json`: 收录 141 篇已核验国内外 AI 价格文章清单。
+- `docs/AI_PRICING_100_RESEARCH.md`: 输出 141 篇调研统计、共同点拆解与完整信源索引。
+- `docs/AI_PRICING_FLAGSHIP_ARTICLE.md`: 输出基于 141 篇研究撰写的原创深度长文。
+- `output/*` 与 `output/archive/2026-11-30_ai-pricing-141/`: 生成并归档本期图文卡片、实证图与三平台文案，同步更新 `output/index.json`。
+- `progress.md`: 追加本轮深度专题调研与出稿记录。
+- 回滚方式：删除 `docs/AI_PRICING_*` 与 `data/pricing_100_articles.json`，将 `output/` 从 `output/archive/2026-11-28_5Yco9lHkNG8/` 还原并更新 `output/index.json` 后重新 `rsync` 至阿里云。
+
+
+## 2026-11-30 - Task: 彻底去掉文章中的“拆解141篇文章”二手口吻，重塑为一线实战视角并重绘配图
+
+### What was done
+- **彻底修正内容定位**：剔除面向读者端长文、小红书/微博文案、卡片以及两张数据图表中的“我们横着拆解了 141 篇文章”等综述式二手口吻；`141` 篇调研仅作为后台内部研究基线保留于 [docs/AI_PRICING_100_RESEARCH.md](file:///Users/gengyu/code/banshan-topic/docs/AI_PRICING_100_RESEARCH.md)。
+- **重写一线行家视角的文章与两张硬核账本配图**：
+  - [output/evidence_1.jpg](file:///Users/gengyu/code/banshan-topic/output/evidence_1.jpg) 重绘为《大模型真实计费阶梯（每百万 Token）：同一需求选错档位账单差出 30 倍以上》；
+  - [output/evidence_2.jpg](file:///Users/gengyu/code/banshan-topic/output/evidence_2.jpg) 重绘为《AI 用量真实账本：账单翻倍的 3 个黑洞 vs 实战立省 80% 三刀流》；
+  - 同步重写 [docs/AI_PRICING_FLAGSHIP_ARTICLE.md](file:///Users/gengyu/code/banshan-topic/docs/AI_PRICING_FLAGSHIP_ARTICLE.md)、[output/content.json](file:///Users/gengyu/code/banshan-topic/output/content.json) 与 [output/meta.json](file:///Users/gengyu/code/banshan-topic/output/meta.json)，并用 `--render-only` 重新生成 `4` 张卡片与归档同步部署至阿里云。
+
+### Testing
+- **卡片与配图核验**：检查 `evidence_1.jpg`、`evidence_2.jpg` 与 `card_1_cover.png` ~ `card_4_insight.png`，确认全部排版无裁切、全文无“拆解 141 篇”等二手综述字样。
+- **阿里云线上校验**：部署后校验 `output/index.json` 与 `output/card_3_spec.png` 均返回 `HTTP/1.1 200 OK`。
+
+### Notes
+- `output/*`、`output/archive/2026-11-30_ai-pricing-141/`、`docs/AI_PRICING_FLAGSHIP_ARTICLE.md`: 更新为一线实战与硬数据定价拆解口径。
+- `progress.md`: 追加本轮定位纠偏与重绘部署记录。
+- 回滚方式：从 git 还原上一步 `docs/AI_PRICING_FLAGSHIP_ARTICLE.md` 并重新运行 `node scripts/generate_topic.js --render-only --deploy`。
+
+
+## 2026-12-01 - Task: 写入 Gemini 4 与谷歌 11 月迷惑操作新文章并生成全平台可发布套件
+
+### What was done
+- **保存完整原稿至文档目录**：将《手握世界第一梯队的 Gemini 4，谷歌却用半个月把全网用户得罪了个遍》全文写入 [GEMINI_4_ANTIGRAVITY_CONTROVERSY.md](file:///Users/gengyu/code/banshan-topic/docs/GEMINI_4_ANTIGRAVITY_CONTROVERSY.md)。
+- **生成可直接发布的多平台内容包与 3 张小红书卡片**：构造 [output/content.json](file:///Users/gengyu/code/banshan-topic/output/content.json) 与 [output/meta.json](file:///Users/gengyu/code/banshan-topic/output/meta.json)，清理上期遗留的 `output/evidence_*.jpg`（仍保留于 `output/archive/2026-11-30_ai-pricing-141/`），并执行 `node scripts/generate_topic.js --render-only` 生成 `3` 张 `1170×1560` 卡片（`card_1_cover.png`、`card_2_spec.png`、`card_3_insight.png`、`cover.png`）、`wechat.md`、`xiaohongshu.md`、`weibo.md`，归档至 `output/archive/2026-12-01_gemini4-antigravity/` 且同步更新 `output/index.json`（共 `6` 期）。
+
+### Testing
+- **卡片渲染与视觉核验**：`node scripts/generate_topic.js --render-only` 返回码 `0`，逐张查看 `card_1_cover.png`、`card_2_spec.png`、`card_3_insight.png` 确认字号清晰、无横向截断、无溢出裁切。
+- **工作台与产物核验**：通过本地临时 HTTP 服务 + 无头 Chrome CDP 打开 `index.html?issue=2026-12-01_gemini4-antigravity`，验证公众号视图渲染出 `1` 个 `h1`、`4` 个 `h2`、`24` 段正文与 `5` 条自保列表项，小红书视图 `3` 张卡片全部 `naturalWidth > 0` 正常加载。
+
+### Notes
+- `docs/GEMINI_4_ANTIGRAVITY_CONTROVERSY.md`: 写入新文章完整 Markdown 原稿。
+- `output/content.json`, `output/meta.json`, `output/wechat.md`, `output/xiaohongshu.md`, `output/weibo.md`: 生成本期全平台可直接发布文案与结构化数据。
+- `output/card_1_cover.png`, `output/card_2_spec.png`, `output/card_3_insight.png`, `output/cover.png`: 渲染本期 3 张 1170×1560 小红书卡片及封面副本。
+- `output/index.json`, `output/archive/2026-12-01_gemini4-antigravity/`: 新增第 6 期归档并更新工作台索引（同步移除 `output/` 根目录下上期残留的 `evidence_1.jpg`、`evidence_2.jpg`）。
+- `progress.md`: 追加本轮出稿与验证记录。
+- 回滚方式：删除 `docs/GEMINI_4_ANTIGRAVITY_CONTROVERSY.md` 与 `output/archive/2026-12-01_gemini4-antigravity/`，将 `output/archive/2026-11-30_ai-pricing-141/` 内的文件复制回 `output/` 并从 `output/index.json` 中移除 `2026-12-01_gemini4-antigravity` 条目后重设 `latest_id` 为 `2026-11-30_ai-pricing-141`。

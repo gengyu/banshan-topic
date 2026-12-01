@@ -3,528 +3,965 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>半山有间铺 · 前沿技术情报内参在线预览台</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>半山内容工作台 · 话题与多平台图文</title>
 <style>
   :root {
-    --bg: #0f1117;
-    --card-bg: #181b24;
-    --card-inner: #212634;
-    --border: #2a3042;
-    --text: #e6edf3;
-    --text-dim: #8b949e;
+    --bg: #faf7f4;
+    --surface: #ffffff;
+    --surface-soft: #f5efea;
+    --text: #1c1917;
+    --text-muted: #57534e;
     --accent: #b84332;
-    --accent-light: #ff7b63;
-    --badge-bg: rgba(184, 67, 50, 0.15);
-    --code-bg: #13161f;
+    --accent-soft: #fdf0ed;
+    --border: rgba(28, 25, 23, 0.1);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    line-height: 1.6;
-    padding-bottom: 60px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    padding: 14px 16px 32px;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* 顶部导航 */
-  header {
-    background: rgba(15, 17, 23, 0.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
+  .shell {
+    max-width: 1480px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 176px 320px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+  }
+
+  /* 1. 左侧：固定 8 大话题方向 */
+  .rail {
     position: sticky;
-    top: 0;
-    z-index: 100;
-    padding: 14px 24px;
+    top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 8px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    gap: 3px;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .logo-capsule {
-    background: linear-gradient(135deg, #b84332, #ff7b63);
-    color: #fff;
+
+  .rail-head {
+    font-size: 12px;
     font-weight: 800;
-    font-size: 13px;
-    padding: 4px 10px;
-    border-radius: 6px;
-    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    padding: 2px 8px 6px;
   }
-  .brand h1 {
-    font-size: 16px;
+
+  .dir-btn {
+    width: 100%;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    padding: 8px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
     font-weight: 700;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    text-align: left;
+    transition: background 0.15s, color 0.15s;
   }
-  .brand span.sub {
-    font-size: 12px;
-    color: var(--text-dim);
-    font-weight: 400;
-  }
-  .actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .badge-status {
-    background: var(--badge-bg);
-    color: var(--accent-light);
-    border: 1px solid rgba(184, 67, 50, 0.35);
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
+
+  .dir-btn:hover { background: var(--surface-soft); }
+  .dir-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+  .dir-btn-main {
     display: flex;
     align-items: center;
     gap: 6px;
+    min-width: 0;
   }
-  .badge-status::before {
-    content: "";
-    width: 6px; height: 6px;
-    background: var(--accent-light);
-    border-radius: 50%;
-    box-shadow: 0 0 8px var(--accent-light);
+
+  .dir-short {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .btn-refresh {
-    background: #2a3042;
-    color: #fff;
-    border: none;
-    padding: 6px 14px;
-    border-radius: 6px;
+
+  .dir-count {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+  }
+
+  .dir-btn.active .dir-count {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .rail-foot {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: center;
+  }
+
+  .rail-foot a {
     font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .btn-refresh:hover { background: #373f57; }
-
-  /* 主容器 */
-  main {
-    max-width: 1440px;
-    margin: 24px auto;
-    padding: 0 24px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 28px;
-  }
-  @media (max-width: 1080px) {
-    main { grid-template-columns: 1fr; }
+    font-weight: 700;
+    color: var(--text-muted);
+    text-decoration: none;
   }
 
-  /* 标题横幅 */
-  .hero-banner {
-    grid-column: 1 / -1;
-    background: linear-gradient(135deg, rgba(24, 27, 36, 0.95), rgba(33, 38, 52, 0.7));
+  .rail-foot a:hover { color: var(--accent); }
+
+  /* 2. 中栏：当前方向下的每日文章列表 */
+  .article-col {
+    position: sticky;
+    top: 14px;
+    max-height: calc(100vh - 28px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 2px;
+  }
+
+  .col-head {
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px 24px;
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+
+  .col-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  .col-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .art-item {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 13px 14px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .art-item:hover { border-color: rgba(184, 67, 50, 0.4); }
+  .art-item.active { border-color: var(--accent); background: var(--accent-soft); }
+
+  .art-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .art-date {
+    background: var(--surface-soft);
+    color: var(--text);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .art-item.active .art-date {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .art-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .art-snippet {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 3. 右栏：顶部为 3 个独立平台 Tab，一 Tab 一平台互不混杂 */
+  .reader-col {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .platform-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 22px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 16px;
-  }
-  .hero-info h2 {
-    font-size: 20px;
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 6px;
-  }
-  .hero-info p {
-    font-size: 13px;
-    color: var(--text-dim);
-  }
-  .hero-capsule {
-    background: rgba(184, 67, 50, 0.12);
-    border: 1px dashed rgba(255, 123, 99, 0.4);
-    border-radius: 8px;
-    padding: 10px 14px;
-    font-size: 12.5px;
-    color: #ffb5a6;
-    max-width: 580px;
+    gap: 10px;
   }
 
-  /* 左侧：卡片画廊 */
-  .gallery-pane {
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    border: none;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 8px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--accent); color: #ffffff; }
+
+  .bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .copy-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .mobile-back {
+    display: none;
+  }
+
+  .platform-body {
+    padding: 20px 24px 28px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
   }
-  .section-title {
-    font-size: 14px;
+
+  .meta-line {
+    font-size: 13px;
     font-weight: 700;
-    color: var(--text-dim);
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    color: var(--text-muted);
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
+
+  /* Tab 1: 公众号专属样式 */
+  .wx-article {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+
+  .wx-article h1 {
+    font-size: 22px;
+    font-weight: 900;
+    margin: 0 0 14px;
+    line-height: 1.35;
+  }
+
+  .wx-article h2 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 22px 0 10px;
+  }
+
+  .wx-article p { margin-bottom: 12px; }
+  .wx-article ul, .wx-article ol { padding-left: 22px; margin-bottom: 14px; }
+  .wx-article li { margin-bottom: 6px; }
+  .wx-article strong { color: #000000; }
+
+  .wx-article figure { margin: 16px 0; }
+  .wx-article figure img {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    border-radius: 12px;
+    cursor: zoom-in;
+    border: 1px solid var(--border);
+  }
+  .wx-article figcaption {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .wx-table-wrap { overflow-x: auto; margin: 14px 0; }
+  .wx-article table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .wx-article th, .wx-article td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .wx-article th { background: var(--surface-soft); font-weight: 800; }
+
+  /* Tab 2: 小红书图文专属样式 */
   .cards-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
   }
-  @media (max-width: 640px) {
-    .cards-grid { grid-template-columns: 1fr; }
-  }
-  .card-item {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.2s, border-color 0.2s;
-  }
-  .card-item:hover {
-    transform: translateY(-2px);
-    border-color: rgba(184, 67, 50, 0.6);
-  }
-  .card-label {
-    padding: 8px 12px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--text-dim);
-    background: var(--card-inner);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-  }
-  .card-img-wrap {
-    aspect-ratio: 3 / 4;
-    background: #0b0c10;
-    overflow: hidden;
-    position: relative;
-  }
-  .card-img-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+
+  .card-tile {
     cursor: zoom-in;
-    transition: transform 0.25s;
-  }
-  .card-img-wrap img:hover {
-    transform: scale(1.02);
-  }
-  .card-item-footer {
-    padding: 8px 12px;
-    background: var(--card-bg);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .card-item-footer a {
-    color: var(--accent-light);
-    font-size: 11px;
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .card-item-footer a:hover { text-decoration: underline; }
-
-  /* 右侧：文案发布工作台 */
-  .copy-pane {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .tabs-bar {
-    display: flex;
-    gap: 8px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
-  }
-  .tab-btn {
-    background: var(--card-inner);
-    color: var(--text-dim);
-    border: 1px solid var(--border);
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .tab-btn.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-  .tab-content {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    height: 600px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    transition: transform 0.15s;
   }
-  .content-header {
-    background: var(--card-inner);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .content-header span {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-dim);
-  }
-  .btn-copy {
-    background: #2b3245;
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.1);
-    padding: 5px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-  }
-  .btn-copy:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  .editor-body {
-    flex: 1;
-    padding: 16px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  .card-tile:hover { transform: translateY(-2px); }
+  .card-tile img { display: block; width: 100%; height: auto; }
+  .card-cap {
+    padding: 7px 10px;
     font-size: 13px;
-    line-height: 1.6;
-    color: #d1d5db;
-    background: var(--code-bg);
-    overflow-y: auto;
-    white-space: pre-wrap;
-    word-break: break-all;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface);
   }
 
-  /* Toast 提示 */
-  .toast {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    background: #1e2433;
-    border: 1px solid #384259;
-    color: #fff;
-    padding: 12px 20px;
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    font-size: 13px;
-    font-weight: 600;
-    opacity: 0;
-    transform: translateY(10px);
-    transition: all 0.3s;
-    pointer-events: none;
-    z-index: 1000;
+  .xhs-plain {
+    white-space: pre-wrap;
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--text);
+    background: var(--bg);
+    padding: 16px 18px;
+    border-radius: 12px;
   }
-  .toast.show {
-    opacity: 1;
-    transform: translateY(0);
+
+  /* Tab 3: 小红书视频专属样式 */
+  .video-grid {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .video-cover {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    cursor: zoom-in;
+  }
+  .video-cover img { display: block; width: 100%; height: auto; }
+  .video-cover-cap {
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    background: var(--surface);
+  }
+
+  .script-beats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .beat {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+
+  .beat-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+
+  .beat-text {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .video-clips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  .clip-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .clip-card img { display: block; width: 100%; height: auto; }
+  .clip-info { padding: 8px 10px; font-size: 13px; color: var(--text-muted); }
+  .clip-info strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  .sec-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .empty-state {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+
+  .empty-state a {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--accent);
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  /* 轻量大图预览灯箱 */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(28, 25, 23, 0.88);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+    gap: 12px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 82vh; border-radius: 12px; background: #ffffff; }
+  .lb-bar { display: flex; align-items: center; gap: 12px; color: #ffffff; font-size: 14px; font-weight: 700; flex-wrap: wrap; justify-content: center; }
+  .lb-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  /* 手机与窄屏：保持左话题、右列表/平台切换就地阅读 */
+  @media (max-width: 959px) {
+    body { padding: 10px 10px 32px; }
+    .shell {
+      grid-template-columns: 106px minmax(0, 1fr);
+      gap: 10px;
+    }
+    .rail { top: 10px; padding: 6px 5px; }
+    .rail-head { font-size: 11px; padding: 2px 5px 4px; }
+    .dir-btn { padding: 7px 6px; font-size: 12.5px; }
+    .dir-count { display: none; }
+
+    .article-col { position: static; max-height: none; overflow: visible; padding-right: 0; }
+    .shell[data-mobile-view="list"] .reader-col { display: none; }
+    .shell[data-mobile-view="reader"] .article-col { display: none; }
+    .shell[data-mobile-view="reader"] .mobile-back {
+      display: inline-flex;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .platform-bar { padding: 10px 12px; }
+    .tab-btn { font-size: 13px; padding: 6px 11px; }
+    .copy-btn { font-size: 12.5px; padding: 6px 10px; }
+    .platform-body { padding: 14px 14px 24px; }
+
+    .cards-grid {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 10px;
+      padding-bottom: 4px;
+    }
+    .card-tile { flex: 0 0 72%; scroll-snap-align: start; }
+    .video-grid { grid-template-columns: 1fr; }
+    .video-cover { max-width: 180px; }
   }
 </style>
 </head>
 <body>
+  <div class="shell" id="shell" data-mobile-view="list">
+    <aside class="rail" aria-label="话题方向">
+      <div class="rail-head">话题方向</div>
+      <div id="railList"></div>
+      <div class="rail-foot">
+        <a href="components.html" target="_blank">组件样式 ↗</a>
+      </div>
+    </aside>
 
-<header>
-  <div class="brand">
-    <div class="logo-capsule">TOPIC</div>
-    <div>
-      <h1>半山有间铺 · 前沿技术情报内参</h1>
-      <span class="sub">客观严肃 · 事实快讯 · 规格参数表 · 去 AI 味工程师手记</span>
+    <section class="article-col" id="articleCol" aria-label="文章列表"></section>
+
+    <main class="reader-col" id="readerCol" aria-label="分平台内容区">
+      <div class="platform-bar">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="wechat" type="button" onclick="switchTab('wechat')">📗 公众号</button>
+          <button class="tab-btn" data-tab="xhs_image" type="button" onclick="switchTab('xhs_image')">📕 小红书图文</button>
+          <button class="tab-btn" data-tab="xhs_video" type="button" onclick="switchTab('xhs_video')">🎬 小红书视频</button>
+        </div>
+        <div class="bar-actions">
+          <button class="mobile-back" type="button" onclick="setMobileView('list')">← 文章列表</button>
+          <button class="copy-btn" id="copyBtn" type="button" onclick="copyCurrentPlatform(this)">📋 复制文案</button>
+        </div>
+      </div>
+      <div class="platform-body" id="platformBody"></div>
+    </main>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+    <img id="lbImg" src="" alt="">
+    <div class="lb-bar">
+      <button class="lb-btn" type="button" onclick="stepLightbox(-1)">← 上一张</button>
+      <span id="lbCap"></span>
+      <button class="lb-btn" type="button" onclick="stepLightbox(1)">下一张 →</button>
+      <button class="lb-btn" type="button" onclick="closeLightbox()">关闭</button>
     </div>
   </div>
-  <div class="actions">
-    <div class="badge-status">生产环境已就绪</div>
-    <button class="btn-refresh" onclick="loadLatest()">🔄 刷新素材</button>
-  </div>
-</header>
 
-<main>
-  <section class="hero-banner">
-    <div class="hero-info">
-      <h2 id="heroTitle">正在加载最新技术情报...</h2>
-      <p id="heroMeta">发布时间：-- | 信源基线：2026年前沿动态</p>
-    </div>
-    <div class="hero-capsule" id="heroTakeaway">
-      💡 核心研判加载中...
-    </div>
-  </section>
+  <script>
+    const DIRECTIONS = [
+      { id: 'pricing', icon: '💰', short: '价格账单', name: '💰 价格与账单对比', desc: '追踪新模型单价、降价倍数与 Token 开销', comp: 'components/02-price-pk.html', compLabel: '价格组件', match: /价格|便宜|美元|\$|Token|账单|降价|性价比/i, focusRegex: /价格|美元|\$|Token|便宜|降价|账单|性价比/i },
+      { id: 'capability', icon: '🧠', short: '智能能力', name: '🧠 智能能力与跑分实测', desc: '代码、推理、数学与生成速度横向对比', comp: 'components/03-capability-bars.html', compLabel: '能力条组件', match: /跑分|反超|旗舰|实测|指数|tps|推理|自改进|RSI/i, focusRegex: /跑分|反超|tps|分|推理|代码|自改进|RSI/i },
+      { id: 'quota', icon: '🎫', short: '套餐额度', name: '🎫 套餐额度与会员性价比', desc: '免费额度、$20 会员与限流门槛对比', comp: 'components/04-quota-plans.html', compLabel: '套餐组件', match: /套餐|额度|会员|Plus|Pro|订阅|免费|限流/i, focusRegex: /套餐|额度|会员|订阅|免费|限流/i },
+      { id: 'routing', icon: '🧭', short: '选型分工', name: '🧭 模型选型与分工搭配', desc: '不同开发任务派给谁最省钱高效', comp: 'components/05-model-routing.html', compLabel: '分工组件', match: /选型|搭配|主控|并发|主力|组合|Astra|Neon|Hydrogen/i, focusRegex: /选型|搭配|主控|并发|主力|留给|适合/i },
+      { id: 'pitfalls', icon: '🚨', short: '翻车避坑', name: '🚨 翻车踩坑与风险预警', desc: '跑分虚高、早停偷懒、删库与提示词陷阱', comp: 'components/01-text-verdict.html', compLabel: '避坑组件', match: /避坑|坑|骂惨|失控|删|早停|风险|别再/i, focusRegex: /失控|删|早停|坑|风险|别再|禁止|警告/i },
+      { id: 'evidence', icon: '🧪', short: '真机物证', name: '🧪 真机画面与物证对比', desc: '实拍榜单原图与现场评测截图', comp: 'components/06-chart-overlay.html', compLabel: '图配台词', hasEvidence: true, focusRegex: /实测|榜单|截图/i },
+      { id: 'setup', icon: '⚙️', short: '接入配置', name: '⚙️ 接入配置与安全护栏', desc: 'Hook 拦截、Auto mode 与权限护栏搭建', comp: 'components/07-dialogue-sketch.html', compLabel: '护栏组件', match: /护栏|Hook|Auto mode|配置|接入|权限|CLAUDE\.md/i, focusRegex: /护栏|Hook|Auto mode|配置|权限|CLAUDE\.md/i },
+      { id: 'prompts', icon: '📋', short: '提示词', name: '📋 可直接抄的提示词与家规', desc: '可直接复制的 Prompt 模板与停机家规', comp: 'components/01-text-verdict.html', compLabel: '口诀组件', match: /提示词|家规|别问我|CLAUDE\.md|口诀/i, focusRegex: /家规|别问我|停|CLAUDE\.md|提示词/i }
+    ];
 
-  <!-- 左侧：卡片展台 -->
-  <section class="gallery-pane">
-    <div class="section-title">
-      <span>小红书 3:4 视觉卡片套件 (1170 × 1560)</span>
-      <span style="font-size:11px;font-weight:400">点击图片可在新标签页查看高清原图</span>
-    </div>
-    <div class="cards-grid">
-      <div class="card-item">
-        <div class="card-label"><span>P1 封面大字卡</span><span>385 KB</span></div>
-        <div class="card-img-wrap">
-          <a href="output/card_1_cover.png" target="_blank">
-            <img id="imgCard1" src="output/card_1_cover.png" alt="P1 封面卡片">
-          </a>
-        </div>
-        <div class="card-item-footer">
-          <span style="font-size:11px;color:var(--text-dim)">抓取公域流量</span>
-          <a href="output/card_1_cover.png" target="_blank" download>下载原图</a>
-        </div>
-      </div>
+    const params = new URLSearchParams(location.search);
+    let allIssues = [];
+    let activeDirId = params.get('dir') || '';
+    let activeIssueId = params.get('issue') || '';
+    let activeTab = ['wechat', 'xhs_image', 'xhs_video'].includes(params.get('tab')) ? params.get('tab') : 'wechat';
+    let lbItems = [];
+    let lbIndex = 0;
 
-      <div class="card-item">
-        <div class="card-label"><span>P2 规格参数卡</span><span>347 KB</span></div>
-        <div class="card-img-wrap">
-          <a href="output/card_2_spec.png" target="_blank">
-            <img id="imgCard2" src="output/card_2_spec.png" alt="P2 规格参数卡">
-          </a>
-        </div>
-        <div class="card-item-footer">
-          <span style="font-size:11px;color:var(--text-dim)">技术规格对比</span>
-          <a href="output/card_2_spec.png" target="_blank" download>下载原图</a>
-        </div>
-      </div>
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
 
-      <div class="card-item">
-        <div class="card-label"><span>P3 研判与边界卡</span><span>470 KB</span></div>
-        <div class="card-img-wrap">
-          <a href="output/card_3_insight.png" target="_blank">
-            <img id="imgCard3" src="output/card_3_insight.png" alt="P3 研判与边界卡">
-          </a>
-        </div>
-        <div class="card-item-footer">
-          <span style="font-size:11px;color:var(--text-dim)">实操避坑警示</span>
-          <a href="output/card_3_insight.png" target="_blank" download>下载原图</a>
-        </div>
-      </div>
-    </div>
-  </section>
+    function stripMd(str) {
+      return String(str || '').replace(/\*\*/g, '').trim();
+    }
 
-  <!-- 右侧：多平台发布文案工作台 -->
-  <section class="copy-pane">
-    <div class="section-title">
-      <span>各平台分发文案（一键复制）</span>
-      <span style="font-size:11px;font-weight:400;color:var(--accent-light)">遵循 Humanizer-zh 规范 · 纯粹工程师手记</span>
-    </div>
-    <div class="tabs-bar">
-      <button class="tab-btn active" onclick="switchTab('xiaohongshu')">📕 小红书图文</button>
-      <button class="tab-btn" onclick="switchTab('wechat')">📗 微信公众号全文</button>
-      <button class="tab-btn" onclick="switchTab('weibo')">📘 微博即时短讯</button>
-      <button class="tab-btn" onclick="switchTab('json')">⚙️ 结构化 JSON</button>
-    </div>
+    function pickSnippet(content, regex) {
+      const pool = [
+        ...((content.rules || []).map(r => `${r.title}：${r.body}`)),
+        ...(content.boundaries || []),
+        ...(content.background || []),
+        content.core_takeaway,
+        content.facts
+      ].filter(Boolean).map(stripMd);
+      return pool.find(l => regex.test(l)) || content.core_takeaway || content.facts || '';
+    }
 
-    <div class="tab-content">
-      <div class="content-header">
-        <span id="tabLabel">小红书发布文案（包含推荐标题与标签）</span>
-        <button class="btn-copy" onclick="copyCurrent()">📋 一键复制文案</button>
-      </div>
-      <div class="editor-body" id="editorBody">正在读取文本...</div>
-    </div>
-  </section>
-</main>
+    function matchesDir(issue, dir) {
+      return dir.hasEvidence ? issue.hasEv : dir.match.test(issue.blob);
+    }
 
-<div class="toast" id="toast">已复制到剪贴板！</div>
+    function getMatches(dir) {
+      return allIssues.filter(issue => matchesDir(issue, dir));
+    }
 
-<script>
-  let rawData = {};
-  let currentTab = 'xiaohongshu';
+    function inlineFmt(str) {
+      return esc(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
 
-  async function loadLatest() {
-    const timestamp = Date.now();
-    try {
-      // 刷新图片缓存
-      document.getElementById('imgCard1').src = `output/card_1_cover.png?t=${timestamp}`;
-      document.getElementById('imgCard2').src = `output/card_2_spec.png?t=${timestamp}`;
-      document.getElementById('imgCard3').src = `output/card_3_insight.png?t=${timestamp}`;
+    function renderMarkdown(md, basePath, ts) {
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i].trim();
+        if (!line) { i++; continue; }
+        if (line.startsWith('# ')) { out.push(`<h1>${inlineFmt(line.slice(2))}</h1>`); i++; continue; }
+        if (line.startsWith('## ')) { out.push(`<h2>${inlineFmt(line.slice(3))}</h2>`); i++; continue; }
 
-      const [resContent, resMeta] = await Promise.all([
-        fetch(`output/content.json?t=${timestamp}`),
-        fetch(`output/meta.json?t=${timestamp}`).catch(() => null)
-      ]);
+        const imgM = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imgM) {
+          const alt = imgM[1];
+          const src = imgM[2].startsWith('http') ? imgM[2] : `${basePath}/${imgM[2]}?t=${ts}`;
+          let cap = '';
+          if (i + 1 < lines.length && /^\*[^*].*\*$/.test(lines[i + 1].trim())) {
+            cap = lines[i + 1].trim().slice(1, -1);
+            i++;
+          }
+          out.push(`<figure><img src="${esc(src)}" alt="${esc(alt)}" onclick="openSingleImage('${esc(src)}','${esc(cap || alt)}')"><figcaption>${esc(cap || alt)}</figcaption></figure>`);
+          i++; continue;
+        }
 
-      if (resContent.ok) {
-        rawData = await resContent.json();
-        renderData(rawData);
+        if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|/.test(lines[i + 1].trim())) {
+          const parseRow = r => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+          const headers = parseRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) { rows.push(parseRow(lines[i].trim())); i++; }
+          out.push(`<div class="wx-table-wrap"><table><thead><tr>${headers.map(h => `<th>${inlineFmt(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inlineFmt(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+          continue;
+        }
+
+        if (/^[-*]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) { items.push(`<li>${inlineFmt(lines[i].trim().replace(/^[-*]\s+/, ''))}</li>`); i++; }
+          out.push(`<ul>${items.join('')}</ul>`);
+          continue;
+        }
+        if (/^\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) { items.push(`<li>${inlineFmt(lines[i].trim().replace(/^\d+\.\s+/, ''))}</li>`); i++; }
+          out.push(`<ol>${items.join('')}</ol>`);
+          continue;
+        }
+
+        out.push(`<p>${inlineFmt(line)}</p>`);
+        i++;
       }
-      if (resMeta && resMeta.ok) {
-        const meta = await resMeta.json();
-        document.getElementById('heroMeta').textContent = `发布/基准：${meta.published_at || '2026-11-18'} | 频道：${meta.channel_name || 'YouTube Technical Source'}`;
+      return out.join('');
+    }
+
+    function buildVideoBeats(issue) {
+      const { content } = issue;
+      if (Array.isArray(content.video_script) && content.video_script.length > 0) {
+        return content.video_script;
       }
-    } catch (e) {
-      console.error(e);
-      document.getElementById('editorBody').textContent = "加载失败，请检查网络或刷新页面。";
+      const hook = Array.isArray(content.title_lines) ? content.title_lines.join('，') : (issue.item.title || '');
+      const takeaway = content.core_takeaway || '';
+      const midList = Array.isArray(content.pk_items) && content.pk_items.length > 0
+        ? content.pk_items.map(p => `${stripMd(p.title)}：${p.left_name} ${p.left_val} vs ${p.right_name} ${p.right_val}（${p.right_tag || p.left_tag}）`).join('；')
+        : (content.facts || (content.background || []).map(stripMd).join(' '));
+      const rulesList = Array.isArray(content.rules) && content.rules.length > 0
+        ? content.rules.map((r, idx) => `${idx + 1}. ${stripMd(r.title)}：${stripMd(r.body)}`).join('\n')
+        : (content.boundaries || []).map((b, idx) => `${idx + 1}. ${stripMd(b)}`).join('\n');
+
+      return [
+        { tag: '0~5秒 · 开篇强钩子', text: `${hook}。直接给结论：${takeaway}` },
+        { tag: '6~30秒 · 实测对比出证据', text: midList || '展示实测原图与关键数据对比。' },
+        { tag: '31~50秒 · 收口实操建议', text: rulesList || '给出直接可落地的避坑配置建议。' }
+      ];
     }
-  }
 
-  function renderData(data) {
-    if (data.title_lines && data.title_lines.length > 0) {
-      document.getElementById('heroTitle').textContent = data.title_lines.join(' · ');
+    function getVideoCopyText(issue) {
+      return buildVideoBeats(issue).map(b => `【${b.tag}】\n${b.text}`).join('\n\n');
     }
-    if (data.core_takeaway) {
-      document.getElementById('heroTakeaway').textContent = `💡 核心研判：${data.core_takeaway}`;
+
+    function renderRail() {
+      document.getElementById('railList').innerHTML = DIRECTIONS.map(dir => `
+        <button class="dir-btn ${dir.id === activeDirId ? 'active' : ''}" type="button" onclick="selectDir('${dir.id}')">
+          <span class="dir-btn-main"><span>${dir.icon}</span><span class="dir-short">${esc(dir.short)}</span></span>
+          <span class="dir-count">${getMatches(dir).length}</span>
+        </button>`).join('');
     }
-    updateTabContent();
-  }
 
-  function switchTab(tab) {
-    currentTab = tab;
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
+    function renderArticles(ts) {
+      const dir = DIRECTIONS.find(d => d.id === activeDirId) || DIRECTIONS[0];
+      const matches = getMatches(dir);
+      if (matches.length > 0 && !matches.some(m => m.item.id === activeIssueId)) {
+        activeIssueId = matches[0].item.id;
+      }
 
-    const labels = {
-      xiaohongshu: '小红书发布文案（包含推荐标题与标签）',
-      wechat: '微信公众号完整内参文章（Markdown 格式，含规格表）',
-      weibo: '微博即时快讯短文（含核心规格）',
-      json: '原始 content.json 结构化数据'
-    };
-    document.getElementById('tabLabel').textContent = labels[tab];
-    updateTabContent();
-  }
+      const headHtml = `
+        <div class="col-head">
+          <div class="col-title">${esc(dir.name)}</div>
+          <div class="col-desc">${esc(dir.desc)}</div>
+        </div>`;
 
-  function updateTabContent() {
-    const body = document.getElementById('editorBody');
-    if (!rawData) return;
-    if (currentTab === 'xiaohongshu') {
-      body.textContent = rawData.xiaohongshu || '暂无内容';
-    } else if (currentTab === 'wechat') {
-      body.textContent = rawData.wechat || '暂无内容';
-    } else if (currentTab === 'weibo') {
-      body.textContent = rawData.weibo || '暂无内容';
-    } else if (currentTab === 'json') {
-      body.textContent = JSON.stringify(rawData, null, 2);
+      if (matches.length === 0) {
+        document.getElementById('articleCol').innerHTML = headHtml + `
+          <div class="empty-state">该方向暂无已归档文章。<br><a href="${dir.comp}" target="_blank">查看 ${esc(dir.compLabel)} ↗</a></div>`;
+        document.getElementById('platformBody').innerHTML = `
+          <div class="empty-state">请选择左侧其他话题方向或文章。<br><a href="${dir.comp}" target="_blank">查看 ${esc(dir.compLabel)} ↗</a></div>`;
+        return;
+      }
+
+      document.getElementById('articleCol').innerHTML = headHtml + matches.map(m => {
+        const title = m.item.title || (m.content.title_lines || []).join(' · ') || m.item.id;
+        const snippet = pickSnippet(m.content, dir.focusRegex);
+        return `
+          <button class="art-item ${m.item.id === activeIssueId ? 'active' : ''}" type="button" onclick="selectArticle('${esc(m.item.id)}')">
+            <div class="art-meta">
+              <span class="art-date">${esc(m.item.published_date || '--')}</span>
+              <span>${esc(m.item.channel || '')}</span>
+            </div>
+            <div class="art-title">${esc(title)}</div>
+            ${snippet ? `<div class="art-snippet">${esc(snippet)}</div>` : ''}
+          </button>`;
+      }).join('');
+
+      renderPlatformContent(ts);
     }
-  }
 
-  function copyCurrent() {
-    const text = document.getElementById('editorBody').textContent;
-    if (!text) return;
-    navigator.clipboard.writeText(text).then(() => {
-      showToast("✅ 已成功复制到剪贴板！可以直接粘贴发布。");
-    }).catch(err => {
-      showToast("❌ 复制失败，请手动全选复制");
+    function renderPlatformContent(ts) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === activeTab);
+      });
+
+      const issue = allIssues.find(x => x.item.id === activeIssueId);
+      const bodyEl = document.getElementById('platformBody');
+      if (!issue) return;
+      const { item, basePath, content, meta } = issue;
+      const metaHtml = `
+        <div class="meta-line">
+          <span>📅 ${esc(item.published_date || '--')}</span>
+          ${item.channel ? `<span>· 📺 ${esc(item.channel)}</span>` : ''}
+          ${meta.source_title ? `<span>· 原片：${esc(meta.source_title)}</span>` : ''}
+        </div>`;
+
+      if (activeTab === 'wechat') {
+        bodyEl.innerHTML = metaHtml + `<div class="wx-article">${renderMarkdown(content.wechat || '暂无公众号内容', basePath, ts)}</div>`;
+        return;
+      }
+
+      if (activeTab === 'xhs_image') {
+        const cards = (Array.isArray(meta.cards) && meta.cards.length > 0)
+          ? meta.cards
+          : [
+              { file: 'card_1_cover.png', label: 'P1 封面卡片' },
+              { file: 'card_2_evidence.png', label: 'P2 实测物证' },
+              { file: 'card_3_spec.png', label: 'P3 对比账本' },
+              { file: 'card_4_insight.png', label: 'P4 避坑准则' }
+            ];
+        lbItems = cards.map(c => ({ src: `${basePath}/${c.file}?t=${ts}`, cap: c.label || c.file }));
+
+        bodyEl.innerHTML = metaHtml + `
+          <section>
+            <div class="sec-title">轮播配图卡片（点击放大查看）</div>
+            <div class="cards-grid">
+              ${cards.map((c, idx) => `
+                <div class="card-tile" onclick="openLightbox(${idx})">
+                  <img src="${basePath}/${esc(c.file)}?t=${ts}" alt="${esc(c.label || c.file)}" onerror="this.closest('.card-tile').remove()">
+                  <div class="card-cap">${esc(c.label || c.file)}</div>
+                </div>`).join('')}
+            </div>
+          </section>
+          <section>
+            <div class="sec-title">小红书标题与正文</div>
+            <div class="xhs-plain">${esc(issue.xhsText || content.xiaohongshu || '暂无小红书图文文案')}</div>
+          </section>`;
+        return;
+      }
+
+      // activeTab === 'xhs_video'
+      const coverSrc = `${basePath}/card_1_cover.png?t=${ts}`;
+      const evList = Array.isArray(meta.evidence) && meta.evidence.length > 0 ? meta.evidence : (content.evidence || []);
+      lbItems = [{ src: coverSrc, cap: '视频竖版封面' }, ...evList.map(ev => ({ src: `${basePath}/${ev.file}?t=${ts}`, cap: ev.title_zh || ev.file }))];
+      const beats = buildVideoBeats(issue);
+
+      bodyEl.innerHTML = metaHtml + `
+        <div class="video-grid">
+          <div class="video-cover" onclick="openLightbox(0)">
+            <img src="${coverSrc}" alt="视频竖版封面">
+            <div class="video-cover-cap">竖版视频封面（点击放大）</div>
+          </div>
+          <div>
+            <div class="sec-title">分镜口播脚本（基于本期实测事实）</div>
+            <div class="script-beats">
+              ${beats.map(b => `
+                <div class="beat">
+                  <span class="beat-tag">${esc(b.tag)}</span>
+                  <div class="beat-text">${esc(b.text)}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+        ${evList.length > 0 ? `
+          <section>
+            <div class="sec-title">可用实测插画 / 录屏画面素材</div>
+            <div class="video-clips">
+              ${evList.map((ev, idx) => `
+                <div class="clip-card" onclick="openLightbox(${idx + 1})">
+                  <img src="${basePath}/${esc(ev.file)}?t=${ts}" alt="${esc(ev.title_zh || ev.file)}">
+                  <div class="clip-info">
+                    <strong>${esc(ev.tag_zh || ev.file)} ${ev.timestamp_sec ? `(${ev.timestamp_sec}s)` : ''}</strong>
+                    <span>${esc(ev.title_zh || ev.caption_zh || '')}</span>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </section>` : ''}`;
+    }
+
+    function setMobileView(view) {
+      document.getElementById('shell').setAttribute('data-mobile-view', view);
+    }
+
+    function selectDir(dirId) {
+      activeDirId = dirId;
+      setMobileView('list');
+      renderRail();
+      renderArticles(Date.now());
+    }
+
+    function selectArticle(issueId) {
+      activeIssueId = issueId;
+      renderArticles(Date.now());
+      setMobileView('reader');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      renderPlatformContent(Date.now());
+    }
+
+    async function copyCurrentPlatform(btn) {
+      const issue = allIssues.find(x => x.item.id === activeIssueId);
+      if (!issue) return;
+      let text = '';
+      if (activeTab === 'wechat') text = issue.content.wechat || '';
+      else if (activeTab === 'xhs_image') text = issue.xhsText || issue.content.xiaohongshu || '';
+      else text = getVideoCopyText(issue);
+
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = '✅ 已复制';
+        setTimeout(() => { btn.textContent = '📋 复制文案'; }, 1500);
+      } catch (e) {}
+    }
+
+    function openLightbox(idx) {
+      if (!lbItems.length) return;
+      lbIndex = (idx + lbItems.length) % lbItems.length;
+      document.getElementById('lbImg').src = lbItems[lbIndex].src;
+      document.getElementById('lbCap').textContent = `${lbItems[lbIndex].cap} (${lbIndex + 1}/${lbItems.length})`;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function openSingleImage(src, cap) {
+      lbItems = [{ src, cap }];
+      openLightbox(0);
+    }
+
+    function stepLightbox(delta) {
+      if (lbItems.length <= 1) return;
+      openLightbox(lbIndex + delta);
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightbox').classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
     });
-  }
 
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2400);
-  }
+    async function init() {
+      const ts = Date.now();
+      try {
+        const res = await fetch(`output/index.json?t=${ts}`);
+        if (res.ok) {
+          const idx = await res.json();
+          const items = Array.isArray(idx.items) ? idx.items : [];
+          allIssues = await Promise.all(items.map(async (it, i) => {
+            const basePath = i === 0 ? 'output' : it.path;
+            const [cRes, mRes, xRes] = await Promise.all([
+              fetch(`${basePath}/content.json?t=${ts}`).catch(() => null),
+              fetch(`${basePath}/meta.json?t=${ts}`).catch(() => null),
+              fetch(`${basePath}/xiaohongshu.md?t=${ts}`).catch(() => null)
+            ]);
+            const content = (cRes && cRes.ok) ? await cRes.json() : {};
+            const meta = (mRes && mRes.ok) ? await mRes.json() : {};
+            const xhsRaw = (xRes && xRes.ok) ? await xRes.text() : '';
+            const xhsText = xhsRaw.replace(/\n*─+\n📸\s*【小红书配图指南[\s\S]*$/, '').trim();
+            const blob = [
+              it.title, content.core_takeaway, content.facts,
+              ...(content.boundaries || []), ...(content.background || []),
+              ...((content.rules || []).map(r => `${r.title} ${r.body}`))
+            ].filter(Boolean).join(' ');
+            const hasEv = Array.isArray(content.evidence) && content.evidence.length > 0;
+            return { item: it, basePath, content, meta, xhsText, blob, hasEv };
+          }));
+        }
+      } catch (e) {}
 
-  window.addEventListener('DOMContentLoaded', loadLatest);
-</script>
+      // 若 URL 带 ?issue= 且未指定 ?dir=，自动定位到匹配该文章的方向
+      if (activeIssueId && !activeDirId) {
+        const target = allIssues.find(x => x.item.id === activeIssueId);
+        const dirMatch = target && DIRECTIONS.find(d => matchesDir(target, d));
+        if (dirMatch) activeDirId = dirMatch.id;
+        setMobileView('reader');
+      }
+      if (!DIRECTIONS.some(d => d.id === activeDirId)) activeDirId = DIRECTIONS[0].id;
 
+      renderRail();
+      renderArticles(ts);
+    }
+
+    init();
+  </script>
 </body>
 </html>

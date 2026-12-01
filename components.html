@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>核心信息组件 · 亮色预览</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #faf7f4;
+    color: #1c1917;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    padding: 20px 14px 48px;
+  }
+
+  .page {
+    max-width: 580px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: #1c1917;
+  }
+
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 0 4px;
+  }
+
+  .item-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: #57534e;
+  }
+
+  .item-link {
+    font-size: 13px;
+    color: #b84332;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  iframe {
+    width: 100%;
+    border: none;
+    display: block;
+    background: transparent;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <h1 class="page-title">核心信息组件（亮色主题）</h1>
+
+    <section>
+      <div class="item-head">
+        <span class="item-label">01 · 纯文字（结论与避坑要点）</span>
+        <a class="item-link" href="components/01-text-verdict.html" target="_blank">01-text-verdict.html ↗</a>
+      </div>
+      <iframe src="components/01-text-verdict.html" height="290" scrolling="no"></iframe>
+    </section>
+
+    <section>
+      <div class="item-head">
+        <span class="item-label">02 · 价格对比（账本 PK）</span>
+        <a class="item-link" href="components/02-price-pk.html" target="_blank">02-price-pk.html ↗</a>
+      </div>
+      <iframe src="components/02-price-pk.html" height="225" scrolling="no"></iframe>
+    </section>
+
+    <section>
+      <div class="item-head">
+        <span class="item-label">03 · 智能能力（文字在进度条上）</span>
+        <a class="item-link" href="components/03-capability-bars.html" target="_blank">03-capability-bars.html ↗</a>
+      </div>
+      <iframe src="components/03-capability-bars.html" height="335" scrolling="no"></iframe>
+    </section>
+
+    <section>
+      <div class="item-head">
+        <span class="item-label">04 · 套餐额度（分档选购）</span>
+        <a class="item-link" href="components/04-quota-plans.html" target="_blank">04-quota-plans.html ↗</a>
+      </div>
+      <iframe src="components/04-quota-plans.html" height="310" scrolling="no"></iframe>
+    </section>
+
+    <section>
+      <div class="item-head">
+        <span class="item-label">05 · 场景分工（选型对照）</span>
+        <a class="item-link" href="components/05-model-routing.html" target="_blank">05-model-routing.html ↗</a>
+      </div>
+      <iframe src="components/05-model-routing.html" height="285" scrolling="no"></iframe>
+    </section>
+
+    <section>
+      <div class="item-head">
+        <span class="item-label">06 · 文字在图表上（手绘圈点 + 台词气泡作画）</span>
+        <a class="item-link" href="components/06-chart-overlay.html" target="_blank">06-chart-overlay.html ↗</a>
+      </div>
+      <iframe src="components/06-chart-overlay.html" height="440" scrolling="no"></iframe>
+    </section>
+
+    <section>
+      <div class="item-head">
+        <span class="item-label">07 · 画面配对话（荧光框 + 问答台词 + 手绘划线）</span>
+        <a class="item-link" href="components/07-dialogue-sketch.html" target="_blank">07-dialogue-sketch.html ↗</a>
+      </div>
+      <iframe src="components/07-dialogue-sketch.html" height="470" scrolling="no"></iframe>
+    </section>
+  </main>
+
+  <script>
+    const frames = Array.from(document.querySelectorAll('iframe'));
+    window.addEventListener('message', (e) => {
+      if (!e.data || e.data.type !== 'resize') return;
+      const target = frames.find((f) => f.contentWindow === e.source);
+      if (target && e.data.height) {
+        target.style.height = e.data.height + 'px';
+      }
+    });
+  </script>
+</body>
+</html>

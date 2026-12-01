@@ -22,8 +22,7 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 24px 26px 20px;
+    padding: 22px 22px 18px;
   }
 
   .card-wrap::before {
@@ -35,79 +34,63 @@
     pointer-events: none;
   }
 
-  .card-top {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    font-weight: 700;
-    color: #a87968;
-    text-transform: uppercase;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-  }
-  .card-top .badge {
-    background: #f0e1d8;
-    padding: 2px 7px;
-    border-radius: 4px;
-    color: #b84332;
-    font-weight: 800;
-  }
-
   .card-body {
     position: relative;
     z-index: 2;
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    margin: 10px 0 8px;
     overflow: hidden;
+  }
+
+  /* 板块直达标题 (自媒体大字号) */
+  .section-badge {
+    font-size: 16px;
+    font-weight: 900;
+    color: #8c2e1f;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+    letter-spacing: 0.3px;
   }
 
   /* ─── 封面专属样式 (P1) ─── */
+  .cover-view {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
   .cover-eyebrow {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: #9c6c5b;
-    text-transform: uppercase;
-    margin-bottom: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-size: 14px;
+    font-weight: 850;
+    letter-spacing: 0.5px;
+    color: #8c2e1f;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(240, 225, 216, 0.65);
-    padding: 3px 8px;
-    border-radius: 4px;
-    border: 1px solid #eedacf;
-  }
-  .cover-eyebrow::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    background: #b84332;
-    border-radius: 50%;
-    display: inline-block;
+    background: rgba(184, 67, 50, 0.08);
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(184, 67, 50, 0.2);
   }
 
   .title-box {
-    font-size: 36px;
-    line-height: 1.34;
-    font-weight: 800;
+    font-size: 42px;
+    line-height: 1.28;
+    font-weight: 900;
     color: #b84332;
     letter-spacing: 0.2px;
     word-break: break-all;
-    overflow: hidden;
-    max-height: 300px;
     font-family: "STKaiti", "KaiTi", "Songti SC", "PingFang SC", serif;
+    margin-top: 12px;
   }
 
   .title-line {
     display: block;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
     white-space: nowrap;
   }
 
@@ -122,257 +105,257 @@
     position: absolute;
     left: 0; right: 0;
     bottom: 4px;
-    height: 18px;
+    height: 20px;
     background: rgba(255, 82, 168, 0.42);
     border-radius: 3px;
     z-index: -1;
     transform: rotate(-0.5deg);
   }
   .hl.yellow::after {
-    background: rgba(254, 222, 85, 0.7);
-    height: 18px;
+    background: rgba(254, 222, 85, 0.75);
+    height: 22px;
   }
 
   .en {
     font-family: "SF Pro Display", -apple-system, sans-serif;
-    font-weight: 800;
+    font-weight: 900;
     letter-spacing: -0.5px;
   }
 
-  /* ─── 规格表卡片专属样式 (P2) ─── */
-  .spec-view {
+  /* 封面一句话直接研判 (大字号、直接给结论) */
+  .cover-takeaway {
+    background: #ffffff;
+    border: 1.5px solid #eedacf;
+    border-left: 5px solid #b84332;
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 14px rgba(184, 67, 50, 0.08);
+    margin-top: auto;
+  }
+  .takeaway-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 850;
+    color: #8c2e1f;
+    margin-bottom: 5px;
+  }
+  .takeaway-content {
+    font-size: 14.5px;
+    font-weight: 750;
+    color: #2d1a14;
+    line-height: 1.45;
+  }
+
+  /* ─── 现场物证卡片专属样式 (P2: 无多余说明，大图直出) ─── */
+  .ev-view {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 12px;
     height: 100%;
     justify-content: flex-start;
   }
-  .fact-capsule {
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid #eedacf;
-    border-radius: 7px;
-    padding: 6px 9px;
-    font-size: 10px;
-    line-height: 1.4;
-    color: #3d2b24;
-    box-shadow: 0 2px 6px rgba(184, 67, 50, 0.04);
+  .ev-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
-  .fact-capsule strong {
-    color: #8c2e1f;
-    font-weight: 750;
-  }
-  .fact-row {
-    margin-bottom: 2px;
-  }
-  .fact-row:last-child {
-    margin-bottom: 0;
-  }
-  .capsule-tag {
-    font-weight: 800;
-    color: #b84332;
-    font-size: 9.5px;
-    margin-bottom: 2px;
+  .ev-head {
     display: flex;
     align-items: center;
-    gap: 4px;
-    text-transform: uppercase;
+    gap: 8px;
   }
-  .capsule-tag::before {
-    content: "";
-    width: 5px; height: 5px;
-    background: #b84332;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .spec-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    border: 1px solid #eedacf;
-    border-radius: 8px;
-    overflow: hidden;
-    font-size: 9.5px;
-    background: #ffffff;
-    box-shadow: 0 2px 8px rgba(184, 67, 50, 0.04);
-  }
-  .spec-table th {
-    background: #381f18;
-    color: #ffffff;
-    font-weight: 750;
-    padding: 5px 7px;
-    text-align: left;
-    border-bottom: 1px solid #eedacf;
-    font-size: 10px;
-    letter-spacing: 0.3px;
-  }
-  .spec-table td {
-    padding: 4.5px 7px;
-    border-bottom: 1px solid #f2e3da;
-    line-height: 1.3;
-    color: #4a3832;
-  }
-  .spec-table td strong {
-    color: #b84332;
-    font-weight: 750;
-  }
-  .spec-table tr:last-child td {
-    border-bottom: none;
-  }
-  .spec-table tr:nth-child(even) td {
-    background: rgba(250, 244, 240, 0.55);
-  }
-  .spec-table td.col-dim {
-    font-weight: 750;
-    color: #381f18;
+  .ev-tag {
+    background: #f2ded5;
+    color: #8c2e1f;
+    font-size: 12px;
+    font-weight: 850;
+    padding: 3px 8px;
+    border-radius: 5px;
     white-space: nowrap;
-    width: 27%;
+    flex-shrink: 0;
   }
-  .spec-table td.col-feat {
-    color: #6b4c40;
-    font-family: -apple-system, sans-serif;
-    width: 31%;
+  .ev-title {
+    font-size: 14px;
+    font-weight: 850;
+    color: #281814;
+    white-space: normal;
+    line-height: 1.3;
   }
-  .spec-table td.col-perf {
-    font-weight: 700;
+  .ev-img {
+    width: 100%;
+    height: 165px;
+    background: #14161d;
+    border-radius: 8px;
+    border: 1px solid #eedacf;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    display: block;
+    object-fit: contain;
+  }
+  .ev-img.single {
+    height: 310px;
+  }
+
+  /* ─── 真实账本 PK 卡片专属样式 (P3: 拒绝学术表格，改用高对比账本PK) ─── */
+  .spec-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    justify-content: space-between;
+  }
+  .pk-card {
+    background: #ffffff;
+    border: 1px solid #eedacf;
+    border-radius: 10px;
+    padding: 10px 14px;
+    box-shadow: 0 3px 10px rgba(184, 67, 50, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pk-title {
+    font-size: 13.5px;
+    font-weight: 850;
+    color: #8c2e1f;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pk-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pk-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pk-col.left {
+    text-align: left;
+    flex: 1;
+  }
+  .pk-col.right {
+    text-align: right;
+    flex: 1;
+  }
+  .pk-model-name {
+    font-size: 11.5px;
+    font-weight: 750;
+    color: #8a7c75;
+  }
+  .pk-val {
+    font-size: 19px;
+    font-weight: 900;
+    font-family: "SF Pro Display", -apple-system, sans-serif;
+  }
+  .pk-val.win {
     color: #b84332;
-    width: 42%;
+  }
+  .pk-val.lose {
+    color: #554842;
+  }
+  .pk-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-top: 2px;
+  }
+  .pk-tag.win {
+    background: rgba(184, 67, 50, 0.12);
+    color: #b84332;
+  }
+  .pk-tag.lose {
+    background: #f0ebe7;
+    color: #736761;
+  }
+  .pk-vs {
+    font-size: 14px;
+    font-weight: 900;
+    color: #d6b8ab;
+    font-style: italic;
+    padding: 0 10px;
   }
 
   .takeaway-capsule {
-    background: rgba(255, 250, 245, 0.95);
-    border: 1px dashed #e8cbbf;
-    border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 9.5px;
-    line-height: 1.4;
-    color: #5c3529;
-    box-shadow: 0 1px 4px rgba(184, 67, 50, 0.03);
+    background: #ffffff;
+    border: 1.5px solid #eedacf;
+    border-left: 5px solid #b84332;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #3d2218;
+    font-weight: 750;
+    box-shadow: 0 3px 10px rgba(184, 67, 50, 0.05);
     margin-top: auto;
   }
   .takeaway-capsule strong {
     color: #b84332;
-    font-weight: 750;
+    font-weight: 850;
   }
 
-  /* ─── 研判与边界卡片专属样式 (P3) ─── */
+  /* ─── 避坑准则卡片专属样式 (P4: 拒绝论文段落与超小字信源) ─── */
   .insight-view {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
     height: 100%;
-    justify-content: center;
+    justify-content: flex-start;
   }
-  .block-card {
-    background: rgba(255, 255, 255, 0.85);
+  .rule-card {
+    background: #ffffff;
     border: 1px solid #eedacf;
-    border-radius: 8px;
-    padding: 8px 10px;
-    box-shadow: 0 2px 6px rgba(184, 67, 50, 0.04);
-  }
-  .block-title {
-    font-weight: 800;
-    color: #b84332;
-    font-size: 10.5px;
-    margin-bottom: 4px;
+    border-left: 4.5px solid #b84332;
+    border-radius: 9px;
+    padding: 11px 13px;
+    box-shadow: 0 3px 10px rgba(184, 67, 50, 0.04);
     display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .block-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .block-list li {
-    font-size: 10px;
-    line-height: 1.45;
-    color: #3d2b24;
-    margin-bottom: 3px;
-    padding-left: 12px;
-    position: relative;
-  }
-  .block-list li strong {
-    color: #8c2e1f;
-    font-weight: 750;
-  }
-  .block-list li:last-child {
-    margin-bottom: 0;
-  }
-  .block-list li::before {
-    content: "•";
-    color: #b84332;
-    font-weight: bold;
-    position: absolute;
-    left: 2px;
-  }
-  .boundary-box {
-    background: rgba(255, 242, 236, 0.9);
-    border-left: 3px solid #b84332;
-    border-radius: 4px;
-    padding: 7px 9px;
-  }
-  .boundary-box .block-title {
-    color: #9c2e1f;
-  }
-  .source-box {
-    font-size: 9px;
-    color: #8f6556;
-    line-height: 1.4;
-    border-top: 1px dashed #eedacf;
-    padding-top: 4px;
-  }
-
-  /* ─── 底部通用栏 ─── */
-  .card-foot {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    border-top: 1px dashed #eedacf;
-    padding-top: 10px;
-    font-size: 11px;
-    color: #9c6c5b;
-  }
-  .card-foot .brand {
-    font-weight: 700;
-    color: #b84332;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 5px;
   }
-  .card-foot .brand::before {
-    content: "";
-    width: 6px; height: 6px;
-    background: #b84332;
-    border-radius: 50%;
-    display: inline-block;
+  .rule-title {
+    font-size: 15.5px;
+    font-weight: 900;
+    color: #8c2e1f;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
-  .card-foot .hint {
-    color: #a87968;
-    font-size: 10.5px;
+  .rule-body {
+    font-size: 13.5px;
+    font-weight: 650;
+    color: #38241c;
+    line-height: 1.45;
+  }
+  .rule-body strong {
+    color: #b84332;
+    font-weight: 850;
   }
 </style>
 </head>
 <body>
 <div class="card-wrap" id="card">
-  <div class="card-top">
-    <span id="topCategory">TECH INSIDER · 情报内参</span>
-    <span class="badge" id="badge">技术简报</span>
-  </div>
-  
-  <div class="card-body" id="cardBody">
-    <div class="title-box" id="titleBox"></div>
-  </div>
-
-  <div class="card-foot">
-    <div class="brand">半山有间铺</div>
-    <div class="hint" id="cardHint">左滑查看完整规格参数 ➔</div>
-  </div>
+  <div class="card-body" id="cardBody"></div>
 </div>
 
 <script>
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatRichText(str) {
+    return escapeHtml(str).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  }
+
   function renderApp() {
     try {
       if (!location.hash || location.hash.length <= 1) return;
@@ -381,6 +364,8 @@
 
       if (cardType === 'cover') {
         renderCoverCard(data);
+      } else if (cardType === 'evidence') {
+        renderEvidenceCard(data);
       } else if (cardType === 'spec') {
         renderSpecCard(data);
       } else if (cardType === 'insight') {
@@ -396,19 +381,29 @@
   renderApp();
 
   function renderCoverCard(data) {
-    document.getElementById('topCategory').textContent = 'TECH INSIDER · 情报内参';
-    document.getElementById('badge').textContent = data.badge || '技术简报';
-    document.getElementById('cardHint').textContent = '左滑查看完整规格参数 ➔';
-
     const body = document.getElementById('cardBody');
-    const eyebrow = data.eyebrow || 'TOPIC INTELLIGENCE // 深度特刊';
+    const eyebrow = escapeHtml(data.eyebrow || '🔥 深度实测 · 真实账本全拆解');
+    const takeaway = data.takeaway || data.core_takeaway || '复杂重构首选 Neon 做主控（$3/$15 极具性价比）；搭配轻量 Hydrogen 跑并发，别开无上限长思考防账单膨胀！';
+
     body.innerHTML = `
-      <div style="margin-bottom: 6px;"><span class="cover-eyebrow">${eyebrow}</span></div>
-      <div class="title-box" id="titleBox"></div>
+      <div class="cover-view">
+        <div>
+          <div style="margin-bottom: 4px;"><span class="cover-eyebrow">${eyebrow}</span></div>
+          <div class="title-box" id="titleBox"></div>
+        </div>
+        <div class="cover-takeaway">
+          <div class="takeaway-head">
+            <span>💡</span>
+            <span>核心选型研判</span>
+          </div>
+          <div class="takeaway-content">${formatRichText(takeaway)}</div>
+        </div>
+      </div>
     `;
+
     const titleBox = document.getElementById('titleBox');
     const highlights = (data.highlights || []).filter(Boolean);
-    const colors = ['pink', 'yellow', 'pink'];
+    const colors = ['yellow', 'pink', 'yellow'];
 
     (data.lines || []).forEach(line => {
       const span = document.createElement('span');
@@ -416,7 +411,7 @@
 
       if (typeof line === 'string') {
         const hlPattern = highlights.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter(Boolean).join('|');
-        const pattern = hlPattern ? `(${hlPattern}|[a-zA-Z0-9\\.\\-\\+]+)` : `([a-zA-Z0-9\\.\\-\\+]+)`;
+        const pattern = hlPattern ? `(${hlPattern}|[a-zA-Z0-9\\.\\-\\+\\$]+)` : `([a-zA-Z0-9\\.\\-\\+\\$]+)`;
         const regex = new RegExp(pattern, 'g');
         let lastIdx = 0;
         let match;
@@ -427,7 +422,7 @@
           }
           const text = match[0];
           const isHl = highlights.some(h => h.toLowerCase() === text.toLowerCase());
-          const isEn = /^[a-zA-Z0-9\.\-\+]+$/.test(text);
+          const isEn = /^[a-zA-Z0-9\.\-\+\$]+$/.test(text);
 
           const s = document.createElement('span');
           if (isHl) {
@@ -448,161 +443,172 @@
 
     requestAnimationFrame(() => {
       const box = document.getElementById('titleBox');
-      const maxH = 290;
-      const maxW = 330;
-      let fontSize = 36;
-      while ((box.scrollHeight > maxH || box.scrollWidth > maxW) && fontSize > 20) {
+      const maxH = 260;
+      const maxW = 345;
+      let fontSize = 42;
+      box.style.fontSize = fontSize + 'px';
+      while ((box.scrollHeight > maxH || box.scrollWidth > maxW) && fontSize > 24) {
         fontSize -= 1;
         box.style.fontSize = fontSize + 'px';
       }
     });
   }
 
-  function renderSpecCard(data) {
-    document.getElementById('topCategory').textContent = 'TECH INSIDER · 核心规格';
-    document.getElementById('badge').textContent = 'PAGE 02 // 03';
-    document.getElementById('cardHint').textContent = '左滑看深度研判与边界 ➔';
-
+  function renderEvidenceCard(data) {
     const body = document.getElementById('cardBody');
-    body.innerHTML = '';
+    body.innerHTML = `
+      <div class="section-badge">${escapeHtml(data.badge_title || '📸 核心实测与一手物证')}</div>
+      <div class="ev-view" id="evWrap"></div>
+    `;
 
-    const wrap = document.createElement('div');
-    wrap.className = 'spec-view';
+    const items = (data.items || []).slice(0, 2);
+    const wrap = document.getElementById('evWrap');
 
-    // 事实快讯 Capsule
-    if (data.facts) {
-      const cap = document.createElement('div');
-      cap.className = 'fact-capsule';
-      const tag = document.createElement('div');
-      tag.className = 'capsule-tag';
-      tag.textContent = '事实快讯速报';
-      cap.appendChild(tag);
-      const text = document.createElement('div');
-      const lines = data.facts.split('\n').map(l => l.trim()).filter(Boolean);
-      text.innerHTML = lines.map(l => {
-        const row = l.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        return `<div class="fact-row">${row}</div>`;
-      }).join('');
-      cap.appendChild(text);
-      wrap.appendChild(cap);
+    items.forEach(item => {
+      const block = document.createElement('div');
+      block.className = 'ev-block';
+
+      const head = document.createElement('div');
+      head.className = 'ev-head';
+      head.innerHTML = `<span class="ev-tag">${escapeHtml(item.tag || '实测物证')}</span><span class="ev-title">${escapeHtml(item.title || '')}</span>`;
+      block.appendChild(head);
+
+      const img = document.createElement('img');
+      img.className = items.length === 1 ? 'ev-img single' : 'ev-img';
+      img.src = item.src || '';
+      img.alt = item.title || '';
+      block.appendChild(img);
+
+      wrap.appendChild(block);
+    });
+  }
+
+  function splitMetricValueAndTag(rawText) {
+    const txt = String(rawText || '').replace(/\*\*/g, '').replace(/\n+/g, ' ').trim();
+    const m = txt.match(/^(.+?)\s*[（(]([^（）()]+)[）)]\s*$/);
+    if (m) {
+      return { val: m[1].trim(), tag: m[2].trim() };
     }
+    return { val: txt, tag: '' };
+  }
 
-    // 规格参数表 Table
-    if (data.table && data.table.length > 0) {
-      const tbl = document.createElement('table');
-      tbl.className = 'spec-table';
-      
-      const headerRow = data.table[0];
-      const thead = document.createElement('thead');
-      const trh = document.createElement('tr');
-      headerRow.forEach(h => {
-        const th = document.createElement('th');
-        th.textContent = h;
-        trh.appendChild(th);
+  function pkValFontSize(txt) {
+    const len = String(txt || '').length;
+    if (len <= 9) return '19px';
+    if (len <= 14) return '15.5px';
+    return '13.5px';
+  }
+
+  function renderSpecCard(data) {
+    const body = document.getElementById('cardBody');
+    body.innerHTML = `
+      <div class="section-badge">${escapeHtml(data.badge_title || '📊 核心对比与真实账本')}</div>
+      <div class="spec-view" id="specWrap"></div>
+    `;
+
+    const wrap = document.getElementById('specWrap');
+
+    let pkItems = Array.isArray(data.pk_items) && data.pk_items.length > 0 ? data.pk_items.slice(0, 3) : [];
+    if (pkItems.length === 0 && Array.isArray(data.table) && data.table.length >= 2) {
+      const header = data.table[0] || [];
+      const leftName = String(header[1] || '主角方案').replace(/\*\*/g, '').trim();
+      const rightName = String(header[2] || '对比参照').replace(/\*\*/g, '').trim();
+      const icons = ['💰', '⚡', '🏆'];
+      pkItems = data.table.slice(1, 4).map((row, idx) => {
+        const dim = String(row[0] || '').replace(/\*\*/g, '').replace(/\n+/g, ' ').trim();
+        const leftParsed = splitMetricValueAndTag(row[1]);
+        const rightParsed = splitMetricValueAndTag(row[2]);
+        return {
+          title: `${icons[idx % icons.length]} ${dim}`,
+          left_name: leftName,
+          left_val: leftParsed.val,
+          left_tag: leftParsed.tag || '核心表现',
+          right_name: rightName,
+          right_val: rightParsed.val,
+          right_tag: rightParsed.tag || '对照参照'
+        };
       });
-      thead.appendChild(trh);
-      tbl.appendChild(thead);
-
-      const tbody = document.createElement('tbody');
-      for (let i = 1; i < data.table.length; i++) {
-        const row = data.table[i];
-        const tr = document.createElement('tr');
-        row.forEach((cell, ci) => {
-          const td = document.createElement('td');
-          if (ci === 0) td.className = 'col-dim';
-          else if (ci === 1) td.className = 'col-feat';
-          else td.className = 'col-perf';
-          td.innerHTML = cell.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-          tr.appendChild(td);
-        });
-        tbody.appendChild(tr);
-      }
-      tbl.appendChild(tbody);
-      wrap.appendChild(tbl);
     }
 
-    // 核心研判 Takeaway Capsule
+    pkItems.forEach(pk => {
+      const card = document.createElement('div');
+      card.className = 'pk-card';
+      const lSize = pkValFontSize(pk.left_val);
+      const rSize = pkValFontSize(pk.right_val);
+      card.innerHTML = `
+        <div class="pk-title">${escapeHtml(pk.title || '')}</div>
+        <div class="pk-row">
+          <div class="pk-col left">
+            <div class="pk-model-name">${escapeHtml(pk.left_name || '')}</div>
+            <div class="pk-val win" style="font-size:${lSize}">${escapeHtml(pk.left_val || '')}</div>
+            ${pk.left_tag ? `<div><span class="pk-tag win">${escapeHtml(pk.left_tag)}</span></div>` : ''}
+          </div>
+          <div class="pk-vs">VS</div>
+          <div class="pk-col right">
+            <div class="pk-model-name">${escapeHtml(pk.right_name || '')}</div>
+            <div class="pk-val lose" style="font-size:${rSize}">${escapeHtml(pk.right_val || '')}</div>
+            ${pk.right_tag ? `<div><span class="pk-tag lose">${escapeHtml(pk.right_tag)}</span></div>` : ''}
+          </div>
+        </div>
+      `;
+      wrap.appendChild(card);
+    });
+
+    // 选型决策 Takeaway Capsule
     if (data.takeaway) {
       const take = document.createElement('div');
       take.className = 'takeaway-capsule';
-      take.innerHTML = `<strong>💡 核心研判：</strong>${data.takeaway}`;
+      take.innerHTML = `<strong>💡 选型决策：</strong>${formatRichText(data.takeaway)}`;
       wrap.appendChild(take);
     }
-
-    body.appendChild(wrap);
   }
 
   function renderInsightCard(data) {
-    document.getElementById('topCategory').textContent = 'TECH INSIDER · 研判与边界';
-    document.getElementById('badge').textContent = 'PAGE 03 // 03';
-    document.getElementById('cardHint').textContent = '关注获取一手前沿技术内参 ➔';
-
     const body = document.getElementById('cardBody');
-    body.innerHTML = '';
+    body.innerHTML = `
+      <div class="section-badge">${escapeHtml(data.badge_title || '🛠️ 3 条高价值实操避坑建议')}</div>
+      <div class="insight-view" id="insightWrap"></div>
+    `;
 
-    const wrap = document.createElement('div');
-    wrap.className = 'insight-view';
+    const wrap = document.getElementById('insightWrap');
+    let rules = Array.isArray(data.rules) && data.rules.length > 0 ? data.rules.slice(0, 3) : [];
 
-    // 研发背景与行业影响
-    const cleanBg = (data.background || []).map(item => {
-      return item.replace(/^([0-9]+[\.、]\s*|[•\-]\s*|\*\s+)/, '').trim();
-    }).filter(t => t.length > 4 && !/^(深挖|背景|研发背景|行业影响)$/.test(t));
+    if (rules.length === 0) {
+      const icons = ['🚨', '⚡', '🎯'];
+      const rawItems = [
+        ...(Array.isArray(data.boundaries) ? data.boundaries : []),
+        ...(Array.isArray(data.background) ? data.background : [])
+      ]
+        .map(s => String(s || '').replace(/^([0-9]+[\.、]\s*|[•\-]\s*|\*\s+)/, '').trim())
+        .filter(s => s.length > 6)
+        .slice(0, 3);
 
-    if (cleanBg.length > 0) {
-      const card = document.createElement('div');
-      card.className = 'block-card';
-      const title = document.createElement('div');
-      title.className = 'block-title';
-      title.textContent = '研发背景与行业影响';
-      card.appendChild(title);
-
-      const ul = document.createElement('ul');
-      ul.className = 'block-list';
-      cleanBg.forEach(t => {
-        const li = document.createElement('li');
-        let txt = t.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        li.innerHTML = txt;
-        ul.appendChild(li);
+      rules = rawItems.map((txt, idx) => {
+        const m = txt.match(/^\*\*([^*]+)\*\*[：:\s]*(.+)$/);
+        if (m) {
+          return { icon: icons[idx % icons.length], title: m[1].trim(), body: m[2].trim() };
+        }
+        const colonIdx = txt.search(/[：:]/);
+        if (colonIdx > 2 && colonIdx < 20) {
+          return {
+            icon: icons[idx % icons.length],
+            title: txt.slice(0, colonIdx).replace(/\*\*/g, '').trim(),
+            body: txt.slice(colonIdx + 1).trim()
+          };
+        }
+        return { icon: icons[idx % icons.length], title: `核心研判 ${idx + 1}`, body: txt };
       });
-      card.appendChild(ul);
-      wrap.appendChild(card);
     }
 
-    // 工程建议与安全边界
-    const cleanBound = (data.boundaries || []).map(item => {
-      return item.replace(/^([0-9]+[\.、]\s*|[•\-]\s*|\*\s+)/, '').trim();
-    }).filter(t => t.length > 4 && !/^(建议|工程建议|边界|安全边界)$/.test(t));
-
-    if (cleanBound.length > 0) {
+    rules.forEach(r => {
       const card = document.createElement('div');
-      card.className = 'block-card boundary-box';
-      const title = document.createElement('div');
-      title.className = 'block-title';
-      title.textContent = '工程建议与安全边界';
-      card.appendChild(title);
-
-      const ul = document.createElement('ul');
-      ul.className = 'block-list';
-      cleanBound.forEach(t => {
-        const li = document.createElement('li');
-        let txt = t.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        li.innerHTML = txt;
-        ul.appendChild(li);
-      });
-      card.appendChild(ul);
+      card.className = 'rule-card';
+      card.innerHTML = `
+        <div class="rule-title"><span>${escapeHtml(r.icon || '💡')}</span><span>${escapeHtml(r.title || '')}</span></div>
+        <div class="rule-body">${formatRichText(r.body || '')}</div>
+      `;
       wrap.appendChild(card);
-    }
-
-    // 参考来源
-    if (data.sources && data.sources.length > 0) {
-      const srcBox = document.createElement('div');
-      srcBox.className = 'source-box';
-      const cleanSrc = data.sources.map(s => s.replace(/^[0-9]+[\.、]\s*/, '').replace(/^[•\-\*]\s*/, '')).filter(s => s.length > 2);
-      srcBox.textContent = '参考信源: ' + cleanSrc.join(' | ');
-      wrap.appendChild(srcBox);
-    }
-
-    body.appendChild(wrap);
+    });
   }
 </script>
 </body>

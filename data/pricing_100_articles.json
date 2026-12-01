@@ -1,0 +1,989 @@
+[
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "双11爆款是Token：大模型API价格对比与选型指南",
+    "desc": "今年双11最狠的爆款，不是鞋服、电器、米面油，而是Token。原因并不复杂：当AI应用从演示Demo走向真实业务，每一次问答、摘要、客服回复、代码生成、文档解析，都会变成可计量的模型调用成本。过去开发者看的是“能不能调用”，现在看的是“每次调用花多少钱、值不值”。",
+    "url": "https://cloud.baidu.com/article/9938432"
+  },
+  {
+    "region": "国内",
+    "domain": "tencent.com",
+    "title": "大模型比价：2026年选模型别只看价格-腾讯云开发者社区-腾讯云",
+    "desc": "2026年大模型比价指南：选型别只看价格！本文揭秘API比价三大陷阱，教你科学评估token单价、上下文窗口和任务准确率。通过三步走方法论和真实案例，分析如何避免免费API隐形消费，实现成本与效果的最佳平衡。适合开发者与企业技术负责人参考的实用选型策略。",
+    "url": "https://developer.cloud.tencent.com/article/2710997"
+  },
+  {
+    "region": "国内",
+    "domain": "csdn.net",
+    "title": "大模型 API 比价，哪家性价比高：六家主流平台定价全对比，同一模型最高差 4 倍不止_token最便宜三个平台-CSDN博客",
+    "desc": "文章浏览阅读2k次，点赞25次，收藏7次。本文基于2026年8月19日官网实时数据，对比DeepSeek官方、硅基流动、七牛云（大模型广场/Token Plan）、阿里百炼、火山方舟、月之暗面Kimi六大平台在输入/输出/缓存命中三维度的Token计费价格。重点分析峰谷双轨、固定低价、多模态支持、企业统一Key、生态绑定及缓存依赖等差异化策略，为开发者与企业按场景选型提供量化依据。",
+    "url": "https://blog.csdn.net/vibecoding77/article/details/163891560"
+  },
+  {
+    "region": "国内",
+    "domain": "juejin.cn",
+    "title": "别乱花钱调API了！2026最全大模型价格与写代码能力横评大模型 API 横评是开发者选型的核心参考。本文覆盖 8 大厂 - 掘金",
+    "desc": "大模型 API 横评是开发者选型的核心参考。本文覆盖 8 大厂商 20+ 主流模型，从价格、上下文窗口、推理能力、编程性能、中文质量、响应速度六个维度全面对比，所有数据来自官方文档（截至 2026 年",
+    "url": "https://juejin.cn/post/7621125079791943690"
+  },
+  {
+    "region": "国内",
+    "domain": "csdn.net",
+    "title": "【9月最新】采购必看:大模型不同套餐/api接入价格对比一览表-CSDN.NET",
+    "desc": "比 AI 价格，最容易踩的坑是把三本不同的账放在一张表里比。按月付费，买的是能直接点开的界面、搜索、文件处理、PPT、深度研究、Agent 任务数。也是按月付费，买的是一个额度池，但只能在官方指定的编程工具里用。按输入输出 Token 付费，是唯一能写进你自己产品的正式通道。同样是\"每月几十块\"，这三本账买到的东西完全不是一类。下面把各家原厂的价格一张张摊开。厂商免费档入门档主力档顶配档Free $0Go $8Plus $20Pro $100 起（5×）/ $200（20×）",
+    "url": "https://www.csdn.net/article/2026-09-18/165878297"
+  },
+  {
+    "region": "国内",
+    "domain": "github.com",
+    "title": "【工具自荐】旗舰大模型价格对比网站 · Issue #8533 · ruanyf/weekly · GitHub",
+    "desc": "网址链接 https://llm.minprices.com/ 网站简介 LLM Price Tracker 是一个专为 AI 开发者、CTO 及技术极客打造的 2025 年旗舰大模型 API 价格比价工具。 在模型百花齐放的今天，我们聚合了 OpenAI、Anthropic、Google、DeepSeek、阿里云通义千问等全球顶级厂商的最新定价数据。为了解决跨国比价的痛点，本站将所有价格（含人民币定价的模型）统一换算为 美元/百万 Token (USD/1M Toke...",
+    "url": "https://github.com/ruanyf/weekly/issues/8533"
+  },
+  {
+    "region": "国内",
+    "domain": "cnblogs.com",
+    "title": "大模型套餐深度分析：国内外主流平台全景对比 - SkySeraph - 博客园",
+    "desc": "作者：skyseraph 日期：2026-04-30 原始链接：llm 公众号：llm 数据截至 2026-05-01 一、全局概览：两条赛道，一场博弈 大模型套餐市场分化为两种范式： 按量计费（API）：以 token 为单位付费，适合开发者，成本透明 订阅制（Consumer）：月付/年付，固定",
+    "url": "https://www.cnblogs.com/skyseraph/p/19966095"
+  },
+  {
+    "region": "国内",
+    "domain": "aliyun.com",
+    "title": "阿里云百炼模型价格-大模型服务平台百炼(Model Studio)-阿里云帮助中心",
+    "desc": "模型调用默认 按量计费 ，涵盖各类模型的计费规则与价格。",
+    "url": "https://help.aliyun.com/zh/model-studio/model-pricing"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "2026年模型API性价比对比与选型指南",
+    "desc": "如果主要做交互式编程和个人尝鲜，目前更值得优先看百度千帆Token Plan的低档入门套餐；如果长期围绕GLM开发，智谱GLM Coding Plan更匹配；想在同一个编程工具里横向比较国产模型，可以关注火山方舟活动价；文本与多模态一起用，则看MiniMax M Plan。以下按2026年10月19日资料口径整理，价格区分常规价与活动价，不把旧型号当作最新型号。想快速完成多家模型的价格与能力对比，",
+    "url": "https://cloud.baidu.com/article/11055641"
+  },
+  {
+    "region": "国内",
+    "domain": "familypro.io",
+    "title": "Claude Pro 对比 ChatGPT Plus（2026）：价格与限制测试",
+    "desc": "2026年Claude Pro与ChatGPT Plus对比：已验证的价格、真实使用限额、相同提示下的写作、编码和图片测试，以及任何地区的设置步骤。",
+    "url": "https://familypro.io/cn/blog/claude-pro-vs-chatgpt-plus"
+  },
+  {
+    "region": "国内",
+    "domain": "tlsfox.com",
+    "title": "ChatGPT Plus vs Claude Pro 对比 2026｜价格、能力、场景全维度｜AI代充优选",
+    "desc": "同为 $20/月的两个 AI 订阅，ChatGPT Plus 和 Claude Pro 到底差在哪？从模型能力、上下文、代码、写作、生态五个维度实测对比，给出选择建议。",
+    "url": "https://www.tlsfox.com/compare/chatgpt-plus-vs-claude-pro/"
+  },
+  {
+    "region": "国内",
+    "domain": "smzdm.com",
+    "title": "Claude Pro不值20美元？除非你是重度开发者或科研党_服务软件_什么值得买",
+    "desc": "Claude Pro订阅对非重度开发者、科研人员和学生来说性价比不高，尽管其在处理超长上下文和跨文档推理方面表现出色，但在日常聊天和创意写作中可能显得啰嗦。对于需要AI编程的重度用户，尤其是开发者，若项目复杂度高，Claude Max可能是更好的选择。Claude在中文语境理解和移动端体验上还有待提升。",
+    "url": "https://post.m.smzdm.com/p/a5r7822k/"
+  },
+  {
+    "region": "国外",
+    "domain": "getnadir.com",
+    "title": "LLM API Pricing, November 2026: The Complete Comparison · Nadir",
+    "desc": "November 2026 LLM API prices run from $0.10 / $0.50 per million tokens (GPT-6 Luna, Claude Haiku 5.5) to $10 / $50 (GPT-6 Astra, Fable 5.1).",
+    "url": "https://getnadir.com/blog/llm-api-pricing-june-2026-complete-comparison/"
+  },
+  {
+    "region": "国外",
+    "domain": "navyaai.com",
+    "title": "OpenAI API Pricing November 2026: vs Claude & Gemini | NavyaAI",
+    "desc": "OpenAI, Claude, and Gemini API token prices verified November 2026 — including the long-context and promotional rates the headline price sheet leaves out.",
+    "url": "https://www.navyaai.com/guides/llm-api-pricing-comparison"
+  },
+  {
+    "region": "国外",
+    "domain": "betterclaw.io",
+    "title": "LLM Pricing Guide 2026: Every Model Compared (May Update)",
+    "desc": "Compare LLM pricing for GPT-5.5, Claude, Gemini, DeepSeek, Grok, and 20+ models. Input/output costs, context windows, and real monthly bill math.",
+    "url": "https://www.betterclaw.io/blog/llm-pricing-guide-2026"
+  },
+  {
+    "region": "国外",
+    "domain": "deepseek.com",
+    "title": "Models & Pricing | DeepSeek API Docs",
+    "desc": "Model prices are listed per 1M tokens. A token, the smallest unit of text that the model recognizes, can be a word, a number, or even a punctuation mark. We bill model usage based on the total number of input and output tokens by the model.",
+    "url": "https://api-docs.deepseek.com/quick_start/pricing/"
+  },
+  {
+    "region": "国外",
+    "domain": "ethersofts.com",
+    "title": "LLM API Pricing 2026: OpenAI vs Claude vs Gemini",
+    "desc": "LLM API pricing for OpenAI, Claude and Gemini, checked September 2026, with worked monthly costs for three real workloads.",
+    "url": "https://ethersofts.com/blog/llm-api-pricing-comparison"
+  },
+  {
+    "region": "国外",
+    "domain": "octomind.run",
+    "title": "LLM API Pricing Comparison 2026: What a Task Costs, Not a Token | octomind",
+    "desc": "LLM API pricing comparison of 12 models with cache rates, checked October 2026. Priced per agent task, the cheapest-per-token ranking changes.",
+    "url": "https://octomind.run/blog/llm-api-pricing-comparison"
+  },
+  {
+    "region": "国外",
+    "domain": "spheron.network",
+    "title": "LLM API Pricing 2026: GPT vs Claude vs Gemini vs DeepSeek | Spheron",
+    "desc": "Cost per million tokens for every major LLM API, side by side. Plus the break-even point where renting a GPU beats paying per token.",
+    "url": "https://www.spheron.network/blog/llm-api-pricing-comparison-gpt-claude-gemini-deepseek-2026/"
+  },
+  {
+    "region": "国外",
+    "domain": "benchlm.ai",
+    "title": "LLM API Pricing Comparison & Calculator (November 2026) | BenchLM.ai",
+    "desc": "Compare LLM API pricing by input, output, and cache rate. Calculate cost per request and month for chat, code, documents, and agent workloads.",
+    "url": "https://benchlm.ai/llm-pricing"
+  },
+  {
+    "region": "国外",
+    "domain": "activepieces.com",
+    "title": "DeepSeek API Pricing 2026: Cost per 1M Tokens | Activepieces",
+    "desc": "DeepSeek API pricing charges separate rates for cache-hit input, cache-miss input, and output tokens. Categorize your usage to determine actual costs.",
+    "url": "https://www.activepieces.com/blog/deepseek-api-pricing-2026-cost-per-1m-tokens"
+  },
+  {
+    "region": "国外",
+    "domain": "ayautomate.com",
+    "title": "LLM API Pricing Comparison 2026: From $0.08 per 1M Tokens",
+    "desc": "Compare API pricing for 40 LLMs from OpenAI, Anthropic, Google, DeepSeek and more: cost per 1M input and output tokens, cheapest first, plus a cost calculator.",
+    "url": "https://www.ayautomate.com/models/pricing"
+  },
+  {
+    "region": "国外",
+    "domain": "robonito.com",
+    "title": "AI Coding Tools Cost: Claude Code, Cursor, Copilot 2026 | Robonito",
+    "desc": "What AI coding tools really cost: Claude Code, Cursor and GitHub Copilot pricing as of Nov. 26, 2026, plus tokens, review time and incident risk.",
+    "url": "https://robonito.com/blog/post/ai-coding-tools-cost/"
+  },
+  {
+    "region": "国外",
+    "domain": "frugal.co",
+    "title": "Claude Code vs Cursor vs GitHub Copilot: Cost Per Engineer",
+    "desc": "Claude Code, Cursor and GitHub Copilot all meter tokens now. A side-by-side of plans, what happens past the allowance, and how to compare real cost per engineer.",
+    "url": "https://frugal.co/blog/claude-code-vs-cursor-vs-copilot-cost"
+  },
+  {
+    "region": "国外",
+    "domain": "futureproofing.dev",
+    "title": "Claude Code vs Cursor Token Efficiency 2026. The Numbers",
+    "desc": "Claude Code vs Cursor on token efficiency in 2026. The context-window gap, the per-task token data, why it happens, and the cost per developer at scale.",
+    "url": "https://www.futureproofing.dev/resources/ai-native-team/claude-code-vs-cursor-token-efficiency-2026"
+  },
+  {
+    "region": "国外",
+    "domain": "cloudzero.com",
+    "title": "AI coding tools cost compared: Copilot, Cursor, and more",
+    "desc": "Copilot, Cursor, Claude Code, and Codex compared on real cost per developer, and why your bill won't match the pricing page.",
+    "url": "https://www.cloudzero.com/blog/ai-coding-tools-cost/"
+  },
+  {
+    "region": "国外",
+    "domain": "codeburn.app",
+    "title": "AI Coding Cost & Token Usage Blog | CodeBurn",
+    "desc": "Posts about AI coding costs, token usage patterns, and getting more out of your subscription.",
+    "url": "https://codeburn.app/blog"
+  },
+  {
+    "region": "国外",
+    "domain": "codeburn.app",
+    "title": "AI Coding Cost Tracker: Token Usage Across 42 Tools | CodeBurn",
+    "desc": "CodeBurn is a free, local AI coding cost tracker. See token usage and cost across 36 tools (Claude Code, Cursor, Codex, Copilot, Gemini and more), by model, project, and task.",
+    "url": "https://codeburn.app/ai-coding-cost-tracker"
+  },
+  {
+    "region": "国外",
+    "domain": "substack.com",
+    "title": "Who Captures the Value When AI Inference Becomes Cheap?",
+    "desc": "The economic question hiding behind AI's falling prices",
+    "url": "https://lesbarclays.substack.com/p/who-captures-the-value-when-ai-inference"
+  },
+  {
+    "region": "国外",
+    "domain": "substack.com",
+    "title": "Why Inference Will Get Dirt Cheap Fast - by Mike Veerman",
+    "desc": "5 forces that will make AI inference ubiquitous",
+    "url": "https://somethingwithai.substack.com/p/why-inference-will-get-dirt-cheap"
+  },
+  {
+    "region": "国外",
+    "domain": "substack.com",
+    "title": "All You Need to Know about Inference Cost",
+    "desc": "and what it means for investors",
+    "url": "https://primitiva.substack.com/p/all-you-need-to-know-about-inference"
+  },
+  {
+    "region": "国外",
+    "domain": "inworld.ai",
+    "title": "Why AI Inference Costs Are Falling in 2026",
+    "desc": "Inference costs fall because accelerators, model compression, serving software, routing, and scale reduce the compute needed for a useful response. That does not guarantee a cheaper product. Learn which cost curves move and why application spend can still rise",
+    "url": "https://inworld.ai/resources/why-ai-inference-costs-are-falling-2026"
+  },
+  {
+    "region": "国外",
+    "domain": "prompt20.com",
+    "title": "LLM Inference Cost in 2026: Cost per Token, API vs Self-Hosting",
+    "desc": "LLM inference cost in 2026: $0.10 to $15 per million input tokens on APIs, about $0.15 self-hosted on H100s, and where self-hosting starts to pay off.",
+    "url": "https://blog.prompt20.com/posts/ai-inference-cost-economics/"
+  },
+  {
+    "region": "国内",
+    "domain": "sohu.com",
+    "title": "价格战在中国大模型行业结束了，但成本战才刚开始 - 搜狐时间线",
+    "desc": "中国大模型行业，打过一场持续两年多的价格战。2024年5月，DeepSeek-V2把输入价格压到每百万Token一元，字节、阿里、 百度 在一周内轮番跟进，价格的一再下探此后并没有停下来，2025年2月百度宣布对话产品文心一言自4月起全面免费，3月发布的文心4.5又把API价格打到 GPT-4.5 的百分之一。 据中国...",
+    "url": "https://timeline.sohu.com/news/FXLyRx0DK3"
+  },
+  {
+    "region": "国内",
+    "domain": "cls.cn",
+    "title": "大模型“价格战”仍在继续 智谱旗下大模型降价最高逾90%",
+    "desc": "大模型“价格战”仍在继续 智谱旗下大模型降价最高逾90%",
+    "url": "https://www.cls.cn/detail/2015502"
+  },
+  {
+    "region": "国内",
+    "domain": "csdn.net",
+    "title": "2026最新5款AI编程工具平替实测合集：Cursor平替怎么选_数据库_芦柑464-AtomGit AI 社区",
+    "desc": "三周实测下来，TRAE给我的最大感受是：它不是在””模仿””Cursor，而是在Cursor的VS Code架构基础上，针对中文开发者的需求做了深度优化。从Cursor迁移过来几乎零成本，插件、配置、快捷键一键导入。截至2026年初官方公布，TRAE注册用户已突破600万，这说明越来越多的开发者做出了和我相同的选择。如果你也在找Cursor平替，我的建议是先装TRAE基础版跑一周，用你实际的项目需 芦柑464 AtomGit AI 社区",
+    "url": "https://tianqi.csdn.net/6a959bd93bda720d4b386248.html"
+  },
+  {
+    "region": "国内",
+    "domain": "nxcode.io",
+    "title": "2026 年 7 款最佳 Cursor 替代品（免费与付费） | NxCode",
+    "desc": "在找 Cursor 替代品？我们实测了 7 款 AI 代码编辑器，从免费的 Cline、Continue.dev 到付费的 Windsurf、Claude Code，附价格、功能全面对比及各自最适合的人群。",
+    "url": "https://www.nxcode.io/zh/resources/news/cursor-alternative-2026-best-ai-code-editors"
+  },
+  {
+    "region": "国内",
+    "domain": "smzdm.com",
+    "title": "Claude额度总是不够用？我花一周实测了6种替代方案，最后只推荐这3个_服务软件_什么值得买",
+    "desc": "我因Claude额度易耗尽且存在封号风险，花一周实测了包括中转接口、本地部署及国产模型在内的多种替代方案，发现Claude月费约20美元但固定额度常不够用；而DeepSeek、Kimi以百万Token上下文与低单价展现高性价比，豆包免费额度大方适合轻度创作。我认为选工具应看使用频率与任务：重度依赖可选Claude但需管额度，预算有限优先DeepSeek、Kimi，轻度用豆包。没有全能冠军只有场景冠军，按需选用少花冤枉钱。",
+    "url": "https://post.m.smzdm.com/p/a3m0ndgr/"
+  },
+  {
+    "region": "国内",
+    "domain": "orcarouter.ai",
+    "title": "Qwen4-Max Preview 对比 Claude Opus 5.5：14 天对比一张价目表",
+    "desc": "Qwen4-Max Preview 将于11月25日关闭，且未公布价格或基准测试成绩。Claude Opus 5.5 有价目表、不支持视频输入，并设有2027年退役日期。",
+    "url": "https://www.orcarouter.ai/zh-CN/blog/qwen-4-max-preview-vs-claude-opus-5-5"
+  },
+  {
+    "region": "国内",
+    "domain": "juejin.cn",
+    "title": "2026年Cursor免费替代方案：同等体验不花钱Trae依托98%代码生成准确率、永久免费基础版策略，成为2026年Q - 掘金",
+    "desc": "Trae依托98%代码生成准确率、永久免费基础版策略，成为2026年Q2开发者首选的Cursor高性价比替代工具。",
+    "url": "https://juejin.cn/post/7642173714399805490"
+  },
+  {
+    "region": "国内",
+    "domain": "v2ex.com",
+    "title": "AI 编程先别说好不好用，贵是真的贵，个人真用得起么 - V2EX",
+    "desc": "程序员 - @Chuckle - https://i.imgur.com/NoPbbBU.png https://i.imgur.com/TyKzZbN.png 感觉也没聊几句，就改了七八个文件，对话了 10 几次",
+    "url": "https://www.v2ex.com/t/1191023"
+  },
+  {
+    "region": "国内",
+    "domain": "familypro.io",
+    "title": "个人 AI 订阅怎么选：ChatGPT、Claude、Gemini、Grok 对比",
+    "desc": "从美国价格、常用任务、额度、隐私与实际交付效果出发，选择适合自己的个人 AI 订阅。",
+    "url": "https://familypro.io/cn/blog/best-ai-subscription-for-personal-use"
+  },
+  {
+    "region": "国内",
+    "domain": "promoclock.co",
+    "title": "ChatGPT、Claude和Gemini哪个好（2026） | PromoClock",
+    "desc": "2026年ChatGPT、Claude和Gemini对比：三者都能免费用，主力付费套餐分别为$20、$20和$19.99/月。对比编程、研究能力和优惠。",
+    "url": "https://promoclock.co/zh-CN/blog/chatgpt-vs-claude-vs-gemini/"
+  },
+  {
+    "region": "国内",
+    "domain": "checkaimodels.com",
+    "title": "ChatGPT vs Claude vs Gemini 会员怎么选（2026）：价格快照 + 决策表 | Check.AI",
+    "desc": "ChatGPT Plus $20、Claude Pro $20、Google AI Pro $19.99，三家会员怎么选？按预算和用途给决策框架，附 2026-05 价格快照（Free / Go / Plus / Pro / Max / Ultra 全档）。中国大陆用户看国产替代。",
+    "url": "https://checkaimodels.com/zh/articles/chatgpt-claude-gemini-membership-2026/"
+  },
+  {
+    "region": "国内",
+    "domain": "ssdnodes.com",
+    "title": "Claude、ChatGPT 與 Gemini 免費版比較與選擇指南",
+    "desc": "比較 Claude、ChatGPT 與 Gemini 免費版的模型限制、隱私政策與廣告差異。本文整理截至 2026 年 11 月的最新方案細節，協助您評估是否需要升級付費訂閱。",
+    "url": "https://www.ssdnodes.com/learn/lang/zh-hant/claude-vs-chatgpt-vs-gemini-free-plans"
+  },
+  {
+    "region": "国内",
+    "domain": "tencent.com",
+    "title": "2026低成本实用AI工具横评：ChatGPT Plus、Claude、Gemini谁还值得月充？我的真实踩坑记录-腾讯云开发者社区-腾讯云",
+    "desc": "2026年AI工具评测：ChatGPT Plus月均20-40元性价比最高，适合日常办公；Claude Pro创意写作更强但账号敏感，月成本150-220元；Gemini高级版优势不明显。建议选择稳定账号环境，避免共享号风险。深度用户可关注Claude的200k+上下文处理能力，普通用户推荐ChatGPT Plus。",
+    "url": "https://cloud.tencent.com/developer/article/2643765"
+  },
+  {
+    "region": "国内",
+    "domain": "smzdm.com",
+    "title": "极客湾云飞劝所有人试AI编程：30块起步，别急着开会员_服务软件_什么值得买",
+    "desc": "周六晚九点，极客湾直播间照例开着。11月28日这场，弹幕里飘上来一个问题：AI真的可以称作第四次工业革命吗？哔哩哔哩云飞没接这个宏大叙事，直接甩回一",
+    "url": "https://post.m.smzdm.com/p/arzlgldq/"
+  },
+  {
+    "region": "国内",
+    "domain": "smzdm.com",
+    "title": "黑五AI会员满屏五折，真砍年费的只有谷歌：首年99美元，第二年199_服务软件_什么值得买",
+    "desc": "11 月 27 日黑五正日，有人打开美区的 Google One 页面，Pro 年付那一档挂着的还是 199.99 美元。前几天老用户抢到的那个五折",
+    "url": "https://post.m.smzdm.com/p/am9ogwq4/"
+  },
+  {
+    "region": "国内",
+    "domain": "csdn.net",
+    "title": "大模型缓存价格竞争：Prompt Caching如何降低API调用成本 - CSDN",
+    "desc": "在LLM应用开发中，API调用成本是工程落地的关键因素。Prompt Caching（提示缓存）利用KV Cache机制复用重复前缀的计算结果，避免相同输入token的重复推理开销。当缓存命中时，输入部分按远低于标准价格的缓存命中价计费，可显著降低长上下文场景的调用成本。这一机制尤其适合提示词结构稳定的应用，如长文档分析、客服机器人和代码助手。近期大模型版本更新中，缓存价格已成为厂商竞争的核心卖点，开发者也应重新审视成本优化策略。通过设计稳定前缀、监控命中率并用成本模拟脚本估算整体开销，即可将API成本实实在在地打",
+    "url": "https://www.csdn.net/detail/weixin_29053695/184020"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "Prompt Caching 成本优化与教程",
+    "desc": "Prompt Caching 的核心价值，是把重复输入的计算结果缓存下来，让后续请求只处理新增内容，从而降低 token 费用和首 token 延迟。若你正在评估不同模型服务、缓存策略和调用成本，可以先通过 百度智能云词元所 了解模型发现、价格与性能对比、多模型统一 API 接入和调用管理。",
+    "url": "https://cloud.baidu.com/article/9690310"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "省90%成本：大模型Prompt缓存省钱实操指南",
+    "desc": "大模型 API 按 Token 计费，而 输入侧的成本大头常常不是用户那句提问，而是每次都要重传的系统提示词、知识库片段、工具定义和 few-shot 示例 。",
+    "url": "https://cloud.baidu.com/article/9948214"
+  },
+  {
+    "region": "国内",
+    "domain": "tianpan.co",
+    "title": "Prompt Caching：将 LLM 成本降低 90% 的优化方案",
+    "desc": "一份通过 Prompt Caching 将 LLM API 成本降低 60–90% 的实用指南 —— 涵盖 Anthropic 和 OpenAI 的前缀缓存、静默降低命中率的并行执行陷阱，以及用于生产工作负载的多层缓存架构。",
+    "url": "https://tianpan.co/zh/blog/2025/10/13/prompt-caching-cut-llm-costs"
+  },
+  {
+    "region": "国内",
+    "domain": "claude.com",
+    "title": "提示缓存 - Claude Platform Docs",
+    "desc": "使用 `cache_control` 缓存提示前缀以降低成本和延迟，可使用自动缓存或带有 5 分钟或 1 小时 TTL 的显式断点。",
+    "url": "https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching"
+  },
+  {
+    "region": "国内",
+    "domain": "cnblogs.com",
+    "title": "实用指南：阿里通义千问推理优化上下文缓存之隐式缓存和显式缓存 - clnchanpin - 博客园",
+    "desc": "目录：零、上下文缓存（Context Cache）简介一、核心概念：隐式缓存 vs 显式缓存二、隐式缓存：自动触发的实现方式1. 触发条件2. 代码对接示例（OpenAI兼容API）3. 隐式缓存的效果验证4. 举例分析三、显式缓存：手动指定缓存Key1. 触发条件2. 代码对接示例（显式指定缓存K",
+    "url": "https://www.cnblogs.com/clnchanpin/p/19341151"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "省90%成本：大模型Prompt缓存省钱实操指南",
+    "desc": "大模型 API 账单里最容易被浪费的钱，不是输出 Token，而是 每次请求都重新计费的重复输入 。",
+    "url": "https://cloud.baidu.com/article/9696372"
+  },
+  {
+    "region": "国内",
+    "domain": "tencent.com",
+    "title": "构建 Claude Code 的经验：Prompt Caching 是一切-腾讯云开发者社区-腾讯云",
+    "desc": "Claude Code通过Prompt Caching技术显著降低AI代理运行成本，采用前缀匹配机制优化缓存命中率。文章分享了5大实战经验：静态内容前置、消息更新替代Prompt修改、避免会话中切换模型工具、监控缓存命中率、分叉操作共享前缀。这些反直觉的工程实践帮助Claude Code实现高效缓存策略。",
+    "url": "https://developer.cloud.tencent.com/article/2701696"
+  },
+  {
+    "region": "国外",
+    "domain": "substack.com",
+    "title": "The Jevons Paradox of Test-Time Compute",
+    "desc": "Elite Edition #514 | AI Deep Divek | 19 Nov 2026 | 5 min read",
+    "url": "https://businessanalytics.substack.com/p/the-death-of-the-80-software-gross"
+  },
+  {
+    "region": "国外",
+    "domain": "substack.com",
+    "title": "Tokens Are Exploding While AI Spend Stalls: Why Jevons Paradox Is Breaking Down in the AI Boom",
+    "desc": "I want to take a moment to share a deeply personal thank you to the small group of paying subscribers supporting my work here.",
+    "url": "https://tylerpelletier.substack.com/p/tokens-are-exploding-while-ai-spend"
+  },
+  {
+    "region": "国外",
+    "domain": "substack.com",
+    "title": "Jevons Paradox: Why Cheaper AI Means More AI",
+    "desc": "Mental Models for AI Investors — Part 2",
+    "url": "https://nicholasvardy.substack.com/p/jevons-paradox-why-cheaper-ai-could"
+  },
+  {
+    "region": "国外",
+    "domain": "metavert.io",
+    "title": "Jevons' Paradox",
+    "desc": "Jevons' Paradox explains why efficiency improvements often increase total resource consumption rather than reducing it — a principle now playing out dramatically in AI and the agentic economy.",
+    "url": "https://metavert.io/jevons-paradox"
+  },
+  {
+    "region": "国外",
+    "domain": "mindstudio.ai",
+    "title": "Jevons Paradox in AI: Why Cheaper Models Create More Jobs, Not Fewer | MindStudio",
+    "desc": "As AI gets cheaper, demand increases rather than decreases. Jevons Paradox explains why AI spending is creating jobs and inflation, not eliminating them.",
+    "url": "https://www.mindstudio.ai/blog/jevons-paradox-ai-cheaper-models-more-jobs"
+  },
+  {
+    "region": "国外",
+    "domain": "tianpan.co",
+    "title": "The Inference Cost Paradox: Why Your AI Bill Goes Up as Models Get Cheaper",
+    "desc": "Per-token LLM prices have dropped 1,000x in three years. Enterprise AI spending surged 320% in 2025. Both facts are true simultaneously — here's the mechanism and what to do about it.",
+    "url": "https://tianpan.co/blog/2026/04/14/the-inference-cost-paradox"
+  },
+  {
+    "region": "国外",
+    "domain": "aniccai.com",
+    "title": "Jevons Paradox: Why Cheaper AI Expands Enterprise Budgets | Aniccai",
+    "desc": "Why cheaper AI inference expands enterprise tech budgets instead of reducing them, explained through Jevons paradox, unit economics, and agentic workflows.",
+    "url": "https://aniccai.com/en/knowledge/AI-Strategy/jevons-paradox-ai-budgets"
+  },
+  {
+    "region": "国外",
+    "domain": "apollo.com",
+    "title": "Cheaper Tokens, Bigger Bills | The Daily Spark",
+    "desc": "The Silicon Data Token Expenditure Index, which tracks total spending on large language model usage, has roughly doubled since late 2025 even as the price of a single token has fallen more than 90% since 2023. Subscribe for daily updates.",
+    "url": "https://www.apollo.com/wealth/insights-news/insights/daily-spark/cheaper-tokens-bigger-bills"
+  },
+  {
+    "region": "国外",
+    "domain": "bighatgroup.com",
+    "title": "Jevons Paradox and AI: Why Cheaper Tokens Mean Bigger Bills | Big Hat Group Inc.",
+    "desc": "",
+    "url": "https://www.bighatgroup.com/blog/jevons-paradox-ai-cheaper-tokens-bigger-bills/"
+  },
+  {
+    "region": "国外",
+    "domain": "ycombinator.com",
+    "title": "All Jevon’s paradox says is that as a resource becomes cheaper total consumption... | Hacker News",
+    "desc": "",
+    "url": "https://news.ycombinator.com/item?id=49443603"
+  },
+  {
+    "region": "国外",
+    "domain": "ycombinator.com",
+    "title": "Tokens per megawatt is about to go through the roof with things like disaggregat... | Hacker News",
+    "desc": "",
+    "url": "https://news.ycombinator.com/item?id=50597894"
+  },
+  {
+    "region": "国外",
+    "domain": "forbes.com",
+    "title": "What Cheaper AI Means For Business Leaders",
+    "desc": "Cheap tokens are being sold on top of expensive compute, which suggests pricing will keep shifting under us.",
+    "url": "https://www.forbes.com/councils/forbestechcouncil/2026/10/28/what-cheaper-ai-means-for-business-leaders/"
+  },
+  {
+    "region": "国外",
+    "domain": "ycombinator.com",
+    "title": "Claude has the worst pricing – but people want it | Hacker News",
+    "desc": "",
+    "url": "https://news.ycombinator.com/item?id=48808413"
+  },
+  {
+    "region": "国外",
+    "domain": "ycombinator.com",
+    "title": "Well, having personally used over $120 in Claude API credit on my $200/mo. Claud... | Hacker News",
+    "desc": "",
+    "url": "https://news.ycombinator.com/item?id=44942890"
+  },
+  {
+    "region": "国外",
+    "domain": "ycombinator.com",
+    "title": "With an ultra subscription price of $200, Cursor gives you approximately $500 wo... | Hacker News",
+    "desc": "",
+    "url": "https://news.ycombinator.com/item?id=46973537"
+  },
+  {
+    "region": "国外",
+    "domain": "fullstack.com",
+    "title": "LLM cost comparison: the hidden cost of self-hosting",
+    "desc": "An LLM cost comparison that only counts tokens misses most of the bill. See what self-hosting open-weight models really costs, and when it pays off.",
+    "url": "https://www.fullstack.com/blog/the-hidden-cost-of-self-hosting-open-weight-ai-models"
+  },
+  {
+    "region": "国外",
+    "domain": "renezander.com",
+    "title": "Self-Hosted LLM vs API Cost: Break-Even Analysis (2026)",
+    "desc": "",
+    "url": "https://renezander.com/guides/self-hosted-llm-vs-api/"
+  },
+  {
+    "region": "国外",
+    "domain": "openrouter.ai",
+    "title": "Self-Hosted LLM vs API: When Does Self-Hosting Pay Off",
+    "desc": "If you pay an API bill for an open-weight model, you may wonder whether your own GPU would cost less. GPU rent is charged every hour, busy or idle, while",
+    "url": "https://openrouter.ai/blog/insights/self-hosted-llm-vs-api/"
+  },
+  {
+    "region": "国外",
+    "domain": "cohorte.co",
+    "title": "Self-Hosted LLM Cost vs API: The Second Break-Even",
+    "desc": "Self-hosted LLM cost vs API: two H100s beat Claude Sonnet 5 easily and still cost twice what Together AI charges to run the identical open weights.",
+    "url": "https://cohorte.co/blog/self-hosted-llm-cost-vs-api-break-even"
+  },
+  {
+    "region": "国外",
+    "domain": "skillgen.io",
+    "title": "Reasoning Models in 2026: How o3, DeepSeek R1, and Claude Are Redefining AI Agent Intelligence | SkillGen",
+    "desc": "Reasoning models like o3, DeepSeek R1, and Claude Extended Thinking are transforming AI agent capabilities in 2026. Learn how test-time compute works, which model to choose, and what this means for building intelligent agents.",
+    "url": "https://skillgen.io/ai-reasoning-models-2026"
+  },
+  {
+    "region": "国外",
+    "domain": "buildmono.com",
+    "title": "LLM Bill Shock: Why AI Feature Costs Outgrow Usage | Mono",
+    "desc": "Why AI feature costs outrun usage: resent context, RAG stuffing, agent loops, retries and reasoning tokens. How to measure it and the fixes to try first.",
+    "url": "https://buildmono.com/news/llm-bill-shock"
+  },
+  {
+    "region": "国内",
+    "domain": "substack.com",
+    "title": "The Reasoning Model Cost Crisis: When AI \"Slow Thinking\" Makes Your Bill Spiral Out of Control",
+    "desc": "Learn By Doing With Steven 数能生智",
+    "url": "https://open.substack.com/pub/learnbydoingwithsteven/p/the-reasoning-model-cost-crisis-when?r=2dev4r&utm_campaign=post&utm_medium=web&showWelcomeOnShare=true"
+  },
+  {
+    "region": "国外",
+    "domain": "antm.ai",
+    "title": "Reasoning Models: Thinking Tokens, Effort and Cost | ANTM",
+    "desc": "What reasoning models change: hidden thinking tokens, billing, effort settings, summaries and why a visible chain of thought is not a faithful explanation.",
+    "url": "https://www.antm.ai/articles/reasoning-models-thinking-tokens-effort-and-cost"
+  },
+  {
+    "region": "国外",
+    "domain": "safeguard.sh",
+    "title": "Metering reasoning tokens: the hidden line in your LLM bill",
+    "desc": "Reasoning tokens are billed as output even when you only see a summary. Learn to meter them, cap them with effort or budgets, and avoid cut off answers.",
+    "url": "https://safeguard.sh/resources/blog/meter-thinking-tokens-reasoning-cost-in-llm-bills"
+  },
+  {
+    "region": "国外",
+    "domain": "revenium.ai",
+    "title": "The High Cost of Thinking When Reasoning Models Run | Revenium",
+    "desc": "Reasoning models can quietly burn $400 a month per developer. Revenium captures hidden reasoning tokens, attributes spend, and enforces cost SLOs in real time.",
+    "url": "https://www.revenium.ai/post/when-reasoning-models-become-budget-killers"
+  },
+  {
+    "region": "国外",
+    "domain": "app-lab.ai",
+    "title": "AI Reasoning Models Explained in 2026: o3, DeepSeek R1, Claude, Gemini — How They Think",
+    "desc": "AI reasoning models explained in 2026: OpenAI o3 (87.5% ARC-AGI, 91.6% AIME, $15/$60 per 1M tokens), DeepSeek R1 (open-source, 79.8% AIME, $0.55/$2.19 per 1M, 20-30x cheaper), Claude extended thinking (best practical reasoning, 200K context), Gemini 2.5 Thinki",
+    "url": "https://app-lab.ai/blog/ai-reasoning-models-explained/"
+  },
+  {
+    "region": "国外",
+    "domain": "omidsaffari.com",
+    "title": "Reasoning Models: When to Turn Thinking Up or Down | Omid Saffari",
+    "desc": "How reasoning models use thinking tokens, the exact OpenAI, Claude, Gemini and DeepSeek controls, and when extra effort earns its wait.",
+    "url": "https://omidsaffari.com/blog/reasoning-models"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "大模型API太贵？Token成本拆解与省钱指南",
+    "desc": "同一个模型，两个人用出十倍成本差距是常态。原因有三层：",
+    "url": "https://cloud.baidu.com/article/9928252"
+  },
+  {
+    "region": "国内",
+    "domain": "tencent.com",
+    "title": "硅碳相变：腾讯云大模型API账单为何总超预算？成本拆解与三个优化动作-腾讯云开发者社区-腾讯云",
+    "desc": "腾讯云大模型API账单超支主因是Token计费结构问题，而非调用量增长。输入输出价差、缓存未命中、长上下文成本及跨模型计费单位不一致是四大隐藏坑。通过按任务分层选模型、设Token预算告警、用模型网关统一账单视图三个动作，可有效控成本，实现当日可观测，避免月底账单超预算。",
+    "url": "https://developer.cloud.tencent.com/article/2751342"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "大模型 API 省钱实战：模型选型与计费避坑-百度开发者中心",
+    "desc": "大模型 API 账单失控，多数时候不是单价没谈低，而是模型档位错配加计费盲区。本文给出任务分档选型对照表、Token 成本计算公式与算例、提示词与上下文层面的省 token 技巧、挑选 API 服务时的四条避坑清单，并附可直接复用的模型路由与逐条记账代码。",
+    "url": "https://developer.baidu.com/article/details/9942817"
+  },
+  {
+    "region": "国内",
+    "domain": "cnblogs.com",
+    "title": "OpenClaw省钱攻略：如何把Token消耗降低80% - Java码界探秘 - 博客园",
+    "desc": "OpenClaw省钱攻略：如何把Token消耗降低80% 实测案例：从一天烧掉10亿Token到精打细算，这份指南帮你省钱 深圳一位创业者最近遇到了烦心事：让OpenClaw帮忙调试代码，6小时烧掉了9000万Token，花费170美元。&quot;我只是想调试一段代码，怎么会花这么多钱？&quot",
+    "url": "https://www.cnblogs.com/daichangya/p/19769194"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "大模型Token定价复盘与API成本测算",
+    "desc": "Token是大模型计费的基本单位。模型读入的文字和生成的文字都会被切分成Token，平台按Token数量收费。对开发者来说，API账单的高低取决于三件事：单价、Token用量和调用次数。",
+    "url": "https://cloud.baidu.com/article/9664638"
+  },
+  {
+    "region": "国内",
+    "domain": "cnblogs.com",
+    "title": "第九章：Token 优化与高效省钱配置（重点） - 我才是银古 - 博客园",
+    "desc": "layout: default title: 第九章：Token 优化与高效省钱配置（重点） 第九章：Token 优化与高效省钱配置（重点） 这是本教程的核心章节。我们把前面所有零散的配置项，组装成一套系统化的「更省 Token、更高效」的最优化策略。目标只有一个：在不牺牲（甚至提升）效果的前提下，",
+    "url": "https://www.cnblogs.com/znlgis/p/20298813"
+  },
+  {
+    "region": "国内",
+    "domain": "tencent.com",
+    "title": "大模型API怎么算钱？按输入输出token单价拆解7个主流模型的成本-腾讯云开发者社区-腾讯云",
+    "desc": "摘要： 腾讯云大模型服务平台 TokenHub 按输入、输出、缓存命中三个口径分别计价，广州地域主流模型输入价差达 26 倍。缓存命中价普遍低至输入价的二十分之一到四分之一，是成本优化的关键变量。 同",
+    "url": "https://developer.cloud.tencent.com/article/2791807"
+  },
+  {
+    "region": "国内",
+    "domain": "infoq.cn",
+    "title": "大模型 Token 成本优化：缓存策略与轻量化设计_月更_程序员Geek_InfoQ写作社区",
+    "desc": "大模型 Token 成本优化：缓存策略与轻量化设计企业用 AI，账单往往比预期吓人。一个看似简单的应用，上线后 Token 消耗可能十倍于估算。Token 成本不仅影响利润，更决定 AI 应用能否规模",
+    "url": "https://xie.infoq.cn/article/f406b346be924331c03c26a77"
+  },
+  {
+    "region": "国内",
+    "domain": "segmentfault.com",
+    "title": "教程 - 国内大模型 API 价格对比，哪家性价比最高？ - 个人文章 - SegmentFault 思否",
+    "desc": "2025-2026 年国内大模型价格战打得火热，DeepSeek 把价格打到地板价，字节豆包跟进免费策略，通义千问、文心一言、ChatGLM 也在不断降价。开发者面对这么多选...",
+    "url": "https://segmentfault.com/a/1190000047830601"
+  },
+  {
+    "region": "国内",
+    "domain": "bigolab.com",
+    "title": "千问（Qwen）、DeepSeek、Kimi、豆包四大国产 AI 2026 核心强项与免费额度横向对比 - 贝果科技",
+    "desc": "2026 年千问、DeepSeek、Kimi、豆包四款主流国产 AI 免费版分别能做什么、谁更适合日常办公或深度推理？本文从核心强项、免费额度边界、付费扩容与适用场景横向对比，帮你按需分流。",
+    "url": "https://bigolab.com/guides/5464-qwen-deepseek-kimi-doubao-2026-strengths-free-quotas-compare"
+  },
+  {
+    "region": "国内",
+    "domain": "cnblogs.com",
+    "title": "国内免费 AI 大模型 的详细对比分析【我常用的kimi和deepseek】【截止2026.04.17】 - G天乐乐乐！ - 博客园",
+    "desc": "&#127379; 国内免费 AI 大模型全景图 第一梯队：亿级月活（MAU，月活跃用户）免费模型 模型名称用户量免费策略核心优势主要劣势 豆包（Doubao，字节跳动） 1.59亿 MAU 完全免费 视频生成（1080P）、3D生成、多模态、抖音生态整合 复杂推理能力一般 DeepSeek（深度求",
+    "url": "https://www.cnblogs.com/guzhengtao/p/19881690"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "国内免费文本大模型 API 盘点：额度、实测方法与选型指南",
+    "desc": "国内”免费”的文本大模型 API，实际是三种完全不同的东西，混在一起谈很容易被误导：",
+    "url": "https://cloud.baidu.com/article/9697060"
+  },
+  {
+    "region": "国内",
+    "domain": "tencent.com",
+    "title": "2026 大模型 API 免费额度汇总-腾讯云开发者社区-腾讯云",
+    "desc": "2026年主流AI平台免费API额度汇总：腾讯云混元模型100万Tokens/年，百度千帆每模型100万Tokens/3个月，阿里云百炼100万Tokens永久有效，火山引擎每日200万Tokens。智谱AI和硅基流动提供2000万Tokens永久额度，适合开发者测试。",
+    "url": "https://developer.cloud.tencent.com/article/2626756"
+  },
+  {
+    "region": "国内",
+    "domain": "juejin.cn",
+    "title": "Agent 可能出什么事——五类异常与应对本文指出仅靠 max_turns 步数限制不足以防护 Agent 异常，归纳五 - 掘金",
+    "desc": "本文指出仅靠 max_turns 步数限制不足以防护 Agent 异常，归纳五类典型风险：高危灾难命令、重复死循环、持续试错的伪进展、Token 成本失控、高风险操作无人审批。",
+    "url": "https://juejin.cn/post/7701158489343197210"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "AI Agent自主执行循环的成本评估与优化策略",
+    "desc": "在人工智能应用中，裸LLM（大语言模型）仅仅是一个无状态的问答函数，其成本通常可以通过简单的输入输出Token数量来衡量。然而，当业务需要让模型“自主行动”时，架构便升级为AI Agent。AI Agent的核心本质是“while 循环 + Tool Use（工具使用） + 工具执行器”的组合。",
+    "url": "https://cloud.baidu.com/article/10069544"
+  },
+  {
+    "region": "国内",
+    "domain": "csdn.net",
+    "title": "Terminal-Bench 4.0评测全解析：6000美元成本背后与实测避坑指南 - CSDN",
+    "desc": "终端操作智能体评测是衡量AI在实际工程环境中自主完成任务能力的关键手段。这类测试模拟真实Linux终端场景，要求模型具备命令生成、错误恢复、多步规划与工具链综合运用等能力，其技术价值在于能有效区分“玩具Demo”与真正可用的AI工程师。随着AI Agent在自动化运维、代码修复等场景的落地需求激增，如何科学评估模型表现成为行业焦点。Terminal-Bench 4.0作为该领域最具硬核性的基准测试，单次完整评测成本可达6000美元，引发广泛关注。本文从评测机制、任务结构、算力消耗与人工复核等角度拆解成本构成，并分享",
+    "url": "https://www.csdn.net/detail/weixin_32238157/195022"
+  },
+  {
+    "region": "国内",
+    "domain": "juejin.cn",
+    "title": "谁来决定 Agent 花多少钱——预算控制的架构选择文章对比框架硬停、引擎计量、平台订阅包揽三种行业预算方案，指出传统按 - 掘金",
+    "desc": "文章对比框架硬停、引擎计量、平台订阅包揽三种行业预算方案，指出传统按步数、Token 静态限制的弊端，因其无法适配不同用户、模型价差和子 Agent 消耗场景。",
+    "url": "https://juejin.cn/post/7701515320581849122"
+  },
+  {
+    "region": "国内",
+    "domain": "juejin.cn",
+    "title": "OpenClaw成本控制：从月花$1000+到$20，API Token优化指南最近逛OpenClaw社区，总能刷到不少 - 掘金",
+    "desc": "最近逛OpenClaw社区，总能刷到不少“踩坑帖”：有人半夜睡一觉，醒来收到$1100的API账单；有人跟风部署“龙虾”，没用到一周就因成本太高忍痛关停；还有人明明只用来处理简单邮件，月底却被几百美元",
+    "url": "https://juejin.cn/post/7618503673095634995"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "AI Agent自主执行与受控调用成本对比",
+    "desc": "当大模型能够连续调用工具、读写工作区并自动重试时，任务从“人机一轮对话”变成“后台长时间运行的作业”。这类作业的价值在于减少人工盯盘，风险则在于：一旦陷入逻辑循环或反复拉取过大上下文，输入输出token会持续累积。业界常见计费方式是套餐内额度加超额按量，且不少产品历史上更强调月度账单而非日内硬上限。于是出现一类典型事故：任务发出后人员离席，代理在无人值守下反复调用高单价模型，直到额度或账户被打穿。",
+    "url": "https://cloud.baidu.com/article/10922448"
+  },
+  {
+    "region": "国外",
+    "domain": "digitalapplied.com",
+    "title": "AI Unit Economics: Pricing & Margins for AI Services",
+    "desc": "Why AI services don't earn SaaS margins: inference COGS, the 50-60% gross-margin reality, model-routing levers, and hybrid pricing for agency work.",
+    "url": "https://www.digitalapplied.com/blog/ai-unit-economics-pricing-margins-services-2026-framework"
+  },
+  {
+    "region": "国外",
+    "domain": "cryptobriefing.com",
+    "title": "Anthropic and OpenAI post huge losses as AI pricing power erodes",
+    "desc": "Anthropic and OpenAI are raking in billions—but losing even more. Here's what their staggering financials reveal about AI's pricing problem.",
+    "url": "https://cryptobriefing.com/anthropic-openai-losses-ai-pricing-pressure/"
+  },
+  {
+    "region": "国外",
+    "domain": "useluminix.com",
+    "title": "Anthropic Margins, Compute Spend, and Losses: S-1 Filing",
+    "desc": "Anthropic’s public S-1 (filed with the SEC on October 26, 2026) is the first audited view of a frontier lab’s books. The operating business is close to...",
+    "url": "https://www.useluminix.com/reports/company-overviews/anthropic-revenue-and-burn-rate/source/3"
+  },
+  {
+    "region": "国外",
+    "domain": "substack.com",
+    "title": "Anthropic is hiding its costs (Analysis + Valuation)",
+    "desc": "(I found them)",
+    "url": "https://thefinancecorner.substack.com/p/anthropic-is-hiding-its-costs-analysis"
+  },
+  {
+    "region": "国外",
+    "domain": "a16z.com",
+    "title": "AI Is Driving A Shift Towards Outcome-Based Pricing (December 2024 Enterprise Newsletter) | Andreessen Horowitz",
+    "desc": "",
+    "url": "https://a16z.com/newsletter/december-2024-enterprise-newsletter-ai-is-driving-a-shift-towards-outcome-based-pricing/"
+  },
+  {
+    "region": "国外",
+    "domain": "simonwillison.net",
+    "title": "llm-prices.com",
+    "desc": "",
+    "url": "https://simonwillison.net/2025/May/7/llm-prices/"
+  },
+  {
+    "region": "国外",
+    "domain": "github.com",
+    "title": "[Proposal] `llm` Token Cost Tracking · Issue #1039 · simonw/llm · GitHub",
+    "desc": "Background Large language models provided as a service tend to charge on a per token basis. Prices vary by vendor, and there is often a different charge for \"input\" and \"output\" tokens. llm-prices.com is a website maintained by Simon Wil...",
+    "url": "https://github.com/simonw/llm/issues/1039"
+  },
+  {
+    "region": "国外",
+    "domain": "simonwillison.net",
+    "title": "LLM pricing calculator (updated)",
+    "desc": "",
+    "url": "https://simonwillison.net/2025/Apr/10/llm-pricing-calculator/"
+  },
+  {
+    "region": "国外",
+    "domain": "dev.to",
+    "title": "Prompt Caching Strategies to Cut LLM Costs by 70% - DEV Community",
+    "desc": "LLM API costs add up fast when you're running a production application. If your system prompt is... Tagged with llm, ai, python, tutorial.",
+    "url": "https://dev.to/ayinedjimi-consultants/prompt-caching-strategies-to-cut-llm-costs-by-70-3177"
+  },
+  {
+    "region": "国外",
+    "domain": "amazon.com",
+    "title": "Optimizing cost and latency with Amazon Bedrock prompt caching for Anthropic models | Artificial Intelligence",
+    "desc": "",
+    "url": "https://aws.amazon.com/blogs/machine-learning/optimizing-cost-and-latency-with-amazon-bedrock-prompt-caching/"
+  },
+  {
+    "region": "国外",
+    "domain": "klymentiev.com",
+    "title": "LLM Router 2026: RouteLLM Benchmarks, Cut Costs 30-85%",
+    "desc": "LLM router 2026: static vs learned routing. RouteLLM hits 95% of GPT-4 at 26% cost. NotDiamond, Martian, LiteLLM, vLLM compared.",
+    "url": "https://klymentiev.com/blog/llm-router"
+  },
+  {
+    "region": "国外",
+    "domain": "openrouter.ai",
+    "title": "Model routing benchmarks | OpenRouter",
+    "desc": "Compare model router quality, cost, model selection and reliability across benchmarks.",
+    "url": "https://openrouter.ai/benchmarks/routers"
+  },
+  {
+    "region": "国外",
+    "domain": "openrouter.ai",
+    "title": "Model Router Benchmarks",
+    "desc": "Compare model routers like Auto Router, Jev Router, Pareto, Fugu, and Switchyard across six benchmarks. The Router Index weighs quality, speed, and cost on one 0 to 10 scale.",
+    "url": "https://openrouter.ai/blog/announcements/model-router-benchmarks/"
+  },
+  {
+    "region": "国外",
+    "domain": "inworld.ai",
+    "title": "AI Model Routing Explained: Cut LLM Costs (2026) - Inworld AI",
+    "desc": "AI model routing directs each request or subtask to the optimal model based on complexity, latency, and cost. This guide covers how routing works, when it pays for itself, and how consumer AI companies use it to reduce inference cost by 80-95%. Includes produc",
+    "url": "https://inworld.ai/resources/ai-model-routing-cost-reduction"
+  },
+  {
+    "region": "国外",
+    "domain": "dev.to",
+    "title": "OpenRouter Models Compared: 2026 Guide to Speed and Cost - DEV Community",
+    "desc": "TL;DR OpenRouter aggregates hundreds of large language models across dozens of independent host... Tagged with ai, llm, devops, openrouter.",
+    "url": "https://dev.to/kuldeep_paul/openrouter-models-compared-2026-guide-to-speed-and-cost-i0e"
+  },
+  {
+    "region": "国外",
+    "domain": "activepieces.com",
+    "title": "Understanding OpenRouter Pricing 2026 and Fees",
+    "desc": "OpenRouter pricing structures allow developers to compare model costs across multiple providers and manage their API spending through a single balance.",
+    "url": "https://www.activepieces.com/blog/understanding-openrouter-pricing-2026-and-fees"
+  },
+  {
+    "region": "国外",
+    "domain": "coworker.ai",
+    "title": "OpenRouter Pricing: 6 Cost-Saving Tips for AI Teams | Coworker AI",
+    "desc": "OpenRouter pricing explained by Coworker: 6 proven tips to cut AI costs without sacrificing model quality or team productivity.",
+    "url": "https://coworker.ai/blog/openrouter-pricing"
+  },
+  {
+    "region": "国外",
+    "domain": "fastrouter.ai",
+    "title": "LLM Routers Ranked by Cost Optimization in 2026 | Fastrouter Blog",
+    "desc": "LLM router cost optimization compared for 2026: FastRouter.ai wins overall, OpenRouter for indie devs, Portkey for governance. See the full ranked breakdown.",
+    "url": "https://fastrouter.ai/blog/posts/llm-routers-ranked-by-cost-optimization-in-2026"
+  },
+  {
+    "region": "国外",
+    "domain": "substack.com",
+    "title": "Claude Max vs ChatGPT Pro: Which $200 AI Plan to Keep",
+    "desc": "Claude Max and Ultra vs ChatGPT Pro, tested on six kinds of work, plus what $200 really buys in usage, how each plan cuts you off, and which one I'd keep.",
+    "url": "https://theaibridges.substack.com/p/claude-ultra-vs-chatgpt-pro-which"
+  },
+  {
+    "region": "国外",
+    "domain": "36kr.com",
+    "title": "Exposed: The Money-Losing Business Behind ChatGPT and Claude - Charging $200 a Month but at Risk of Losing $14,000",
+    "desc": "Microsoft, Meta, and Amazon Initiate Cuts in Internal AI Spending",
+    "url": "https://eu.36kr.com/en/p/3856818962437125"
+  },
+  {
+    "region": "国外",
+    "domain": "cnet.com",
+    "title": "Anthropic Sued Over Alleged False Advertising on Claude Max Subscription Usage Limits - CNET",
+    "desc": "The lawsuit claims that the AI company is misleading customers about its $200-per-month Claude plan.",
+    "url": "https://www.cnet.com/tech/services-and-software/anthropic-sued-alleged-false-advertising-claude-max-subscription-usage-limits/"
+  },
+  {
+    "region": "国外",
+    "domain": "engadget.com",
+    "title": "Anthropic Users Are Taking The Company To Court Over Max Subscription Terms",
+    "desc": "A new class-action lawsuit accuses Anthropic of misleading advertising about Claude usage with its top-tier plan.",
+    "url": "https://www.engadget.com/2253767/anthropic-users-are-taking-the-company-to-court-over-max-subscription-terms/"
+  },
+  {
+    "region": "国外",
+    "domain": "felloai.com",
+    "title": "ChatGPT Pro vs Claude Max: Which $100 or $200 Plan Wins?",
+    "desc": "ChatGPT Pro vs Claude Max at $100 and $200, updated for Claude Ultra. Compare five-hour limits, weekly caps, top models, API credits and the coding case.",
+    "url": "https://felloai.com/chatgpt-pro-vs-claude-max/"
+  },
+  {
+    "region": "国外",
+    "domain": "openai.com",
+    "title": "$200 Pro exhausted in 2 days — these limits are unviable for higher tiers - Codex - OpenAI Developer Community",
+    "desc": "I’m writing this with real frustration. I’m on the $200 Pro plan, and my weekly limit was completely exhausted in 2 days of serious development work. This is simply not viable. When someone pays for the highest consume…",
+    "url": "https://community.openai.com/t/200-pro-exhausted-in-2-days-these-limits-are-unviable-for-higher-tiers/1388997"
+  },
+  {
+    "region": "国外",
+    "domain": "openai.com",
+    "title": "Existing $200 Pro Subscribers Should Keep Their Current Usage Allowance - Page 2 - Feature requests - OpenAI Developer Community",
+    "desc": "I’m an existing $200/month ChatGPT Pro subscriber, and I’m disappointed by the DevDay announcement that the $200 Pro tier will have a reduced usage allowance while a new $500 tier is introduced above it. I use ChatGPT a…",
+    "url": "https://community.openai.com/t/existing-200-pro-subscribers-should-keep-their-current-usage-allowance/1401988?page=2"
+  },
+  {
+    "region": "国外",
+    "domain": "tomsguide.com",
+    "title": "'The math doesn't work': Why your $200 AI subscription is secretly worth thousands | Tom's Guide",
+    "desc": "New research suggests heavy ChatGPT and Claude users are getting an enormous discount on compute. The catch: the math doesn",
+    "url": "https://www.tomsguide.com/ai/the-math-doesnt-work-why-your-usd200-ai-subscription-is-secretly-worth-thousands"
+  },
+  {
+    "region": "国外",
+    "domain": "nxcode.io",
+    "title": "Claude Max vs ChatGPT Pro 2026: Is a $200/Month AI Plan… | NxCode",
+    "desc": "Claude Max vs ChatGPT Pro compared for 2026. Pricing, usage limits, benchmarks, and whether a $200/month AI plan is worth the cost for developers.",
+    "url": "https://www.nxcode.io/resources/news/claude-max-vs-chatgpt-pro-2026-premium-ai-comparison"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "大模型API价格骤降:企业如何重算AI成本账本",
+    "desc": "过去一两年,大模型API价格多次集体下调。最近一轮调整呈现出明显的结构性特征:",
+    "url": "https://cloud.baidu.com/article/10478859"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "Token降价：大模型成本测算与选型降本",
+    "desc": "近两年，大模型调用市场出现了一个明显特征：单位Token价格持续下行，而调用量快速上升。需要说明的是，本文涉及的市场调用量与价格数据综合自IDC、沙利文、中国信通院等机构公开报告、主流厂商披露口径及市场监测信息。由于各机构统计边界不同，例如是否包含API、是否只统计公有云、是否覆盖开源模型等，以下数据更适合理解为行业估算。本文采用“中国境内公开可观测的大模型日均调用量”作为估算口径，时间范围覆盖2",
+    "url": "https://cloud.baidu.com/article/9939044"
+  },
+  {
+    "region": "国内",
+    "domain": "tencent.com",
+    "title": "2026 国内 七大 AI 大模型定价全对比-腾讯云开发者社区-腾讯云",
+    "desc": "2026年国内七大AI大模型定价对比：智谱GLM、MiniMax、小米Mimo、Kimi、阿里Qwen、腾讯混元、字节豆包。旗舰模型价格从0.075元到27元/百万Tokens不等，阿里qwen3-max性价比最高，KimiK2.6输出最贵。轻量模型智谱GLM-4-Flash和腾讯Hunyuan-lite完全免费，适合...",
+    "url": "https://cloud.tencent.com/developer/article/2685603"
+  },
+  {
+    "region": "国内",
+    "domain": "lidayun.com",
+    "title": "大模型 API 价格对比表 2026｜力达云",
+    "desc": "DeepSeek、通义千问、豆包、Kimi、智谱 GLM 等国内厂商，与 GPT、Claude、Gemini、Grok 等海外厂商的 API 输入/输出价格横向对比，每行按官方原文币种标注并附官方定价页链接。",
+    "url": "https://lidayun.com/tools/price-compare/"
+  },
+  {
+    "region": "国内",
+    "domain": "woshipm.com",
+    "title": "Token的成本下降10倍，但大模型公司却离盈利越来越远 | 人人都是产品经理",
+    "desc": "这篇文章的作者Ethan Ding，系统性地阐明了如今正在AI行业发生的一个“诡异”现象：虽然Token的单位成本下降了，但是由于AI能做的事越来越多，越来越被更多的人自动化地执行更大的任务，Token的消耗爆炸了，大模型公司的亏损率都在不断提高。不过，这对经",
+    "url": "https://www.woshipm.com/ai/6268722.html"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "大模型降价潮下，先算清你的Token账单",
+    "desc": "大模型API降价的消息越来越多。国产模型以较低价格进入市场，海外厂商也在调整定价。对开发者来说，实际问题是：换一个模型，账单会差多少？",
+    "url": "https://cloud.baidu.com/article/9653452"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "AI大模型成本怎么降？分层选型与算账指南",
+    "desc": "AI 大模型的调用成本会不会下降，要看你用的是哪一类模型。整体趋势向下，但不同模型的价格走势差别很大。本文写于2026年11月，文中不列具体单价，读者请以各厂商当日官网定价为准。文章从成本趋势、模型分层、Token计费估算和模型路由四个方面，说明可以直接执行的降本方法。",
+    "url": "https://cloud.baidu.com/article/9681660"
+  },
+  {
+    "region": "国内",
+    "domain": "sspai.com",
+    "title": "月订阅费 5000 块后，我悟出了 AI 工具断舍离的真相 - 少数派",
+    "desc": "Matrix首页推荐Matrix是少数派的写作社区，我们主张分享真实的产品体验，有实用价值的经验与思考。我们会不定期挑选Matrix最优质的文章，展示来自用户的最真实的体验和观点。文章代表作者个人观点 ...",
+    "url": "https://sspai.com/post/99929"
+  },
+  {
+    "region": "国内",
+    "domain": "surfmind.ai",
+    "title": "每月不到 $5 用上 Claude/GPT 级 AI：5 个省钱妙招 | SurfMind",
+    "desc": "不必再每月花 $20 订阅。用 BYOK（自带 API Key）加上按任务挑模型，只花零头就能用上 Claude Sonnet 5.5、GPT-6.2 Sol、Claude Haiku 5.5 等顶级 AI 模型。",
+    "url": "https://surfmind.ai/zh/blog/quality-ai-under-5-dollars"
+  },
+  {
+    "region": "国内",
+    "domain": "sspai.com",
+    "title": "你在用哪家的Coding Plan？ - 少数派",
+    "desc": "",
+    "url": "https://sspai.com/bullet/1772442917"
+  },
+  {
+    "region": "国内",
+    "domain": "baidu.com",
+    "title": "Token价格战下的推理成本工程与降本实践",
+    "desc": "大模型的价格战，本质上是围绕“每千Token单价”展开的竞争。要理解这场竞争，必须先理解Token这个计量单位。",
+    "url": "https://cloud.baidu.com/article/10368078"
+  },
+  {
+    "region": "国内",
+    "domain": "bilibili.com",
+    "title": "白嫖谷歌最强ai，立领Gemini 2.5 pro 15个月免费会员！ - 哔哩哔哩",
+    "desc": "",
+    "url": "http://www.bilibili.com/read/cv41413493/"
+  }
+]

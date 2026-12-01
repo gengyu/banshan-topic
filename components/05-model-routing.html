@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>场景分工 · 选型对照</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .routes {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .route {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .route:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  .scene {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .reason {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .pick {
+    flex-shrink: 0;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+  <section class="module">
+    <h2 class="module-title">不同任务派给谁？一张表抄作业</h2>
+    <div class="routes">
+      <div class="route">
+        <div>
+          <div class="scene">大型项目重构 / 修棘手 Bug</div>
+          <div class="reason">需要跨文件理解与稳定输出</div>
+        </div>
+        <div class="pick">Neon 主控</div>
+      </div>
+      <div class="route">
+        <div>
+          <div class="scene">批量整理文档 / 并发小任务</div>
+          <div class="reason">追求快和省钱，不需深推理</div>
+        </div>
+        <div class="pick">Hydrogen</div>
+      </div>
+      <div class="route">
+        <div>
+          <div class="scene">硬核算法推导 / 上线终审</div>
+          <div class="reason">宁慢勿错，兜底最后一道关</div>
+        </div>
+        <div class="pick">Carbon 旗舰</div>
+      </div>
+    </div>
+  </section>
+  <script>
+    window.addEventListener('load', () => {
+      parent.postMessage({ type: 'resize', height: document.body.scrollHeight }, '*');
+    });
+  </script>
+</body>
+</html>

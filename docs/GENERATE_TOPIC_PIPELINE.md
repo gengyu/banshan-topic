@@ -1,27 +1,46 @@
-# 爆款图文一键生成脚本使用说明
+# 前沿技术情报内参生成流水线说明
 
 ## 脚本定位
-`scripts/generate_topic.js` 是一个开箱即用的命令行工具。无需常驻后台服务，输入命令即从 YouTube 监控库只读读取素材，调用大模型按照“四步爆款公式”重写，并自动启动 Chrome CDP 渲染 1170×1560 高清海报，最终输出多平台发布文案包。
+`scripts/generate_topic.js` 是仓库核心单命令生产工具。无需常驻后台进程，执行时优先直读本机 `/Users/gengyu/code/youtube-news-monitor/data/youtube_news.db`（本地不存在时自动回退 SSH 只读查询 `mmr`），通过 `yt-dlp` 补齐单视频真实发布日期与简介，构造覆盖全片的均衡带时间戳转录并调用 `yt-dlp + ffmpeg + Qwen/Qwen3-VL-32B-Instruct` 提取高价值现场截图（如跑分表、海外推文原图）；随后调用旗舰模型（默认按 `DeepSeek-V4-Pro -> Kimi-K2.6 -> DeepSeek-V3.2 -> DeepSeek-V3` 降级，支持 `--model` 覆盖）产出经 `verified_facts` 原文锚定、符合“反差切入 ➔ 带口径细账 ➔ 避坑配置口诀”规范的内容包，经 Chrome CDP 等待图片就绪后渲染 3~4 张 1170×1560 卡片并自动归档。
 
-## 运行命令
+> 环境变量依赖：需保证 `/Users/gengyu/code/youtube-news-monitor/.env` 中 `SILICONFLOW_API_KEY` 账户余额充足（余额耗尽触发 HTTP 402 时将立即中止并提示充值，不破坏上一期完整成品）。
+
+## 运行命令与参数
 
 ```bash
-# 1. 自动抓取最新一条有转录文本的视频生成
+# 1. 默认抓取最新一条字幕长度 > 2500 字且尚未归档的高信息密度视频生成
 node scripts/generate_topic.js
 
-# 2. 按关键词筛选特定主题（如 DeepSeek、Claude、OpenAI）
-node scripts/generate_topic.js --topic "DeepSeek"
+# 2. 按关键词筛选标题或摘要（已做 SQLite 参数化绑定，支持带引号词组）
+node scripts/generate_topic.js --topic "OpenAI"
 
-# 3. 指定特定视频 ID 生成
-node scripts/generate_topic.js --id "DdCEmlAydcw"
+# 3. 指定特定 YouTube video_id 生成
+node scripts/generate_topic.js --id "ROF2Nv_KjOM"
 
-# 4. 生成后自动通过 rsync 同步至阿里云生产环境
-node scripts/generate_topic.js --topic "DeepSeek" --deploy
+# 4. 指定其他兼容模型生成
+node scripts/generate_topic.js --model "deepseek-ai/DeepSeek-V3"
+
+# 5. 仅渲染模式：直接复用已有 output/content.json 与 output/meta.json 重绘三张卡片（用于样式联调，保留原信源元数据）
+node scripts/generate_topic.js --render-only
+
+# 6. 生成或仅渲染后同步 output/ 与 index.html 至线上预览环境（优先探测 ali，不可达时自动回退 root@ai.midtell.com，同步后自动设置 Nginx 可读权限，发布地址 https://ai.midtell.com/banshan-topic/）
+node scripts/generate_topic.js --deploy
 ```
 
 ## 输出物清单 (`output/`)
-- `output/cover.png`: 1170×1560 高清大字卡片封面（陶土红人文宋楷、荧光高亮笔触、SF Pro 英数排版）。
-- `output/xiaohongshu.md`: 小红书格式图文正文（含 emoji 标题与爆款话题标签）。
-- `output/wechat.md`: 微信公众号格式深度长文（分段小标题与导读结构）。
-- `output/weibo.md`: 微博短评快讯（精炼锋利观点）。
-- `output/meta.json`: 原始视频元数据（来源频道、原标题、视频 ID、生成时间）。
+- `output/evidence_1..3.jpg`：从原视频候选时段按秒抽取并经 `Qwen3-VL` 视觉质检（兼容画中画 PiP、剔除纯露脸/广告/模糊帧）留存的一手高清物证图；若某视频无合格画面，则自动为 0 张且正文不插图。
+- `output/card_1_cover.png`：P1 反差封面卡片（1170×1560，顶栏眉标、4~5 行核心结论、荧光高亮笔触）。
+- `output/card_2_evidence.png`（动态）：当存在 `evidence_*.jpg` 时自动生成，展示 1~2 张原片推文或跑分图 + 中文要点批注；无合格截图时跳过此卡，后两张顺延为 `card_2_spec.png`、`card_3_insight.png`。
+- `output/card_3_spec.png` / `card_2_spec.png`：规格与成本账本卡（反差快讯 + 带口径对照表 + 工程师结论胶囊）。
+- `output/card_4_insight.png` / `card_3_insight.png`：病根拆解与实操配置卡（深层动因 + 避坑口诀 + 信源）。
+- `output/cover.png`：`card_1_cover.png` 的向后兼容副本。
+- `output/xiaohongshu.md`：小红书推荐标题、高留存工程师文案及动态 3~4 张配图顺序指南。
+- `output/wechat.md`：微信公众号图文长文（自然嵌入 `![图题](evidence_X.jpg)` 实拍插图、图注及 Markdown 对照表）。
+- `output/weibo.md`：微博 130~170 字客观反差速报与实操口诀。
+- `output/content.json`：完整结构化 JSON（含 `verified_facts` 原文依据、`evidence` 元数据、`spec_table` 及各端文案）。
+- `output/meta.json`：信源元数据、`cards` 清单、`evidence` 清单与兼容版 `card_sizes`。
+- `output/index.json` 与 `output/archive/<issue_id>/`：历史归档总索引与完整期数快照目录（含卡片、原图与文案）。
+
+## 在线预览工作台 (`index.html`)
+- 读取 `output/index.json` 构建期数下拉选择器，支持切换当前最新期与任意历史归档期，并读取 `meta.cards` 自适应渲染 3 卡或 4 卡画廊及「一手高清原图」下载区。
+- 「微信公众号图文」Tab 默认开启**图文排版预览视图**（渲染 Markdown 标题、表格与真实嵌入的 `evidence_*.jpg` 插图），支持一键切换 `Markdown 源码` 视图及「✨ 复制图文富文本（直粘公众号后台）」。
