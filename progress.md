@@ -1094,3 +1094,20 @@
 - `docs/GENERATE_TOPIC_PIPELINE.md`: 新增第 7 条同步命令说明。
 - `progress.md`: 追加本轮同步脚本交付与验证记录。
 - 回滚方式：执行 `git rm scripts/sync_from_mm.sh && git checkout HEAD~1 -- docs/GENERATE_TOPIC_PIPELINE.md progress.md`。
+
+
+## 2026-12-02 - Task: 采编谷歌“大面积封号”风波反转与 12 月新条款深度长文并出稿
+
+### What was done
+- **全网多源核验与原稿撰写**：交叉核验 TechRadar、9to5Google、Engadget、Business Insider、InfoWorld 等报道，梳理 11 月 28 日 Noah Dunnagan（`@itsnoahd`）休眠号误封撞车 OpenClaw 等 OAuth 反代集中封禁、Tim Sweeney/Elon Musk/Gergely Orosz 质疑、CEO Sundar Pichai 与 Varun Mohan 回应，以及 12 月 1 日扩展 SMS 自助解封与重写 Antigravity 第 6 条款（放行官方 `agy -p`、严禁 OAuth 抽取/反代、提供 48~72 小时一次性申诉且不再连坐 Gmail 主号）的完整脉络，写入 [GOOGLE_ANTIGRAVITY_BAN_CRISIS.md](file:///Users/gengyu/code/banshan-topic/docs/GOOGLE_ANTIGRAVITY_BAN_CRISIS.md)。
+- **在 `ssh mm` 生成可发布多平台套件与第 7 期归档**：构建 [output/content.json](file:///Users/gengyu/code/banshan-topic/output/content.json) 与 [output/meta.json](file:///Users/gengyu/code/banshan-topic/output/meta.json)，运行 `node scripts/generate_topic.js --render-only` 生成 `3` 张 `1170×1560` 小红书卡片（`card_1_cover.png`、`card_2_spec.png`、`card_3_insight.png`、`cover.png`）与 `wechat.md`、`xiaohongshu.md`、`weibo.md`，归档至 `output/archive/2026-12-02_google-ban-crisis/` 并更新 `output/index.json`（共 `7` 期）。
+
+### Testing
+- **视觉质检与裁剪修复**：实图检查发现 `card_2_spec.png` 中间卡片右侧标签换行导致底部决策胶囊被轻微裁切，精简标签文本后重新执行 `--render-only` 并复核确认 `3` 张卡片均无换行溢出与裁切。
+- **工作台加载核验**：在 `mm` 通过本地 HTTP 服务 + 无头 Chrome 验证 `index.html?issue=2026-12-02_google-ban-crisis`，确认公众号视图正常渲染 `1` 个 `h1`、`4` 个 `h2`、`5` 行对比表与列表项，小红书视图 `3` 张卡片全部 `naturalWidth > 0`。
+
+### Notes
+- `docs/GOOGLE_ANTIGRAVITY_BAN_CRISIS.md`: 新增谷歌大面积封号风波反转与 12 月新条款深度长文。
+- `output/*` 与 `output/archive/2026-12-02_google-ban-crisis/`: 生成并归档第 7 期 3 张卡片与多平台文案，更新 `output/index.json`。
+- `progress.md`: 追加本轮采编出稿与质检记录。
+- 回滚方式：删除 `docs/GOOGLE_ANTIGRAVITY_BAN_CRISIS.md` 与 `output/archive/2026-12-02_google-ban-crisis/`，从 `output/archive/2026-12-01_gemini4-antigravity/` 还原 `output/` 并更新 `output/index.json` 的 `latest_id`。
