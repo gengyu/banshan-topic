@@ -49,7 +49,7 @@ function loadMonitorEnv() {
   if (fs.existsSync(LOCAL_ENV_PATH)) {
     envContent = fs.readFileSync(LOCAL_ENV_PATH, 'utf-8');
   } else {
-    envContent = execSync(`ssh mmr 'cat ${LOCAL_ENV_PATH}'`, {
+    envContent = execSync(`ssh mm 'cat ${LOCAL_ENV_PATH}'`, {
       encoding: 'utf-8',
       timeout: 10000
     });
@@ -272,8 +272,8 @@ print(json.dumps(dict(row), ensure_ascii=False))
     if (envCfg.useLocalDb) {
       result = execFileSync('python3', [tmpScript], { encoding: 'utf-8', timeout: 15000 }).trim();
     } else {
-      execSync(`scp -q ${tmpScript} mmr:/tmp/_bs_query.py`, { timeout: 10000 });
-      result = execSync(`ssh mmr 'python3 /tmp/_bs_query.py && rm -f /tmp/_bs_query.py'`, {
+      execSync(`scp -q ${tmpScript} mm:/tmp/_bs_query.py`, { timeout: 10000 });
+      result = execSync(`ssh mm 'python3 /tmp/_bs_query.py && rm -f /tmp/_bs_query.py'`, {
         encoding: 'utf-8',
         timeout: 15000
       }).trim();

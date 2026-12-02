@@ -1,7 +1,7 @@
 # 前沿技术情报内参生成流水线说明
 
 ## 脚本定位
-`scripts/generate_topic.js` 是仓库核心单命令生产工具。无需常驻后台进程，执行时优先直读本机 `/Users/gengyu/code/youtube-news-monitor/data/youtube_news.db`（本地不存在时自动回退 SSH 只读查询 `mmr`），通过 `yt-dlp` 补齐单视频真实发布日期与简介，构造覆盖全片的均衡带时间戳转录并调用 `yt-dlp + ffmpeg + Qwen/Qwen3-VL-32B-Instruct` 提取高价值现场截图（如跑分表、海外推文原图）；随后调用旗舰模型（默认按 `DeepSeek-V4-Pro -> Kimi-K2.6 -> DeepSeek-V3.2 -> DeepSeek-V3` 降级，支持 `--model` 覆盖）产出经 `verified_facts` 原文锚定、符合“反差切入 ➔ 带口径细账 ➔ 避坑配置口诀”规范的内容包，经 Chrome CDP 等待图片就绪后渲染 3~4 张 1170×1560 卡片并自动归档。
+`scripts/generate_topic.js` 是仓库核心单命令生产工具。无需常驻后台进程，执行时优先直读本机 `/Users/gengyu/code/youtube-news-monitor/data/youtube_news.db`（本地不存在时自动回退 SSH 只读查询 `mm`），通过 `yt-dlp` 补齐单视频真实发布日期与简介，构造覆盖全片的均衡带时间戳转录并调用 `yt-dlp + ffmpeg + Qwen/Qwen3-VL-32B-Instruct` 提取高价值现场截图（如跑分表、海外推文原图）；随后调用旗舰模型（默认按 `DeepSeek-V4-Pro -> Kimi-K2.6 -> DeepSeek-V3.2 -> DeepSeek-V3` 降级，支持 `--model` 覆盖）产出经 `verified_facts` 原文锚定、符合“反差切入 ➔ 带口径细账 ➔ 避坑配置口诀”规范的内容包，经 Chrome CDP 等待图片就绪后渲染 3~4 张 1170×1560 卡片并自动归档。
 
 > 环境变量依赖：需保证 `/Users/gengyu/code/youtube-news-monitor/.env` 中 `SILICONFLOW_API_KEY` 账户余额充足（余额耗尽触发 HTTP 402 时将立即中止并提示充值，不破坏上一期完整成品）。
 

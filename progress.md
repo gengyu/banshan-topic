@@ -1046,3 +1046,35 @@
 - `output/index.json`, `output/archive/2026-12-01_gemini4-antigravity/`: 新增第 6 期归档并更新工作台索引（同步移除 `output/` 根目录下上期残留的 `evidence_1.jpg`、`evidence_2.jpg`）。
 - `progress.md`: 追加本轮出稿与验证记录。
 - 回滚方式：删除 `docs/GEMINI_4_ANTIGRAVITY_CONTROVERSY.md` 与 `output/archive/2026-12-01_gemini4-antigravity/`，将 `output/archive/2026-11-30_ai-pricing-141/` 内的文件复制回 `output/` 并从 `output/index.json` 中移除 `2026-12-01_gemini4-antigravity` 条目后重设 `latest_id` 为 `2026-11-30_ai-pricing-141`。
+
+
+## 2026-12-02 - Task: 从 ssh mm 全量同步 banshan-topic 仓库与产物至本机
+
+### What was done
+- **校验并全量同步仓库**：先执行 `rsync -avnc` 比对确认本机未提交改动均已被 `mm` 侧最新提交（`a799bd5`）覆盖且无独有本地提交，随后通过 `rsync -av --delete --exclude '.DS_Store'` 将 `mm:~/code/banshan-topic/`（含 `.git/`、`components/`、`data/`、`docs/`、`output/`、`output/archive/`、`scripts/`、`index.html`、`topics.html`、`components.html`、`progress.md`）全量同步至本机 `/Users/gengyu/code/banshan-topic`。
+
+### Testing
+- **文件与 Git 状态校验**：执行 `git status -s`、`git log -n 3 --oneline` 与 `rsync -avnc`，确认本机 `HEAD` 对齐 `a799bd5`、工作区干净且 `output/archive/` 下 6 期归档（最新为 `2026-12-01_gemini4-antigravity`）与 `mm` 字节级一致。
+- **本机运行环境核查**：执行 `node scripts/generate_topic.js --render-only` 在 Step 3 报 `Chrome 无法在端口 9464 就绪`（无头 Chrome 在当前沙盒执行环境未开放 `127.0.0.1` CDP 监听端口）；同时核查确认本机无 `/Users/gengyu/code/youtube-news-monitor`，且 `scripts/generate_topic.js` 的远程回退主机名仍写为 `mmr`（本机 `~/.ssh/config` 当前有效别名为 `mm`）。
+
+### Notes
+- `/Users/gengyu/code/banshan-topic/*`: 全量同步自 `mm:~/code/banshan-topic/`（包含 `.git/` 与 `output/`）。
+- `progress.md`: 追加本轮全量同步与本机环境核查记录。
+- 回滚方式：执行 `git reset --hard d8167bd`（仅保留旧提交）或重新从 `mm:~/code/banshan-topic/` 执行 `rsync` 还原。
+
+
+## 2026-12-02 - Task: 修正远程 SSH 主机名 mmr -> mm 并同步项目至 GitHub 与 ssh mm
+
+### What was done
+- **修正远程回退主机配置与文档**：将 [generate_topic.js](file:///Users/gengyu/code/banshan-topic/scripts/generate_topic.js) 中 3 处远程只读回退命令与 [GENERATE_TOPIC_PIPELINE.md](file:///Users/gengyu/code/banshan-topic/docs/GENERATE_TOPIC_PIPELINE.md) 说明中的 `mmr` 统一修改为 `mm`，对齐当前有效 SSH 主机别名（历史部署文档 `YOUTUBE_NEWS_MONITOR_DEPLOYMENT.md` 保持原貌）。
+- **同步 GitHub 私有仓库与远程执行机 `ssh mm`**：在本机创建私有仓库 `gengyu/banshan-topic` 并推送 `main` 分支，同时将最新提交与 `.git/` 配置回传至 `mm:~/code/banshan-topic/` 保持三端一致。
+
+### Testing
+- **脚本语法与远端文件核验**：执行 `node --check scripts/generate_topic.js`、`node scripts/generate_topic.js --help` 与 `grep -rn "mmr" scripts/ docs/GENERATE_TOPIC_PIPELINE.md` 均通过；经 `ssh mm` 确认远程 `/Users/gengyu/code/youtube-news-monitor/.env` 与 `data/youtube_news.db` 均存在可读。
+- **GitHub 与双端同步校验**：通过 `gh repo view gengyu/banshan-topic`、`git ls-remote origin main` 与 `mm` 侧 `git status -s`、`git log -n 1` 校验提交一致性。
+
+### Notes
+- `scripts/generate_topic.js`: 将远程 `.env` 读取与 SQLite 查询回退主机由 `mmr` 改为 `mm`。
+- `docs/GENERATE_TOPIC_PIPELINE.md`: 同步更新脚本回退主机说明为 `mm`。
+- `progress.md`: 追加本轮 SSH 别名修正、GitHub 建仓推送与 `mm` 同步记录。
+- 回滚方式：执行 `git checkout HEAD~1 -- scripts/generate_topic.js docs/GENERATE_TOPIC_PIPELINE.md progress.md`（若需移除远端可 `git remote remove origin`）。
