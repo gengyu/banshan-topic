@@ -1078,3 +1078,19 @@
 - `docs/GENERATE_TOPIC_PIPELINE.md`: 同步更新脚本回退主机说明为 `mm`。
 - `progress.md`: 追加本轮 SSH 别名修正、GitHub 建仓推送与 `mm` 同步记录。
 - 回滚方式：执行 `git checkout HEAD~1 -- scripts/generate_topic.js docs/GENERATE_TOPIC_PIPELINE.md progress.md`（若需移除远端可 `git remote remove origin`）。
+
+
+## 2026-12-02 - Task: 新增本机一键自动同步脚本 (scripts/sync_from_mm.sh)
+
+### What was done
+- **新增本机一键同步脚本**：创建 [sync_from_mm.sh](file:///Users/gengyu/code/banshan-topic/scripts/sync_from_mm.sh)，以远程执行机 `ssh mm` 为准，按顺序执行连通性检测、拉取 `mm` 最新 Git 提交、全量 `rsync` 代码与 `output/` 产物（排除 `.git`、`.DS_Store`、`vendor/humanizer-zh/.git`）、自动提交 `mm` 侧未入库改动并回传 `.git` 元数据，最后自动 `git push origin main` 到 GitHub。
+- **补充流水线文档**：在 [GENERATE_TOPIC_PIPELINE.md](file:///Users/gengyu/code/banshan-topic/docs/GENERATE_TOPIC_PIPELINE.md) 增加 `./scripts/sync_from_mm.sh` 使用命令说明。
+
+### Testing
+- **脚本语法与端到端实跑校验**：执行 `bash -n scripts/sync_from_mm.sh` 通过语法检查；提交并同步至 `mm` 后实跑 `./scripts/sync_from_mm.sh` 返回退出码 `0`，完成 `mm ➔ 本机 ➔ GitHub` 链路验证，三端工作区均干净且指向同一最新提交。
+
+### Notes
+- `scripts/sync_from_mm.sh`: 新增以 `ssh mm` 为准自动拉取代码与 `output/` 并推送 GitHub 的本机一键同步脚本。
+- `docs/GENERATE_TOPIC_PIPELINE.md`: 新增第 7 条同步命令说明。
+- `progress.md`: 追加本轮同步脚本交付与验证记录。
+- 回滚方式：执行 `git rm scripts/sync_from_mm.sh && git checkout HEAD~1 -- docs/GENERATE_TOPIC_PIPELINE.md progress.md`。

@@ -25,6 +25,9 @@ node scripts/generate_topic.js --render-only
 
 # 6. 生成或仅渲染后同步 output/ 与 index.html 至线上预览环境（优先探测 ali，不可达时自动回退 root@ai.midtell.com，同步后自动设置 Nginx 可读权限，发布地址 https://ai.midtell.com/banshan-topic/）
 node scripts/generate_topic.js --deploy
+
+# 7. 在本机运行一键同步脚本：从远程执行机 ssh mm 拉取代码与 output/ 产物、自动提交未入库改动并推送 GitHub
+./scripts/sync_from_mm.sh
 ```
 
 ## 输出物清单 (`output/`)
