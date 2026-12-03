@@ -1111,3 +1111,20 @@
 - `output/*` 与 `output/archive/2026-12-02_google-ban-crisis/`: 生成并归档第 7 期 3 张卡片与多平台文案，更新 `output/index.json`。
 - `progress.md`: 追加本轮采编出稿与质检记录。
 - 回滚方式：删除 `docs/GOOGLE_ANTIGRAVITY_BAN_CRISIS.md` 与 `output/archive/2026-12-02_google-ban-crisis/`，从 `output/archive/2026-12-01_gemini4-antigravity/` 还原 `output/` 并更新 `output/index.json` 的 `latest_id`。
+
+
+## 2026-12-03 - Task: 为谷歌封号风波文章补齐可点击原文链接并更新工作台渲染与阿里云
+
+### What was done
+- **补齐 7 条已核验原文链接**：在 [GOOGLE_ANTIGRAVITY_BAN_CRISIS.md](file:///Users/gengyu/code/banshan-topic/docs/GOOGLE_ANTIGRAVITY_BAN_CRISIS.md)、[output/content.json](file:///Users/gengyu/code/banshan-topic/output/content.json) 与 [output/wechat.md](file:///Users/gengyu/code/banshan-topic/output/wechat.md) 末尾新增「参考与原文链接」小节，附上经核验返回 HTTP `200` 的 TechCrunch、9to5Google、TechRadar、Engadget、Business Insider、Google AI Developers Forum 与 YepAnywhere 原始报道链接，并重跑 `node scripts/generate_topic.js --render-only` 更新 `2026-12-02_google-ban-crisis` 归档。
+- **工作台支持直链点击**：在 [index.html](file:///Users/gengyu/code/banshan-topic/index.html) 的 `inlineFmt` 中补充 `[标题](url)` 与裸 `https://` URL 解析及 `.wx-article a` 样式，确保手机预览时可直接点击原文链接。
+
+### Testing
+- **原文链接可达性与渲染核验**：`curl` 核验全部 `7` 条链接均返回 HTTP `200`；在 `mm` 通过无头 Chrome 验证 `index.html?issue=2026-12-02_google-ban-crisis` 渲染出 `7` 个可点击 `<a>` 标签。
+- **三端同步与阿里云校验**：经 `./scripts/sync_from_mm.sh` 完成 `mm ➔ 本机 ➔ GitHub` 同步，随后推送 `output/`、`index.html` 与 `docs/` 至阿里云并校验线上的 `wechat.md` 与 `index.html` 均返回 `200`。
+
+### Notes
+- `index.html`: 增强 `inlineFmt` 链接渲染与 `.wx-article a` 换行样式。
+- `docs/GOOGLE_ANTIGRAVITY_BAN_CRISIS.md`, `output/wechat.md`, `output/content.json`, `output/archive/2026-12-02_google-ban-crisis/*`: 补齐 7 条原始报道链接并同步归档。
+- `progress.md`: 追加本轮原文链接补齐与上线验证记录。
+- 回滚方式：执行 `git checkout HEAD~1 -- index.html docs/GOOGLE_ANTIGRAVITY_BAN_CRISIS.md progress.md` 并同步重推 `output/` 至阿里云。

@@ -63,3 +63,15 @@ Noah 的遭遇虽是个案误判，但同一周谷歌确实在挥舞封号大棒
 * **慎用“长期休眠小号”领试用福利：** 这次引爆全网的导火索，就是久未登录的旧号突然激活促销试用。重要资料号和实验号保持物理隔离，也不要拿休眠小号高频切换代理去领赠金。
 * **误封或被波及别乱建新号，先走一次性申诉：** 如果只是 Antigravity / Gemini CLI 被停用且属于此前条款模糊期误伤，直接提交官方自助申诉表单（注意只有一次机会，提交前先彻底清理违规代理配置）。
 * **核心主号绑好验证并做本地备份：** 绑着主力 Gmail 和全网密码重置通道的账号，确保手机号可接收最新扩展的 SMS 自助核验，同时对关键代码库与云盘资料保留离线/异地备份——永远不要把所有数字身家押在任何单一厂商的风控算法上。
+
+---
+
+### 五、参考与原文链接
+
+* **TechCrunch（CEO 劈柴哥回应与 SMS 短信验证扩展）**：https://techcrunch.com/2026/11/30/google-to-roll-out-sms-verification-to-resolve-automated-account-locks/
+* **9to5Google（Antigravity 服务条款第 6 条修订与封号边界）**：https://9to5google.com/2026/11/30/google-antigravity-terms-account-bans/
+* **TechRadar（误封事件始末与 Gmail/Photos/Drive 隔离承诺）**：https://www.techradar.com/computing/google-admits-its-been-banning-accounts-by-mistake-ceo-sundar-pichai-says-sms-fix-will-stop-lengthy-false-positive-lockouts-for-gmail-photos-and-drive
+* **Engadget（休眠旧号激活试用触发误判细节）**：https://www.engadget.com/2330591/google-is-expanding-sms-verification-to-prevent-automated-account-bans/
+* **Business Insider（开发者恐慌与高管介入时间线）**：https://www.businessinsider.com/google-account-bans-locking-users-out-changes-sundar-pichai-2026-11
+* **Google AI Developers Forum（Antigravity 违规一次性申诉说明）**：https://discuss.ai.google.dev/t/appealion-for-violating-antigravity-rules/201859
+* **YepAnywhere（OpenClaw 与 OAuth 反代集中封号复盘）**：https://yepanywhere.com/google-openclaw-crackdown
