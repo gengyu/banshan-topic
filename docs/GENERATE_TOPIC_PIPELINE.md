@@ -17,6 +17,9 @@ node scripts/generate_topic.js --topic "OpenAI"
 # 2b. 指定 5 大固定栏目之一生成（value=会员值不值 | models=哪个好用 | pitfalls=翻车避坑 | howto=职场用法 | news=大事件）
 node scripts/generate_topic.js --pillar "value"
 
+# 2c. 核实型快讯模式（350~650字短平快快讯，同时兼容 X 官推与官方博客短讯）
+node scripts/generate_topic.js --mode brief --pillar "news"
+
 # 3. 指定特定 YouTube video_id 生成
 node scripts/generate_topic.js --id "ROF2Nv_KjOM"
 

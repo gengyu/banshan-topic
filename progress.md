@@ -1147,3 +1147,20 @@
 - `output/index.json`, `output/content.json`, `output/meta.json`, `output/archive/*`: 为 7 期已有内容校准并写入 `topic_id` 与 `topics`。
 - `progress.md`: 追加本轮定位收拢与 5 栏目改造记录。
 - 回滚方式：执行 `git checkout HEAD~1 -- index.html scripts/generate_topic.js docs/GENERATE_TOPIC_PIPELINE.md progress.md` 并同步回 `mm` 与阿里云。
+
+
+## 2026-12-03 - Task: 新增快讯生产模式 (--mode brief) 并完成首条核实快讯出稿与上线
+
+### What was done
+- **扩展脚本与工作台快讯能力**：修改 [generate_topic.js](file:///Users/gengyu/code/banshan-topic/scripts/generate_topic.js) 与 [GENERATE_TOPIC_PIPELINE.md](file:///Users/gengyu/code/banshan-topic/docs/GENERATE_TOPIC_PIPELINE.md)，新增 `--mode brief` 核实型快讯模式（350~650 字短平快结构，兼容读取 `youtube_news.db` 中 X 官推与官网博客短讯并跳过视频抽帧），同时在 [index.html](file:///Users/gengyu/code/banshan-topic/index.html) 增加 `⚡ 快讯` / `⚡ 核实快讯` 标识。
+- **首条快讯出稿（Claude 论文 + 8 巨头后量子声明与币圈暴跌）**：基于 `mm` 监控库已入库的一手来源（Anthropic 官推、`@OpenAI`/`@AnthropicAI` 联合声明）与 Forbes、Google Research、TradingView 核验报道，撰写 [QUANTUM_CRYPTO_FLASH_BRIEF.md](file:///Users/gengyu/code/banshan-topic/docs/QUANTUM_CRYPTO_FLASH_BRIEF.md) 并生成 `2026-12-03_quantum-crypto-flash` 全套物料（第 8 期归档），点破“Claude 研究的是格密码理论而非比特币椭圆曲线（ECC）”的反差真相。
+
+### Testing
+- **卡片渲染与页面核验**：实图检查 `card_1_cover.png`、`card_2_spec.png`、`card_3_insight.png` 并修正 `爆仓` 错别字重绘，无截断溢出；在 `mm` 通过无头 Chrome 打开 `index.html?issue=2026-12-03_quantum-crypto-flash`，确认 `linkCount=6`、`briefBadges=2` 全部渲染正常。
+- **三端同步与阿里云校验**：在 `mm` 提交后执行 `./scripts/sync_from_mm.sh` 同步至本机与 GitHub，并部署至阿里云校验线上 `output/index.json` 与 `output/content.json` 返回 `200`。
+
+### Notes
+- `scripts/generate_topic.js`, `index.html`, `docs/GENERATE_TOPIC_PIPELINE.md`: 新增 `--mode brief` 快讯模式、非视频源兼容及 `⚡ 快讯` UI 徽标。
+- `docs/QUANTUM_CRYPTO_FLASH_BRIEF.md`, `output/*`, `output/archive/2026-12-03_quantum-crypto-flash/*`: 写入并归档第 8 期核实快讯全套文件。
+- `progress.md`: 追加本轮快讯模式建设与首期出稿记录。
+- 回滚方式：执行 `git checkout HEAD~1 -- scripts/generate_topic.js index.html docs/GENERATE_TOPIC_PIPELINE.md progress.md`，删除 `docs/QUANTUM_CRYPTO_FLASH_BRIEF.md` 与 `output/archive/2026-12-03_quantum-crypto-flash/` 并还原 `output/` 后重推阿里云。

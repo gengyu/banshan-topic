@@ -4,6 +4,7 @@
  *
  * 用法:
  *   node scripts/generate_topic.js                     # 取最新一条尚未归档的高密度转录视频
+ *   node scripts/generate_topic.js --mode brief        # 快讯模式（350~650字核实型快讯，兼容 X/博客/YouTube）
  *   node scripts/generate_topic.js --topic "DeepSeek"  # 按关键词筛选
  *   node scripts/generate_topic.js --pillar "value"    # 指定固定栏目 (value|models|pitfalls|howto|news)
  *   node scripts/generate_topic.js --id "abc123"       # 指定 video_id
@@ -37,8 +38,14 @@ const hasFlag = (name) => args.includes(name);
 
 const topicKeyword = getArg('--topic');
 const pillarArg = getArg('--pillar');
+const modeArg = (getArg('--mode') || 'deep').trim();
 const videoId = getArg('--id');
 const doDeploy = hasFlag('--deploy');
+
+if (!['brief', 'deep'].includes(modeArg)) {
+  console.error(`❌ 无效 --mode "${modeArg}"，可选值: brief, deep`);
+  process.exit(1);
+}
 
 const PILLAR_DEFS = {
   value: '💸 会员值不值（会员套餐性价比、免费额度、平替省钱）',
@@ -54,7 +61,7 @@ if (pillarArg && !PILLAR_DEFS[pillarArg]) {
 }
 
 if (hasFlag('--help')) {
-  console.log(`用法: node scripts/generate_topic.js [--topic "关键词"] [--pillar "栏目id"] [--id "video_id"] [--model "模型名"] [--render-only] [--deploy]`);
+  console.log(`用法: node scripts/generate_topic.js [--mode brief|deep] [--topic "关键词"] [--pillar "栏目id"] [--id "video_id"] [--model "模型名"] [--render-only] [--deploy]`);
   process.exit(0);
 }
 
@@ -237,6 +244,7 @@ async function fetchSourceData(envCfg) {
   const pyScript = `import sqlite3, json, sys
 video_id = ${videoId ? JSON.stringify(videoId) : 'None'}
 topic_kw = ${topicKeyword ? JSON.stringify(topicKeyword) : 'None'}
+mode_arg = ${JSON.stringify(modeArg)}
 exclude_ids = ${JSON.stringify(excludeIds)}
 
 where = ["v.ai_summary IS NOT NULL", "v.ai_summary != ''"]
@@ -249,7 +257,10 @@ elif topic_kw:
     where.append("(v.title LIKE ? OR v.ai_summary LIKE ?)")
     params.extend([like_kw, like_kw])
 else:
-    where.append("(SELECT length(t.clean_text) FROM transcripts t WHERE t.video_id = v.video_id) > 2500")
+    if mode_arg == 'brief':
+        where.append("length(COALESCE((SELECT t.clean_text FROM transcripts t WHERE t.video_id = v.video_id), v.description, v.ai_summary, '')) > 150")
+    else:
+        where.append("(SELECT length(t.clean_text) FROM transcripts t WHERE t.video_id = v.video_id) > 2500")
     if exclude_ids:
         placeholders = ",".join(["?"] * len(exclude_ids))
         where.append(f"v.video_id NOT IN ({placeholders})")
@@ -259,12 +270,12 @@ conn = sqlite3.connect(${JSON.stringify(LOCAL_DB_PATH)})
 conn.row_factory = sqlite3.Row
 cur = conn.cursor()
 cur.execute(f"""
-  SELECT v.video_id, v.title, v.description, v.ai_summary, v.key_points, v.published_at, v.created_at,
-         v.duration_seconds, c.name as channel_name,
+  SELECT v.video_id, v.title, v.description, v.url, v.platform, v.ai_summary, v.key_points, v.published_at, v.created_at,
+         v.duration_seconds, COALESCE(NULLIF(v.author, ''), c.name, '') as channel_name,
          (SELECT t.clean_text FROM transcripts t WHERE t.video_id = v.video_id) as transcript,
          (SELECT t.paragraphs_json FROM transcripts t WHERE t.video_id = v.video_id) as paragraphs_json
   FROM videos v
-  JOIN channels c ON v.source_id = c.source_id
+  LEFT JOIN channels c ON v.source_id = c.source_id
   WHERE {' AND '.join(where)}
   ORDER BY v.id DESC
   LIMIT 1
@@ -305,27 +316,29 @@ print(json.dumps(dict(row), ensure_ascii=False))
     process.exit(1);
   }
 
-  // 通过单视频 yt-dlp 补全准确 upload_date 与完整 description（非阻断）
+  // 通过单视频 yt-dlp 补全准确 upload_date 与完整 description（仅 YouTube 触发，非阻断）
   let pub = (data.published_at || '').trim();
   let desc = (data.description || '').trim();
-  try {
-    const dumpOut = execFileSync(envCfg.ytDlpBin, [
-      '--proxy', envCfg.proxyUrl,
-      '--no-warnings',
-      '--skip-download',
-      '--dump-json',
-      `https://www.youtube.com/watch?v=${data.video_id}`
-    ], { encoding: 'utf-8', timeout: 25000, maxBuffer: 15 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-    const info = JSON.parse(dumpOut.split('\n')[0]);
-    if (info.upload_date && /^\d{8}$/.test(info.upload_date)) {
-      const u = info.upload_date;
-      pub = `${u.slice(0, 4)}-${u.slice(4, 6)}-${u.slice(6, 8)}`;
+  if (!data.platform || data.platform === 'youtube') {
+    try {
+      const dumpOut = execFileSync(envCfg.ytDlpBin, [
+        '--proxy', envCfg.proxyUrl,
+        '--no-warnings',
+        '--skip-download',
+        '--dump-json',
+        `https://www.youtube.com/watch?v=${data.video_id}`
+      ], { encoding: 'utf-8', timeout: 25000, maxBuffer: 15 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+      const info = JSON.parse(dumpOut.split('\n')[0]);
+      if (info.upload_date && /^\d{8}$/.test(info.upload_date)) {
+        const u = info.upload_date;
+        pub = `${u.slice(0, 4)}-${u.slice(4, 6)}-${u.slice(6, 8)}`;
+      }
+      if (info.description && info.description.trim().length > desc.length) {
+        desc = info.description.trim();
+      }
+    } catch (e) {
+      console.log(`[Step 1] 单视频详情补全跳过 (${e.message.split('\n')[0]})`);
     }
-    if (info.description && info.description.trim().length > desc.length) {
-      desc = info.description.trim();
-    }
-  } catch (e) {
-    console.log(`[Step 1] 单视频详情补全跳过 (${e.message.split('\n')[0]})`);
   }
 
   if (!pub || pub.length < 8) {
@@ -491,6 +504,10 @@ async function inspectFrameWithVLM(frameItem, envCfg) {
 
 async function extractVisualEvidence(source, envCfg) {
   console.log('\n[Step 1.5] 线索驱动视觉物证提取...');
+  if (source.platform && source.platform !== 'youtube') {
+    console.log(`[Step 1.5] 非视频信源 (${source.platform})，跳过视频抽帧，采用纯净 3 卡模式`);
+    return [];
+  }
 
   // 1. 解析简介里可能自带的推特链接
   source.tweets = fetchDescriptionTweets(source.description, envCfg.proxyUrl);
@@ -667,11 +684,16 @@ async function generateContent(source, evidenceList, envCfg) {
     ? `\n【本篇锁定固定栏目】${pillarArg} — ${PILLAR_DEFS[pillarArg]}（必须严格围绕该栏目视角写作，并在 JSON 中固定输出 "topic_id": "${pillarArg}"）。`
     : `\n【5大固定栏目（必须选1个最贴合的主栏目写入 topic_id）】\n` + Object.entries(PILLAR_DEFS).map(([k, v]) => `- ${k}: ${v}`).join('\n');
 
+  const modeInstruction = modeArg === 'brief'
+    ? `\n【输出体裁：核实型快讯（短平快，手机 1 分钟读完）】\n- wechat 控制在 400~650 字，严格按 4 段推进：开篇 2 句直接交代“发生了什么 + 硬数字” ➔ \`## 传闻 vs 真相\`（点破夸张/误读并配一张 3 行对比表） ➔ \`## 对普通人有什么影响\`（2~3 条大白话结论） ➔ \`## 参考与原文链接\`（附上原贴/报道链接）。\n- xiaohongshu 控制在 220~320 字，直给反差结论与 3 条影响。`
+    : '';
+
   const prompt = `你是一位服务普通职场人与大众 AI 付费用户的实用内参主编。你的读者日常用 AI 写方案、改文案、做表格、读长文档，或者正在纠结要不要开会员——他们大多数不写代码、不用命令行。请基于以下全片时间轴素材与已通过视觉质检的一手截图，撰写出**大白话能看懂、带真实对比账本、看得出哪些该买哪些避坑**的实用图文。
-${pillarInstruction}
+${pillarInstruction}${modeInstruction}
 
 【素材标题】${source.title}
 【发布主体】${source.channel_name}
+【原文链接】${source.url || '无'}
 【准确发布时间】${source.published_date}（基准年份：2026年）
 【AI 摘要】${source.ai_summary}
 【全片时间轴转录】
@@ -816,6 +838,7 @@ ${evidenceContext}
   if (pillarArg) primaryTopic = pillarArg;
   content.topic_id = primaryTopic;
   content.topics = [primaryTopic, ...pickedTopics.filter(t => t !== primaryTopic)].slice(0, 2);
+  content.mode = content.mode || modeArg;
 
   content.xiaohongshu = toText(content.xiaohongshu_paragraphs || content.xiaohongshu);
   content.wechat = toText(content.wechat_paragraphs || content.wechat);
@@ -1215,6 +1238,7 @@ function writeOutput(content, source, cardsToRender, evidenceList) {
 
   const meta = {
     issue_id: issueId,
+    mode: content.mode || modeArg,
     topic_id: content.topic_id || '',
     topics: Array.isArray(content.topics) ? content.topics : (content.topic_id ? [content.topic_id] : []),
     generated_at: nowIso,
@@ -1281,6 +1305,7 @@ function writeOutput(content, source, cardsToRender, evidenceList) {
   const entry = {
     id: issueId,
     path: `output/archive/${issueId}`,
+    mode: meta.mode || 'deep',
     topic_id: meta.topic_id || '',
     topics: meta.topics || [],
     generated_at: meta.generated_at,
