@@ -1182,3 +1182,21 @@
 - `docs/QUANTUM_CRYPTO_FLASH_BRIEF.md`, `output/*`, `output/archive/2026-12-03_quantum-crypto-flash/*`: 重写第 8 期高干货版并更新渲染与归档。
 - `progress.md`: 追加本轮视觉板式重构与内容质量升级记录。
 - 回滚方式：执行 `git checkout HEAD~1 -- index.html topic_template.html scripts/generate_topic.js docs/GENERATE_TOPIC_PIPELINE.md docs/QUANTUM_CRYPTO_FLASH_BRIEF.md progress.md`，同步回 `mm` 并重跑 `--render-only --deploy`。
+
+
+## 2026-12-03 - Task: 清理历史文章、旧组件与冗余脚本，抽离精简独立提示词
+
+### What was done
+- **彻底清理历史包袱**：删除全部旧文章与调研文档（`docs/` 下仅保留 `GENERATE_TOPIC_PIPELINE.md`）、删除旧组件演示与跳转页（`components/`、`components.html`、`topics.html`）、删除旧数据与一次性脚本（`data/`、`scripts/adapters/`、`scripts/update_*.py`），并清空 `output/` 与 `output/archive/*`（重置 `output/index.json` 为空列表 `[]`）。
+- **抽离并精简提示词**：将长内嵌提示词从 [generate_topic.js](file:///Users/gengyu/code/banshan-topic/scripts/generate_topic.js) 抽离为独立的 [prompts/content.md](file:///Users/gengyu/code/banshan-topic/prompts/content.md)（保留 `vendor/humanizer-zh/SKILL.md` 去 AI 味规范），同步精简 [README.md](file:///Users/gengyu/code/banshan-topic/README.md) 并移除 [index.html](file:///Users/gengyu/code/banshan-topic/index.html) 中已删除的 `components` 死链。
+
+### Testing
+- **脚本与空工作台校验**：`node --check scripts/generate_topic.js`、`node scripts/generate_topic.js --help` 通过；在 `mm` 通过无头 Chrome 打开 `index.html`，确认 `5` 个栏目均为 `0`、空状态提示正常、无失效 `components` 链接。
+- **三端与阿里云清理同步**：提交并推送 GitHub，同步 `mm` 并清理推送阿里云后校验线上 `output/index.json` 为空列表且页面返回 `200`。
+
+### Notes
+- `prompts/content.md`: 新增独立精简主提示词模板（支持 `--mode deep|brief` 与 5 栏目定位）。
+- `scripts/generate_topic.js`, `index.html`, `README.md`: 改用外置 `prompts/content.md`、清理无效引用并精简说明。
+- `components/`, `components.html`, `topics.html`, `data/`, `scripts/adapters/`, `scripts/update_*.py`, `docs/*.md`, `output/*`: 清理全部历史内容与冗余文件，重设 `output/index.json`。
+- `progress.md`: 追加本轮清场与提示词抽离记录。
+- 回滚方式：执行 `git reset --hard 9a3fc2b`（注：`output/` 归档受 `.gitignore` 忽略，已随清场移除，需回溯代码/文档请检出 `9a3fc2b`）。

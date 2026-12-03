@@ -589,9 +589,6 @@
     <aside class="rail" aria-label="固定栏目">
       <div class="rail-head">固定栏目</div>
       <div id="railList"></div>
-      <div class="rail-foot">
-        <a href="components.html" target="_blank">组件样式 ↗</a>
-      </div>
     </aside>
 
     <section class="article-col" id="articleCol" aria-label="文章列表"></section>
@@ -624,11 +621,11 @@
 
   <script>
     const DIRECTIONS = [
-      { id: 'news', icon: '📡', short: '前沿动态', name: '📡 前沿动态与行业解读', desc: '重大模型发布、联合安全行动与行业格局变化', comp: 'components/06-chart-overlay.html', compLabel: '动态图解组件', match: /发布|公开|事件|大厂|反转|新规|联合声明|量子/i, focusRegex: /发布|联合|量子|新规|反转|事件/i },
-      { id: 'models', icon: '🧪', short: '模型实测', name: '🧪 能力实测与选型', desc: '写作、推理、长文档与办公场景真实表现对比', comp: 'components/03-capability-bars.html', compLabel: '能力对比组件', match: /跑分|反超|旗舰|实测|对比|选型|搭配|推理/i, focusRegex: /反超|旗舰|实测|对比|适合|选|表现/i },
-      { id: 'value', icon: '💰', short: '成本与套餐', name: '💰 成本账本与套餐评估', desc: '订阅会员性价比、隐藏 Token 账单与降本路径', comp: 'components/02-price-pk.html', compLabel: '成本对比组件', match: /价格|便宜|美元|\$|账单|降价|性价比|套餐|额度|会员|Plus|Pro|订阅|免费/i, focusRegex: /价格|美元|\$|便宜|降价|账单|会员|套餐|省/i },
-      { id: 'pitfalls', icon: '⚠️', short: '风险与风控', name: '⚠️ 风险预警与规则变动', desc: '封号规则、暗改限流、隐私安全与合规红线', comp: 'components/01-text-verdict.html', compLabel: '风险要点组件', match: /封号|风控|误伤|降智|清退|风险|失控|删|加密/i, focusRegex: /封号|失控|降智|风险|加密|漏洞|禁止|自保/i },
-      { id: 'howto', icon: '⚙️', short: '实战工作流', name: '⚙️ 实战工作流与方法', desc: '可复用的提示词框架、安全护栏与提效设置', comp: 'components/07-dialogue-sketch.html', compLabel: '实战模板组件', match: /提示词|提问|模板|用法|护栏|家规|口诀|配置|接入|工作流/i, focusRegex: /家规|提问|模板|工作流|设置|口诀/i }
+      { id: 'news', icon: '📡', short: '前沿动态', name: '📡 前沿动态与行业解读', desc: '重大模型发布、联合安全行动与行业格局变化', match: /发布|公开|事件|大厂|反转|新规|联合声明|量子/i, focusRegex: /发布|联合|量子|新规|反转|事件/i },
+      { id: 'models', icon: '🧪', short: '模型实测', name: '🧪 能力实测与选型', desc: '写作、推理、长文档与办公场景真实表现对比', match: /跑分|反超|旗舰|实测|对比|选型|搭配|推理/i, focusRegex: /反超|旗舰|实测|对比|适合|选|表现/i },
+      { id: 'value', icon: '💰', short: '成本与套餐', name: '💰 成本账本与套餐评估', desc: '订阅会员性价比、隐藏 Token 账单与降本路径', match: /价格|便宜|美元|\$|账单|降价|性价比|套餐|额度|会员|Plus|Pro|订阅|免费/i, focusRegex: /价格|美元|\$|便宜|降价|账单|会员|套餐|省/i },
+      { id: 'pitfalls', icon: '⚠️', short: '风险与风控', name: '⚠️ 风险预警与规则变动', desc: '封号规则、暗改限流、隐私安全与合规红线', match: /封号|风控|误伤|降智|清退|风险|失控|删|加密/i, focusRegex: /封号|失控|降智|风险|加密|漏洞|禁止|自保/i },
+      { id: 'howto', icon: '⚙️', short: '实战工作流', name: '⚙️ 实战工作流与方法', desc: '可复用的提示词框架、安全护栏与提效设置', match: /提示词|提问|模板|用法|护栏|家规|口诀|配置|接入|工作流/i, focusRegex: /家规|提问|模板|工作流|设置|口诀/i }
     ];
 
     const params = new URLSearchParams(location.search);
@@ -786,9 +783,9 @@
 
       if (matches.length === 0) {
         document.getElementById('articleCol').innerHTML = headHtml + `
-          <div class="empty-state">该方向暂无已归档文章。<br><a href="${dir.comp}" target="_blank">查看 ${esc(dir.compLabel)} ↗</a></div>`;
+          <div class="empty-state">该栏目暂无已生成内容。</div>`;
         document.getElementById('platformBody').innerHTML = `
-          <div class="empty-state">请选择左侧其他话题方向或文章。<br><a href="${dir.comp}" target="_blank">查看 ${esc(dir.compLabel)} ↗</a></div>`;
+          <div class="empty-state">当前暂无文章可预览。<br>在 <code>ssh mm</code> 运行 <code>node scripts/generate_topic.js --mode brief</code> 生成后将自动展示。</div>`;
         return;
       }
 
