@@ -5,6 +5,7 @@
  * 用法:
  *   node scripts/generate_topic.js                     # 取最新一条尚未归档的高密度转录视频
  *   node scripts/generate_topic.js --topic "DeepSeek"  # 按关键词筛选
+ *   node scripts/generate_topic.js --pillar "value"    # 指定固定栏目 (value|models|pitfalls|howto|news)
  *   node scripts/generate_topic.js --id "abc123"       # 指定 video_id
  *   node scripts/generate_topic.js --model "模型名"     # 覆盖默认 LLM 模型
  *   node scripts/generate_topic.js --render-only       # 复用已有 content.json 与截图仅重绘卡片
@@ -35,11 +36,25 @@ const getArg = (name) => {
 const hasFlag = (name) => args.includes(name);
 
 const topicKeyword = getArg('--topic');
+const pillarArg = getArg('--pillar');
 const videoId = getArg('--id');
 const doDeploy = hasFlag('--deploy');
 
+const PILLAR_DEFS = {
+  value: '💸 会员值不值（会员套餐性价比、免费额度、平替省钱）',
+  models: '🏆 哪个模型更好用（新品实测、写作/办公/长文档能力对比）',
+  pitfalls: '🚨 翻车与封号避坑（暗改降智、优惠回收、封号风控与自保）',
+  howto: '🛠️ 职场提问与用法（不写代码也能直接抄的提问模板与日常设置）',
+  news: '🔥 AI 圈大事件解读（大白话拆解大厂新发布、规则变动与格局洗牌）'
+};
+
+if (pillarArg && !PILLAR_DEFS[pillarArg]) {
+  console.error(`❌ 无效 --pillar "${pillarArg}"，可选值: ${Object.keys(PILLAR_DEFS).join(', ')}`);
+  process.exit(1);
+}
+
 if (hasFlag('--help')) {
-  console.log(`用法: node scripts/generate_topic.js [--topic "关键词"] [--id "video_id"] [--model "模型名"] [--render-only] [--deploy]`);
+  console.log(`用法: node scripts/generate_topic.js [--topic "关键词"] [--pillar "栏目id"] [--id "video_id"] [--model "模型名"] [--render-only] [--deploy]`);
   process.exit(0);
 }
 
@@ -648,7 +663,12 @@ async function generateContent(source, evidenceList, envCfg) {
     ? '\n【简介附带推文信源】\n' + source.tweets.map(t => `- ${t.author_name} (@${t.screen_name}, ${t.likes}赞): ${t.text}`).join('\n')
     : '';
 
-  const prompt = `你是一位兼具一线工程实战经验与商业洞察的技术内参主编。请基于以下全片时间轴素材与已通过视觉质检的一手截图，撰写出**既把硬核事情彻底说清、又能自然触发同行点赞/收藏/转发/关注**的深度图文。
+  const pillarInstruction = pillarArg
+    ? `\n【本篇锁定固定栏目】${pillarArg} — ${PILLAR_DEFS[pillarArg]}（必须严格围绕该栏目视角写作，并在 JSON 中固定输出 "topic_id": "${pillarArg}"）。`
+    : `\n【5大固定栏目（必须选1个最贴合的主栏目写入 topic_id）】\n` + Object.entries(PILLAR_DEFS).map(([k, v]) => `- ${k}: ${v}`).join('\n');
+
+  const prompt = `你是一位服务普通职场人与大众 AI 付费用户的实用内参主编。你的读者日常用 AI 写方案、改文案、做表格、读长文档，或者正在纠结要不要开会员——他们大多数不写代码、不用命令行。请基于以下全片时间轴素材与已通过视觉质检的一手截图，撰写出**大白话能看懂、带真实对比账本、看得出哪些该买哪些避坑**的实用图文。
+${pillarInstruction}
 
 【素材标题】${source.title}
 【发布主体】${source.channel_name}
@@ -662,15 +682,15 @@ ${tweetContext}
 ${evidenceContext}
 
 ## 1. 怎么“把事情说清楚”（四项铁律，缺一不可）：
-1. **用具体实验/工作流动作翻译抽象名词**：绝不空喊缩写词，必须用白话交代它具体做了什么测试（例如用大模型自主修改代码、调整训练超参的实验来解释什么是“递归自改进”，不要只丢缩写词）。
-2. **每一个数字都必须附带“测试集 / 对比参照物”口径**：严禁抛出容易造成歧义的裸数字（不要只写“成本 2 美元”，必须明确写成在某某整轮基准评测下的对照成本与对手花费）。
-3. **点明商业竞争动机**：把技术动作放进对手竞争格局里解释“为什么偏偏在此时、定这个价位”。
-4. **切清失效边界与配置口诀**：只吹亮点是公关稿，讲出“在哪里会翻车、实操应该调哪个档位”才叫工程内参。
+1. **把极客黑话翻译成普通人体验**：绝不堆砌 CLI、Hook、KV 缓存、Token 截断、代码框架等程序员术语；必须用大白话讲清具体发生了什么、对日常使用有什么影响（例如把复杂推演与上下文重发翻译成“长文档吞字、回答变敷衍、聊天额度莫名用光、普通人一个月要花多少钱”）。
+2. **每一个数字都必须附带“测试场景 / 对比参照物”口径**：严禁抛出容易造成歧义的裸数字（不要只写“成本 2 美元”，必须明确写成在什么任务或月卡套餐下的实际花费与对照方案）。
+3. **点明大厂商业动因**：把技术/套餐变动放进大厂竞争里解释“为什么厂商现在这么定、为什么限流或改价”。
+4. **切清失效边界与普通人能抄的建议**：只吹亮点是公关稿，讲出“哪些人别买、哪些场景会翻车、普通人直接怎么设置/怎么提问”才叫实用内参。
 
 ## 2. 怎么“吸引点赞、收藏、转发、关注”（结构设计）：
-- **抓转发（社交货币）**：开篇先抛一个真实存在的对比反差（账面指标优势 vs 一线开发者实测抱怨），不写流水账通稿。
-- **抓收藏（工具账本）**：中段交付“带测试口径的对比规格表 + 明确的档位/选型口诀”，让同行觉得“存下来免得踩坑/比价用”。
-- **抓点赞与关注（解惑爽感）**：用“抛反差 ➔ 算细账 ➔ 拆病根给配置”的因果链推进，最后落一句干脆的工程师判断。
+- **抓转发（社交货币）**：开篇先抛一个普通用户一听就懂的反差（官方宣传卖点 vs 真实使用槽点），不写流水账通稿。
+- **抓收藏（对比账本）**：中段交付“带口径的对比规格表 + 明确的买不买/怎么用建议”，让读者觉得“存下来免得花冤枉钱/踩坑”。
+- **抓点赞与关注（解惑爽感）**：用“抛反差 ➔ 算细账 ➔ 拆原因给做法”的因果链推进，最后落一句干脆直白的结论。
 
 ## 3. 自媒体高留存与反幻觉规范（严格遵守）：
 - **标题必须有自媒体穿透力**：直击痛点与反差，让人一眼想点开；封面 4 行大字遵循“痛点反差 ➔ 明确主体 ➔ 争议焦点 ➔ 决策干货”。
@@ -684,6 +704,8 @@ ${evidenceContext}
 
 ## 4. 输出严格 JSON（不要 markdown 代码块）：
 {
+  "topic_id": "${pillarArg || '从 value / models / pitfalls / howto / news 中选1个最贴合的主栏目id'}",
+  "topics": ["主栏目id", "可选最多1个副栏目id，没有则只保留主栏目1项"],
   "verified_facts": [
     {
       "fact": "拟引用的具体数字或实测事实（如：Agents' Last Exam v1.1 测试中 A 成本约某值 vs B 某值）",
@@ -784,6 +806,17 @@ ${evidenceContext}
   }
 
   const toText = (v) => Array.isArray(v) ? v.join('\n\n') : (typeof v === 'string' ? v : '');
+  const validPillarIds = Object.keys(PILLAR_DEFS);
+  const pickedTopics = (Array.isArray(content.topics) ? content.topics : [])
+    .map(t => String(t || '').trim())
+    .filter(t => validPillarIds.includes(t));
+  let primaryTopic = validPillarIds.includes(String(content.topic_id || '').trim())
+    ? String(content.topic_id).trim()
+    : (pickedTopics[0] || 'news');
+  if (pillarArg) primaryTopic = pillarArg;
+  content.topic_id = primaryTopic;
+  content.topics = [primaryTopic, ...pickedTopics.filter(t => t !== primaryTopic)].slice(0, 2);
+
   content.xiaohongshu = toText(content.xiaohongshu_paragraphs || content.xiaohongshu);
   content.wechat = toText(content.wechat_paragraphs || content.wechat);
   content.weibo = toText(content.weibo_paragraphs || content.weibo);
@@ -1182,6 +1215,8 @@ function writeOutput(content, source, cardsToRender, evidenceList) {
 
   const meta = {
     issue_id: issueId,
+    topic_id: content.topic_id || '',
+    topics: Array.isArray(content.topics) ? content.topics : (content.topic_id ? [content.topic_id] : []),
     generated_at: nowIso,
     published_date: source.published_date || '',
     source_title: source.title || '',
@@ -1246,6 +1281,8 @@ function writeOutput(content, source, cardsToRender, evidenceList) {
   const entry = {
     id: issueId,
     path: `output/archive/${issueId}`,
+    topic_id: meta.topic_id || '',
+    topics: meta.topics || [],
     generated_at: meta.generated_at,
     published_date: meta.published_date || meta.generated_at.slice(0, 10),
     video_id: meta.source_video_id,

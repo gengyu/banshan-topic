@@ -14,6 +14,9 @@ node scripts/generate_topic.js
 # 2. 按关键词筛选标题或摘要（已做 SQLite 参数化绑定，支持带引号词组）
 node scripts/generate_topic.js --topic "OpenAI"
 
+# 2b. 指定 5 大固定栏目之一生成（value=会员值不值 | models=哪个好用 | pitfalls=翻车避坑 | howto=职场用法 | news=大事件）
+node scripts/generate_topic.js --pillar "value"
+
 # 3. 指定特定 YouTube video_id 生成
 node scripts/generate_topic.js --id "ROF2Nv_KjOM"
 
@@ -45,5 +48,6 @@ node scripts/generate_topic.js --deploy
 - `output/index.json` 与 `output/archive/<issue_id>/`：历史归档总索引与完整期数快照目录（含卡片、原图与文案）。
 
 ## 在线预览工作台 (`index.html`)
-- 读取 `output/index.json` 构建期数下拉选择器，支持切换当前最新期与任意历史归档期，并读取 `meta.cards` 自适应渲染 3 卡或 4 卡画廊及「一手高清原图」下载区。
-- 「微信公众号图文」Tab 默认开启**图文排版预览视图**（渲染 Markdown 标题、表格与真实嵌入的 `evidence_*.jpg` 插图），支持一键切换 `Markdown 源码` 视图及「✨ 复制图文富文本（直粘公众号后台）」。
+- 面向普通职场人与大众 AI 付费用户，左侧固定为 **5 大核心栏目**：`💸 会员值不值`（`value`）、`🏆 哪个好用`（`models`）、`🚨 翻车避坑`（`pitfalls`）、`🛠️ 职场用法`（`howto`）、`🔥 大事件`（`news`），优先按每期显式 `topic_id` / `topics` 精确归栏（旧期缺省时退回关键词匹配）。
+- 读取 `output/index.json` 构建期数索引与左侧栏目计数，支持切换全部历史归档期，并读取 `meta.cards` 自适应渲染 3 卡或 4 卡画廊及「一手高清原图」下载区。
+- 「微信公众号」Tab 默认开启**图文排版预览视图**（渲染 Markdown 标题、表格、可点击原文链接与真实嵌入的 `evidence_*.jpg` 插图），支持一键「📋 复制文案」。

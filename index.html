@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>半山内容工作台 · 话题与多平台图文</title>
+<title>半山 AI 实用指南 · 5大固定栏目工作台</title>
 <style>
   :root {
     --bg: #faf7f4;
@@ -554,8 +554,8 @@
 </head>
 <body>
   <div class="shell" id="shell" data-mobile-view="list">
-    <aside class="rail" aria-label="话题方向">
-      <div class="rail-head">话题方向</div>
+    <aside class="rail" aria-label="固定栏目">
+      <div class="rail-head">固定栏目</div>
       <div id="railList"></div>
       <div class="rail-foot">
         <a href="components.html" target="_blank">组件样式 ↗</a>
@@ -592,14 +592,11 @@
 
   <script>
     const DIRECTIONS = [
-      { id: 'pricing', icon: '💰', short: '价格账单', name: '💰 价格与账单对比', desc: '追踪新模型单价、降价倍数与 Token 开销', comp: 'components/02-price-pk.html', compLabel: '价格组件', match: /价格|便宜|美元|\$|Token|账单|降价|性价比/i, focusRegex: /价格|美元|\$|Token|便宜|降价|账单|性价比/i },
-      { id: 'capability', icon: '🧠', short: '智能能力', name: '🧠 智能能力与跑分实测', desc: '代码、推理、数学与生成速度横向对比', comp: 'components/03-capability-bars.html', compLabel: '能力条组件', match: /跑分|反超|旗舰|实测|指数|tps|推理|自改进|RSI/i, focusRegex: /跑分|反超|tps|分|推理|代码|自改进|RSI/i },
-      { id: 'quota', icon: '🎫', short: '套餐额度', name: '🎫 套餐额度与会员性价比', desc: '免费额度、$20 会员与限流门槛对比', comp: 'components/04-quota-plans.html', compLabel: '套餐组件', match: /套餐|额度|会员|Plus|Pro|订阅|免费|限流/i, focusRegex: /套餐|额度|会员|订阅|免费|限流/i },
-      { id: 'routing', icon: '🧭', short: '选型分工', name: '🧭 模型选型与分工搭配', desc: '不同开发任务派给谁最省钱高效', comp: 'components/05-model-routing.html', compLabel: '分工组件', match: /选型|搭配|主控|并发|主力|组合|Astra|Neon|Hydrogen/i, focusRegex: /选型|搭配|主控|并发|主力|留给|适合/i },
-      { id: 'pitfalls', icon: '🚨', short: '翻车避坑', name: '🚨 翻车踩坑与风险预警', desc: '跑分虚高、早停偷懒、删库与提示词陷阱', comp: 'components/01-text-verdict.html', compLabel: '避坑组件', match: /避坑|坑|骂惨|失控|删|早停|风险|别再/i, focusRegex: /失控|删|早停|坑|风险|别再|禁止|警告/i },
-      { id: 'evidence', icon: '🧪', short: '真机物证', name: '🧪 真机画面与物证对比', desc: '实拍榜单原图与现场评测截图', comp: 'components/06-chart-overlay.html', compLabel: '图配台词', hasEvidence: true, focusRegex: /实测|榜单|截图/i },
-      { id: 'setup', icon: '⚙️', short: '接入配置', name: '⚙️ 接入配置与安全护栏', desc: 'Hook 拦截、Auto mode 与权限护栏搭建', comp: 'components/07-dialogue-sketch.html', compLabel: '护栏组件', match: /护栏|Hook|Auto mode|配置|接入|权限|CLAUDE\.md/i, focusRegex: /护栏|Hook|Auto mode|配置|权限|CLAUDE\.md/i },
-      { id: 'prompts', icon: '📋', short: '提示词', name: '📋 可直接抄的提示词与家规', desc: '可直接复制的 Prompt 模板与停机家规', comp: 'components/01-text-verdict.html', compLabel: '口诀组件', match: /提示词|家规|别问我|CLAUDE\.md|口诀/i, focusRegex: /家规|别问我|停|CLAUDE\.md|提示词/i }
+      { id: 'value', icon: '💸', short: '会员值不值', name: '💸 会员值不值', desc: '算清会员套餐、免费额度与平替方案，花最少的钱办最多的事', comp: 'components/02-price-pk.html', compLabel: '价格对比组件', match: /价格|便宜|美元|\$|账单|降价|性价比|套餐|额度|会员|Plus|Pro|订阅|免费/i, focusRegex: /价格|美元|\$|便宜|降价|账单|会员|套餐|省/i },
+      { id: 'models', icon: '🏆', short: '哪个好用', name: '🏆 哪个模型更好用', desc: '写方案、读长文档、做表格，实测对比各家AI到底谁更稳', comp: 'components/03-capability-bars.html', compLabel: '能力对比组件', match: /跑分|反超|旗舰|实测|对比|选型|搭配|好用|推理|写作/i, focusRegex: /反超|旗舰|实测|对比|适合|选|表现/i },
+      { id: 'pitfalls', icon: '🚨', short: '翻车避坑', name: '🚨 翻车与封号避坑', desc: '大厂暗改降智、优惠掉车、封号红线与账号自保指南', comp: 'components/01-text-verdict.html', compLabel: '避坑要点组件', match: /避坑|坑|骂惨|失控|删|封号|风控|误伤|降智|清退|风险/i, focusRegex: /封号|失控|降智|风险|避坑|别再|禁止|自保/i },
+      { id: 'howto', icon: '🛠️', short: '职场用法', name: '🛠️ 职场提问与用法', desc: '不写代码也能直接抄的好使提问模板与日常设置', comp: 'components/07-dialogue-sketch.html', compLabel: '用法模板组件', match: /提示词|提问|模板|用法|护栏|家规|口诀|配置|接入|自保|怎么用/i, focusRegex: /家规|提问|模板|停用|挪回|设置|口诀/i },
+      { id: 'news', icon: '🔥', short: '大事件', name: '🔥 AI 圈大事件解读', desc: '用大白话看懂大模型新发布、政策变化与平台格局洗牌', comp: 'components/06-chart-overlay.html', compLabel: '事件图解组件', match: /发布|公开|事件|大厂|反转|新规|迷惑操作|停服|下线/i, focusRegex: /发布|反转|新规|事件|公开|停服/i }
     ];
 
     const params = new URLSearchParams(location.search);
@@ -630,7 +627,10 @@
     }
 
     function matchesDir(issue, dir) {
-      return dir.hasEvidence ? issue.hasEv : dir.match.test(issue.blob);
+      if (Array.isArray(issue.topics) && issue.topics.length > 0) {
+        return issue.topics.includes(dir.id);
+      }
+      return dir.match.test(issue.blob);
     }
 
     function getMatches(dir) {
@@ -781,6 +781,7 @@
         <div class="meta-line">
           <span>📅 ${esc(item.published_date || '--')}</span>
           ${item.channel ? `<span>· 📺 ${esc(item.channel)}</span>` : ''}
+          ${issue.hasEv ? `<span>· 🧪 含实测图</span>` : ''}
           ${meta.source_title ? `<span>· 原片：${esc(meta.source_title)}</span>` : ''}
         </div>`;
 
@@ -948,7 +949,13 @@
               ...((content.rules || []).map(r => `${r.title} ${r.body}`))
             ].filter(Boolean).join(' ');
             const hasEv = Array.isArray(content.evidence) && content.evidence.length > 0;
-            return { item: it, basePath, content, meta, xhsText, blob, hasEv };
+            const rawTopics = []
+              .concat(Array.isArray(it.topics) ? it.topics : [])
+              .concat(it.topic_id ? [it.topic_id] : [])
+              .concat(Array.isArray(content.topics) ? content.topics : [])
+              .concat(content.topic_id ? [content.topic_id] : []);
+            const topics = [...new Set(rawTopics.map(t => String(t || '').trim()).filter(Boolean))];
+            return { item: it, basePath, content, meta, xhsText, blob, hasEv, topics };
           }));
         }
       } catch (e) {}

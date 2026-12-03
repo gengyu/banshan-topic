@@ -1128,3 +1128,22 @@
 - `docs/GOOGLE_ANTIGRAVITY_BAN_CRISIS.md`, `output/wechat.md`, `output/content.json`, `output/archive/2026-12-02_google-ban-crisis/*`: 补齐 7 条原始报道链接并同步归档。
 - `progress.md`: 追加本轮原文链接补齐与上线验证记录。
 - 回滚方式：执行 `git checkout HEAD~1 -- index.html docs/GOOGLE_ANTIGRAVITY_BAN_CRISIS.md progress.md` 并同步重推 `output/` 至阿里云。
+
+
+## 2026-12-03 - Task: 收拢账号定位为大众职场与 AI 付费用户指南，重构 5 大固定栏目并校准 7 期归档
+
+### What was done
+- **重构工作台为 5 大大众向固定栏目**：修改 [index.html](file:///Users/gengyu/code/banshan-topic/index.html)，将原有 8 个偏极客/组件维度的方向收拢为 `💸 会员值不值`（`value`）、`🏆 哪个好用`（`models`）、`🚨 翻车避坑`（`pitfalls`）、`🛠️ 职场用法`（`howto`）、`🔥 大事件`（`news`），并改为优先读取每期的显式 `topic_id` / `topics` 精确归栏（同时在文章信息行保留 `🧪 含实测图` 标识）。
+- **调整生产脚本定位与栏目参数**：修改 [generate_topic.js](file:///Users/gengyu/code/banshan-topic/scripts/generate_topic.js) 与 [GENERATE_TOPIC_PIPELINE.md](file:///Users/gengyu/code/banshan-topic/docs/GENERATE_TOPIC_PIPELINE.md)，新增 `--pillar` 参数支持指定 5 个固定栏目之一，将 LLM 写作主视角调整为普通职场人与大众 AI 付费用户（禁用程序员术语堆砌），并自动将 `topic_id` / `topics` 写入 `content.json`、`meta.json` 与 `output/index.json`。
+- **校准现有 7 期归档归属**：为历史 7 期归档（`2026-11-17` 至 `2026-12-02`）补齐显式 `topic_id` 与 `topics`，同步渲染与校验工作台展示。
+
+### Testing
+- **脚本与归档校验**：`node --check scripts/generate_topic.js`、`node scripts/generate_topic.js --help` 与 `mm` 侧 `--render-only` 均返回退出码 `0`。
+- **工作台 5 栏目实测与线上校验**：在 `mm` 通过无头 Chrome 加载 `index.html`，确认左侧准确渲染 `💸会员值不值 2`、`🏆哪个好用 3`、`🚨翻车避坑 3`、`🛠️职场用法 1`、`🔥大事件 3`；同步推送 GitHub、对齐 `mm` 并部署阿里云后验证线上 `index.html` 与 `output/index.json` 返回 `200`。
+
+### Notes
+- `index.html`: 重构左侧 5 大固定栏目与基于 `topic_id` / `topics` 的精确归栏逻辑。
+- `scripts/generate_topic.js`, `docs/GENERATE_TOPIC_PIPELINE.md`: 新增 `--pillar` 栏目参数与大众职场写作口径。
+- `output/index.json`, `output/content.json`, `output/meta.json`, `output/archive/*`: 为 7 期已有内容校准并写入 `topic_id` 与 `topics`。
+- `progress.md`: 追加本轮定位收拢与 5 栏目改造记录。
+- 回滚方式：执行 `git checkout HEAD~1 -- index.html scripts/generate_topic.js docs/GENERATE_TOPIC_PIPELINE.md progress.md` 并同步回 `mm` 与阿里云。
