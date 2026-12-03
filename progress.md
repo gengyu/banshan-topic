@@ -1164,3 +1164,21 @@
 - `docs/QUANTUM_CRYPTO_FLASH_BRIEF.md`, `output/*`, `output/archive/2026-12-03_quantum-crypto-flash/*`: 写入并归档第 8 期核实快讯全套文件。
 - `progress.md`: 追加本轮快讯模式建设与首期出稿记录。
 - 回滚方式：执行 `git checkout HEAD~1 -- scripts/generate_topic.js index.html docs/GENERATE_TOPIC_PIPELINE.md progress.md`，删除 `docs/QUANTUM_CRYPTO_FLASH_BRIEF.md` 与 `output/archive/2026-12-03_quantum-crypto-flash/` 并还原 `output/` 后重推阿里云。
+
+
+## 2026-12-03 - Task: 升级专业内参栏目名、重构手机全宽与报刊卡片版式并重写高干货快讯
+
+### What was done
+- **升级 5 大专业栏目与手机端全宽阅读排版**：修改 [index.html](file:///Users/gengyu/code/banshan-topic/index.html)，将栏目名称升级为 `📡 前沿动态`、`🧪 模型实测`、`💰 成本与套餐`、`⚠️ 风险与风控`、`⚙️ 实战工作流`，并优化 `?issue=` 直达时优先定位主栏目；在手机端进入阅读态（`data-mobile-view="reader"`）自动隐藏左侧导航以释放全宽阅读视野，同时增强 `blockquote` 引言框、表格与整洁可点标题外链样式。
+- **报刊级去套框卡片模板重构**：重写 [topic_template.html](file:///Users/gengyu/code/banshan-topic/topic_template.html) 并同步更新 [generate_topic.js](file:///Users/gengyu/code/banshan-topic/scripts/generate_topic.js) 与 [GENERATE_TOPIC_PIPELINE.md](file:///Users/gengyu/code/banshan-topic/docs/GENERATE_TOPIC_PIPELINE.md)：P1 封面引入 `key_metrics` 核心数据栏 + `facts` 摘要 + 深咖结论条消除中部大块留白；P2 改为带虚线分隔的报纸对照清单并支持动态 `takeaway_label`（去掉写死的“选型决策”）；P3 改为 `01/02/03` 杂志大数字编号流并支持动态 `insight_title`。
+- **重写第 8 期快讯为高干货版本**：重写 [QUANTUM_CRYPTO_FLASH_BRIEF.md](file:///Users/gengyu/code/banshan-topic/docs/QUANTUM_CRYPTO_FLASH_BRIEF.md) 与 `2026-12-03_quantum-crypto-flash` 输出包，去掉空洞劝慰话术，聚焦“未公开 Claude 格密码算法 + HNDL 先截获后解密 + 2029 窗口 + 链上早期 P2PK/复用地址暴露原始公钥 + 企业 ML-KEM/ML-DSA 预算规划”等实质干货，并将 6 条信源格式化为整洁的 `[媒体：标题](url)`。
+
+### Testing
+- **卡片视觉与手机无头浏览器实测**：查看重绘后的 3 张 `1170×1560` 卡片，确认 P1 封面重心饱满、P2/P3 无框套框且无任何裁切；在 `mm` 通过 Chrome 模拟 `390×844` 手机视口打开 `index.html?issue=2026-12-03_quantum-crypto-flash`，实测左侧栏已隐藏（`display: none`）、正文宽度全宽展开至 `336px`、渲染出 `1` 个 `blockquote` 与 `6` 条标题链接。
+- **三端同步与阿里云上线校验**：执行 `./scripts/sync_from_mm.sh` 同步至本机与 GitHub，并推送 `output/`、`index.html`、`topic_template.html` 与 `docs/` 至阿里云完成校验。
+
+### Notes
+- `index.html`, `topic_template.html`, `scripts/generate_topic.js`, `docs/GENERATE_TOPIC_PIPELINE.md`: 升级专业栏目名、手机阅读全宽排版及报刊级去框卡片系统。
+- `docs/QUANTUM_CRYPTO_FLASH_BRIEF.md`, `output/*`, `output/archive/2026-12-03_quantum-crypto-flash/*`: 重写第 8 期高干货版并更新渲染与归档。
+- `progress.md`: 追加本轮视觉板式重构与内容质量升级记录。
+- 回滚方式：执行 `git checkout HEAD~1 -- index.html topic_template.html scripts/generate_topic.js docs/GENERATE_TOPIC_PIPELINE.md docs/QUANTUM_CRYPTO_FLASH_BRIEF.md progress.md`，同步回 `mm` 并重跑 `--render-only --deploy`。

@@ -48,11 +48,11 @@ if (!['brief', 'deep'].includes(modeArg)) {
 }
 
 const PILLAR_DEFS = {
-  value: '💸 会员值不值（会员套餐性价比、免费额度、平替省钱）',
-  models: '🏆 哪个模型更好用（新品实测、写作/办公/长文档能力对比）',
-  pitfalls: '🚨 翻车与封号避坑（暗改降智、优惠回收、封号风控与自保）',
-  howto: '🛠️ 职场提问与用法（不写代码也能直接抄的提问模板与日常设置）',
-  news: '🔥 AI 圈大事件解读（大白话拆解大厂新发布、规则变动与格局洗牌）'
+  news: '📡 前沿动态（重大模型发布、联合安全行动与行业格局变化）',
+  models: '🧪 模型实测（真实能力横评、写作与长文档办公表现对比）',
+  value: '💰 成本与套餐（订阅会员性价比、隐藏账单与降本路径）',
+  pitfalls: '⚠️ 风险与风控（封号规则、暗改限流、安全隐患与合规红线）',
+  howto: '⚙️ 实战工作流（可复用的高效工作流、提问结构与安全设置）'
 };
 
 if (pillarArg && !PILLAR_DEFS[pillarArg]) {
@@ -685,10 +685,10 @@ async function generateContent(source, evidenceList, envCfg) {
     : `\n【5大固定栏目（必须选1个最贴合的主栏目写入 topic_id）】\n` + Object.entries(PILLAR_DEFS).map(([k, v]) => `- ${k}: ${v}`).join('\n');
 
   const modeInstruction = modeArg === 'brief'
-    ? `\n【输出体裁：核实型快讯（短平快，手机 1 分钟读完）】\n- wechat 控制在 400~650 字，严格按 4 段推进：开篇 2 句直接交代“发生了什么 + 硬数字” ➔ \`## 传闻 vs 真相\`（点破夸张/误读并配一张 3 行对比表） ➔ \`## 对普通人有什么影响\`（2~3 条大白话结论） ➔ \`## 参考与原文链接\`（附上原贴/报道链接）。\n- xiaohongshu 控制在 220~320 字，直给反差结论与 3 条影响。`
+    ? `\n【输出体裁：深度核实快讯（短平快但必须有硬核干货，禁止写空洞“别慌/开两步验证”废话）】\n- wechat 控制在 500~800 字，按 4 段推进：开篇直接抛冲突事实与关键数字 ➔ \`## 机制拆解：到底改了什么\`（配一张对比表，用大白话讲透技术机制与商业动因） ➔ \`## 对用户与企业的实际影响\`（2~3 条具体可执行的策略边界） ➔ \`## 参考与原文链接\`。\n- xiaohongshu 控制在 260~380 字，突出反差机制与真实干货结论。`
     : '';
 
-  const prompt = `你是一位服务普通职场人与大众 AI 付费用户的实用内参主编。你的读者日常用 AI 写方案、改文案、做表格、读长文档，或者正在纠结要不要开会员——他们大多数不写代码、不用命令行。请基于以下全片时间轴素材与已通过视觉质检的一手截图，撰写出**大白话能看懂、带真实对比账本、看得出哪些该买哪些避坑**的实用图文。
+  const prompt = `你是一位兼具一线实战洞察与商业判断力的科技内参主编。你的读者是关注 AI 实用价值的职场专业人士与付费用户——不要堆砌冷门命令行或底层代码细节，但**必须专业、克制、信息密度高，讲透底层逻辑、真实数字与可执行结论，严禁口水话与空洞鸡汤**。
 ${pillarInstruction}${modeInstruction}
 
 【素材标题】${source.title}
@@ -956,9 +956,13 @@ function buildCardRenderPlan(content, source, evidenceList) {
       data: {
         type: 'cover',
         category: content.category || '深度实测',
-        eyebrow: content.eyebrow || '🔥 深度实测 · 真实账本全拆解',
+        eyebrow: content.eyebrow || '📡 前沿动态 · 一线拆解',
+        published_date: source.published_date || content.published_date || '',
         lines,
         highlights: content.highlight_words || [],
+        key_metrics: Array.isArray(content.key_metrics) ? content.key_metrics : [],
+        facts: parsed.facts,
+        takeaway_label: content.takeaway_label || '核心研判',
         takeaway: (content.core_takeaway || parsed.takeaway || '').trim()
       }
     }
@@ -988,15 +992,16 @@ function buildCardRenderPlan(content, source, evidenceList) {
 
   cards.push({
     filename: `card_${pageIdx}_spec.png`,
-    label: `P${pageIdx} 账本对照卡片`,
-    role: '核心对比 + 高反差 PK 账本 + 选型建议',
+    label: `P${pageIdx} 事实对照卡片`,
+    role: '核心对比 + 高反差对照表 + 核心研判',
     data: {
       type: 'spec',
       category: '数据对照',
-      badge_title: parsed.spec_title || '📊 核心对比与真实账本',
+      badge_title: parsed.spec_title || '📊 核心事实对照',
       facts: parsed.facts,
       pk_items: parsed.pk_items,
       table: parsed.table,
+      takeaway_label: content.takeaway_label || '核心结论',
       takeaway: parsed.takeaway
     }
   });
@@ -1004,12 +1009,12 @@ function buildCardRenderPlan(content, source, evidenceList) {
 
   cards.push({
     filename: `card_${pageIdx}_insight.png`,
-    label: `P${pageIdx} 实操避坑卡片`,
-    role: '3条高价值实战避坑与研判准则',
+    label: `P${pageIdx} 影响与应对卡片`,
+    role: '3条高价值实战应对与研判准则',
     data: {
       type: 'insight',
-      category: '实操避坑',
-      badge_title: '🛠️ 3 条高价值实操避坑建议',
+      category: '影响与应对',
+      badge_title: (content.insight_title || '').trim() || '🧭 关键影响与应对策略',
       rules: parsed.rules,
       background: parsed.background,
       boundaries: parsed.boundaries,

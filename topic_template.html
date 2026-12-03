@@ -17,7 +17,7 @@
   .card-wrap {
     width: 390px;
     height: 520px;
-    background: #faf4f0;
+    background: #faf6f2;
     position: relative;
     overflow: hidden;
     display: flex;
@@ -29,8 +29,8 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 12% 18%, rgba(255,255,255,0.75) 0%, transparent 60%),
-                radial-gradient(circle at 88% 82%, rgba(255,230,220,0.45) 0%, transparent 50%);
+    background: radial-gradient(circle at 12% 14%, rgba(255,255,255,0.85) 0%, transparent 58%),
+                radial-gradient(circle at 90% 88%, rgba(245,222,210,0.45) 0%, transparent 52%);
     pointer-events: none;
   }
 
@@ -43,77 +43,92 @@
     overflow: hidden;
   }
 
-  /* 板块直达标题 (自媒体大字号) */
+  /* 板块标题 */
   .section-badge {
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 900;
-    color: #8c2e1f;
+    color: #221714;
     display: flex;
     align-items: center;
     gap: 7px;
+    padding-bottom: 8px;
     margin-bottom: 10px;
-    letter-spacing: 0.3px;
+    border-bottom: 2px solid #221714;
+    letter-spacing: 0.2px;
   }
 
-  /* ─── 封面专属样式 (P1) ─── */
+  /* ─── P1 封面报刊排版 ─── */
   .cover-view {
     height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: 10px;
+  }
+  .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
   }
   .cover-eyebrow {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 850;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
     color: #8c2e1f;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: rgba(184, 67, 50, 0.08);
-    padding: 6px 14px;
-    border-radius: 8px;
-    border: 1px solid rgba(184, 67, 50, 0.2);
+    gap: 5px;
+    background: rgba(184, 67, 50, 0.09);
+    padding: 5px 11px;
+    border-radius: 6px;
+    border: 1px solid rgba(184, 67, 50, 0.22);
+  }
+  .cover-date {
+    font-size: 11px;
+    font-weight: 800;
+    color: #7c6b64;
+    font-family: "SF Pro Display", -apple-system, sans-serif;
+    letter-spacing: 0.5px;
   }
 
   .title-box {
-    font-size: 42px;
-    line-height: 1.28;
+    font-size: 38px;
+    line-height: 1.24;
     font-weight: 900;
     color: #b84332;
     letter-spacing: 0.2px;
     word-break: break-all;
     font-family: "STKaiti", "KaiTi", "Songti SC", "PingFang SC", serif;
-    margin-top: 12px;
+    margin-top: 8px;
   }
 
   .title-line {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     white-space: nowrap;
   }
 
   .hl {
     position: relative;
     display: inline-block;
-    padding: 0 4px;
+    padding: 0 3px;
     color: #b84332;
   }
   .hl::after {
     content: "";
     position: absolute;
     left: 0; right: 0;
-    bottom: 4px;
-    height: 20px;
-    background: rgba(255, 82, 168, 0.42);
+    bottom: 3px;
+    height: 18px;
+    background: rgba(255, 82, 168, 0.38);
     border-radius: 3px;
     z-index: -1;
     transform: rotate(-0.5deg);
   }
   .hl.yellow::after {
-    background: rgba(254, 222, 85, 0.75);
-    height: 22px;
+    background: rgba(254, 222, 85, 0.72);
+    height: 20px;
   }
 
   .en {
@@ -122,33 +137,78 @@
     letter-spacing: -0.5px;
   }
 
-  /* 封面一句话直接研判 (大字号、直接给结论) */
-  .cover-takeaway {
-    background: #ffffff;
-    border: 1.5px solid #eedacf;
-    border-left: 5px solid #b84332;
-    border-radius: 10px;
-    padding: 12px 14px;
-    box-shadow: 0 4px 14px rgba(184, 67, 50, 0.08);
+  .cover-mid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1.5px solid #221714;
+    border-bottom: 1px solid #e3d1c6;
+    padding: 9px 0;
     margin-top: auto;
+  }
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .metric-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border-left: 2.5px solid #b84332;
+    padding-left: 7px;
+  }
+  .metric-val {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: #b84332;
+    font-family: "SF Pro Display", -apple-system, sans-serif;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .metric-lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #6b5a53;
+    line-height: 1.25;
+  }
+  .cover-facts {
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: #3d2c25;
+    font-weight: 600;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 封面底部高对比深色结论条 */
+  .cover-takeaway {
+    background: #221714;
+    color: #faf6f2;
+    border-radius: 9px;
+    padding: 11px 13px;
   }
   .takeaway-head {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 13px;
+    gap: 5px;
+    font-size: 11.5px;
     font-weight: 850;
-    color: #8c2e1f;
-    margin-bottom: 5px;
+    color: #ffb899;
+    margin-bottom: 4px;
+    letter-spacing: 0.4px;
   }
   .takeaway-content {
-    font-size: 14.5px;
-    font-weight: 750;
-    color: #2d1a14;
-    line-height: 1.45;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.44;
   }
 
-  /* ─── 现场物证卡片专属样式 (P2: 无多余说明，大图直出) ─── */
+  /* ─── P2 实测物证卡片 ─── */
   .ev-view {
     display: flex;
     flex-direction: column;
@@ -189,7 +249,6 @@
     background: #14161d;
     border-radius: 8px;
     border: 1px solid #eedacf;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     display: block;
     object-fit: contain;
   }
@@ -197,7 +256,7 @@
     height: 310px;
   }
 
-  /* ─── 真实账本 PK 卡片专属样式 (P3: 拒绝学术表格，改用高对比账本PK) ─── */
+  /* ─── P2/P3 报纸级无嵌套框对照卡 (Spec) ─── */
   .spec-view {
     display: flex;
     flex-direction: column;
@@ -205,18 +264,26 @@
     height: 100%;
     justify-content: space-between;
   }
-  .pk-card {
+  .spec-sheet {
     background: #ffffff;
-    border: 1px solid #eedacf;
+    border: 1px solid #e6d4c9;
     border-radius: 10px;
-    padding: 10px 14px;
-    box-shadow: 0 3px 10px rgba(184, 67, 50, 0.05);
+    padding: 4px 14px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+  }
+  .pk-row-block {
+    padding: 10px 0;
+    border-bottom: 1px dashed #e6d4c9;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pk-row-block:last-child {
+    border-bottom: none;
   }
   .pk-title {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 850;
     color: #8c2e1f;
     display: flex;
@@ -242,12 +309,12 @@
     flex: 1;
   }
   .pk-model-name {
-    font-size: 11.5px;
-    font-weight: 750;
-    color: #8a7c75;
+    font-size: 11px;
+    font-weight: 700;
+    color: #82736c;
   }
   .pk-val {
-    font-size: 19px;
+    font-size: 18.5px;
     font-weight: 900;
     font-family: "SF Pro Display", -apple-system, sans-serif;
   }
@@ -255,65 +322,84 @@
     color: #b84332;
   }
   .pk-val.lose {
-    color: #554842;
+    color: #2d201c;
   }
   .pk-tag {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 4px;
     display: inline-block;
-    margin-top: 2px;
+    margin-top: 1px;
   }
   .pk-tag.win {
-    background: rgba(184, 67, 50, 0.12);
+    background: rgba(184, 67, 50, 0.11);
     color: #b84332;
   }
   .pk-tag.lose {
-    background: #f0ebe7;
-    color: #736761;
+    background: #f1ebe6;
+    color: #6b5e58;
   }
   .pk-vs {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 900;
-    color: #d6b8ab;
+    color: #d0b2a4;
     font-style: italic;
-    padding: 0 10px;
+    padding: 0 8px;
   }
 
   .takeaway-capsule {
-    background: #ffffff;
-    border: 1.5px solid #eedacf;
-    border-left: 5px solid #b84332;
-    border-radius: 10px;
+    background: #221714;
+    border-radius: 9px;
     padding: 11px 13px;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.45;
-    color: #3d2218;
-    font-weight: 750;
-    box-shadow: 0 3px 10px rgba(184, 67, 50, 0.05);
+    color: #faf6f2;
+    font-weight: 650;
     margin-top: auto;
   }
   .takeaway-capsule strong {
-    color: #b84332;
+    color: #ffb899;
     font-weight: 850;
   }
 
-  /* ─── 避坑准则卡片专属样式 (P4: 拒绝论文段落与超小字信源) ─── */
+  /* ─── P3/P4 杂志大序号要点流 (去除重复套框) ─── */
   .insight-view {
     display: flex;
     flex-direction: column;
-    gap: 9px;
     height: 100%;
-    justify-content: flex-start;
+    justify-content: space-between;
+    padding-top: 2px;
   }
-  .rule-card {
-    background: #ffffff;
-    border: 1px solid #eedacf;
-    border-left: 4.5px solid #b84332;
-    border-radius: 9px;
-    padding: 11px 13px;
-    box-shadow: 0 3px 10px rgba(184, 67, 50, 0.04);
+  .rule-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-around;
+  }
+  .rule-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 2px;
+    border-bottom: 1px solid #e6d4c9;
+  }
+  .rule-item:last-child {
+    border-bottom: none;
+  }
+  .rule-num {
+    font-family: "SF Pro Display", Georgia, serif;
+    font-size: 26px;
+    line-height: 1;
+    font-weight: 900;
+    color: #b84332;
+    opacity: 0.9;
+    flex-shrink: 0;
+    width: 34px;
+    padding-top: 2px;
+  }
+  .rule-content {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -321,16 +407,14 @@
   .rule-title {
     font-size: 15.5px;
     font-weight: 900;
-    color: #8c2e1f;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    color: #221714;
+    line-height: 1.3;
   }
   .rule-body {
     font-size: 13.5px;
-    font-weight: 650;
-    color: #38241c;
-    line-height: 1.45;
+    font-weight: 600;
+    color: #4a3730;
+    line-height: 1.5;
   }
   .rule-body strong {
     color: #b84332;
@@ -382,22 +466,45 @@
 
   function renderCoverCard(data) {
     const body = document.getElementById('cardBody');
-    const eyebrow = escapeHtml(data.eyebrow || '🔥 深度实测 · 真实账本全拆解');
-    const takeaway = data.takeaway || data.core_takeaway || '复杂重构首选 Neon 做主控（$3/$15 极具性价比）；搭配轻量 Hydrogen 跑并发，别开无上限长思考防账单膨胀！';
+    const eyebrow = escapeHtml(data.eyebrow || '📡 前沿动态 · 一线拆解');
+    const dateTag = escapeHtml(data.published_date || '');
+    const takeawayLabel = escapeHtml(data.takeaway_label || '核心研判');
+    const takeaway = data.takeaway || data.core_takeaway || '';
+    const metrics = Array.isArray(data.key_metrics) ? data.key_metrics.filter(m => m && m.val).slice(0, 3) : [];
+    const facts = String(data.facts || '').trim();
+
+    const midHtml = (metrics.length > 0 || facts) ? `
+      <div class="cover-mid">
+        ${metrics.length > 0 ? `
+          <div class="metrics-row" style="grid-template-columns: repeat(${metrics.length}, minmax(0, 1fr));">
+            ${metrics.map(m => `
+              <div class="metric-cell">
+                <div class="metric-val">${escapeHtml(m.val)}</div>
+                <div class="metric-lbl">${escapeHtml(m.label || '')}</div>
+              </div>
+            `).join('')}
+          </div>` : ''}
+        ${facts ? `<div class="cover-facts">${escapeHtml(facts)}</div>` : ''}
+      </div>` : '';
 
     body.innerHTML = `
       <div class="cover-view">
         <div>
-          <div style="margin-bottom: 4px;"><span class="cover-eyebrow">${eyebrow}</span></div>
+          <div class="cover-top">
+            <span class="cover-eyebrow">${eyebrow}</span>
+            ${dateTag ? `<span class="cover-date">${dateTag}</span>` : ''}
+          </div>
           <div class="title-box" id="titleBox"></div>
         </div>
-        <div class="cover-takeaway">
-          <div class="takeaway-head">
-            <span>💡</span>
-            <span>核心选型研判</span>
-          </div>
-          <div class="takeaway-content">${formatRichText(takeaway)}</div>
-        </div>
+        ${midHtml}
+        ${takeaway ? `
+          <div class="cover-takeaway">
+            <div class="takeaway-head">
+              <span>💡</span>
+              <span>${takeawayLabel}</span>
+            </div>
+            <div class="takeaway-content">${formatRichText(takeaway)}</div>
+          </div>` : ''}
       </div>
     `;
 
@@ -443,9 +550,9 @@
 
     requestAnimationFrame(() => {
       const box = document.getElementById('titleBox');
-      const maxH = 260;
+      const maxH = midHtml ? 205 : 260;
       const maxW = 345;
-      let fontSize = 42;
+      let fontSize = midHtml ? 38 : 42;
       box.style.fontSize = fontSize + 'px';
       while ((box.scrollHeight > maxH || box.scrollWidth > maxW) && fontSize > 24) {
         fontSize -= 1;
@@ -494,19 +601,22 @@
 
   function pkValFontSize(txt) {
     const len = String(txt || '').length;
-    if (len <= 9) return '19px';
-    if (len <= 14) return '15.5px';
-    return '13.5px';
+    if (len <= 9) return '18.5px';
+    if (len <= 14) return '15px';
+    return '13px';
   }
 
   function renderSpecCard(data) {
     const body = document.getElementById('cardBody');
     body.innerHTML = `
-      <div class="section-badge">${escapeHtml(data.badge_title || '📊 核心对比与真实账本')}</div>
-      <div class="spec-view" id="specWrap"></div>
+      <div class="section-badge">${escapeHtml(data.badge_title || '📊 核心事实对照')}</div>
+      <div class="spec-view" id="specWrap">
+        <div class="spec-sheet" id="specSheet"></div>
+      </div>
     `;
 
     const wrap = document.getElementById('specWrap');
+    const sheet = document.getElementById('specSheet');
 
     let pkItems = Array.isArray(data.pk_items) && data.pk_items.length > 0 ? data.pk_items.slice(0, 3) : [];
     if (pkItems.length === 0 && Array.isArray(data.table) && data.table.length >= 2) {
@@ -531,11 +641,11 @@
     }
 
     pkItems.forEach(pk => {
-      const card = document.createElement('div');
-      card.className = 'pk-card';
+      const row = document.createElement('div');
+      row.className = 'pk-row-block';
       const lSize = pkValFontSize(pk.left_val);
       const rSize = pkValFontSize(pk.right_val);
-      card.innerHTML = `
+      row.innerHTML = `
         <div class="pk-title">${escapeHtml(pk.title || '')}</div>
         <div class="pk-row">
           <div class="pk-col left">
@@ -551,14 +661,14 @@
           </div>
         </div>
       `;
-      wrap.appendChild(card);
+      sheet.appendChild(row);
     });
 
-    // 选型决策 Takeaway Capsule
     if (data.takeaway) {
       const take = document.createElement('div');
       take.className = 'takeaway-capsule';
-      take.innerHTML = `<strong>💡 选型决策：</strong>${formatRichText(data.takeaway)}`;
+      const lbl = escapeHtml(data.takeaway_label || '核心结论');
+      take.innerHTML = `<strong>💡 ${lbl}：</strong>${formatRichText(data.takeaway)}`;
       wrap.appendChild(take);
     }
   }
@@ -566,15 +676,16 @@
   function renderInsightCard(data) {
     const body = document.getElementById('cardBody');
     body.innerHTML = `
-      <div class="section-badge">${escapeHtml(data.badge_title || '🛠️ 3 条高价值实操避坑建议')}</div>
-      <div class="insight-view" id="insightWrap"></div>
+      <div class="section-badge">${escapeHtml(data.badge_title || '🧭 关键影响与应对建议')}</div>
+      <div class="insight-view">
+        <div class="rule-list" id="insightWrap"></div>
+      </div>
     `;
 
     const wrap = document.getElementById('insightWrap');
     let rules = Array.isArray(data.rules) && data.rules.length > 0 ? data.rules.slice(0, 3) : [];
 
     if (rules.length === 0) {
-      const icons = ['🚨', '⚡', '🎯'];
       const rawItems = [
         ...(Array.isArray(data.boundaries) ? data.boundaries : []),
         ...(Array.isArray(data.background) ? data.background : [])
@@ -586,28 +697,31 @@
       rules = rawItems.map((txt, idx) => {
         const m = txt.match(/^\*\*([^*]+)\*\*[：:\s]*(.+)$/);
         if (m) {
-          return { icon: icons[idx % icons.length], title: m[1].trim(), body: m[2].trim() };
+          return { title: m[1].trim(), body: m[2].trim() };
         }
         const colonIdx = txt.search(/[：:]/);
         if (colonIdx > 2 && colonIdx < 20) {
           return {
-            icon: icons[idx % icons.length],
             title: txt.slice(0, colonIdx).replace(/\*\*/g, '').trim(),
             body: txt.slice(colonIdx + 1).trim()
           };
         }
-        return { icon: icons[idx % icons.length], title: `核心研判 ${idx + 1}`, body: txt };
+        return { title: `关键研判 ${idx + 1}`, body: txt };
       });
     }
 
-    rules.forEach(r => {
-      const card = document.createElement('div');
-      card.className = 'rule-card';
-      card.innerHTML = `
-        <div class="rule-title"><span>${escapeHtml(r.icon || '💡')}</span><span>${escapeHtml(r.title || '')}</span></div>
-        <div class="rule-body">${formatRichText(r.body || '')}</div>
+    rules.forEach((r, idx) => {
+      const item = document.createElement('div');
+      item.className = 'rule-item';
+      const num = String(idx + 1).padStart(2, '0');
+      item.innerHTML = `
+        <div class="rule-num">${num}</div>
+        <div class="rule-content">
+          <div class="rule-title">${escapeHtml(r.title || '')}</div>
+          <div class="rule-body">${formatRichText(r.body || '')}</div>
+        </div>
       `;
-      wrap.appendChild(card);
+      wrap.appendChild(item);
     });
   }
 </script>

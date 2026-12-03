@@ -14,10 +14,10 @@ node scripts/generate_topic.js
 # 2. 按关键词筛选标题或摘要（已做 SQLite 参数化绑定，支持带引号词组）
 node scripts/generate_topic.js --topic "OpenAI"
 
-# 2b. 指定 5 大固定栏目之一生成（value=会员值不值 | models=哪个好用 | pitfalls=翻车避坑 | howto=职场用法 | news=大事件）
+# 2b. 指定 5 大固定栏目之一生成（news=前沿动态 | models=模型实测 | value=成本与套餐 | pitfalls=风险与风控 | howto=实战工作流）
 node scripts/generate_topic.js --pillar "value"
 
-# 2c. 核实型快讯模式（350~650字短平快快讯，同时兼容 X 官推与官方博客短讯）
+# 2c. 深度核实快讯模式（500~800字快讯体，同时兼容 X 官推与官方博客短讯）
 node scripts/generate_topic.js --mode brief --pillar "news"
 
 # 3. 指定特定 YouTube video_id 生成
@@ -51,6 +51,6 @@ node scripts/generate_topic.js --deploy
 - `output/index.json` 与 `output/archive/<issue_id>/`：历史归档总索引与完整期数快照目录（含卡片、原图与文案）。
 
 ## 在线预览工作台 (`index.html`)
-- 面向普通职场人与大众 AI 付费用户，左侧固定为 **5 大核心栏目**：`💸 会员值不值`（`value`）、`🏆 哪个好用`（`models`）、`🚨 翻车避坑`（`pitfalls`）、`🛠️ 职场用法`（`howto`）、`🔥 大事件`（`news`），优先按每期显式 `topic_id` / `topics` 精确归栏（旧期缺省时退回关键词匹配）。
+- 定位「半山 AI 内参」，左侧固定为 **5 大核心栏目**：`📡 前沿动态`（`news`）、`🧪 模型实测`（`models`）、`💰 成本与套餐`（`value`）、`⚠️ 风险与风控`（`pitfalls`）、`⚙️ 实战工作流`（`howto`），优先按每期显式 `topic_id` / `topics` 精确归栏（旧期缺省时退回关键词匹配）。
 - 读取 `output/index.json` 构建期数索引与左侧栏目计数，支持切换全部历史归档期，并读取 `meta.cards` 自适应渲染 3 卡或 4 卡画廊及「一手高清原图」下载区。
 - 「微信公众号」Tab 默认开启**图文排版预览视图**（渲染 Markdown 标题、表格、可点击原文链接与真实嵌入的 `evidence_*.jpg` 插图），支持一键「📋 复制文案」。

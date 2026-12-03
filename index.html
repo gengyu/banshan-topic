@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>半山 AI 实用指南 · 5大固定栏目工作台</title>
+<title>半山 AI 内参 · 前沿动态与实战选型工作台</title>
 <style>
   :root {
     --bg: #faf7f4;
@@ -325,14 +325,29 @@
     font-size: 18px;
     font-weight: 800;
     color: var(--accent);
-    margin: 22px 0 10px;
+    margin: 24px 0 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .wx-article blockquote {
+    margin: 14px 0 16px;
+    padding: 12px 15px;
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #3d2218;
+    line-height: 1.65;
   }
 
   .wx-article p { margin-bottom: 12px; }
   .wx-article ul, .wx-article ol { padding-left: 22px; margin-bottom: 14px; }
-  .wx-article li { margin-bottom: 6px; }
+  .wx-article li { margin-bottom: 8px; }
   .wx-article strong { color: #000000; }
-  .wx-article a { color: var(--accent); text-decoration: underline; word-break: break-all; }
+  .wx-article a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(184, 67, 50, 0.35); font-weight: 700; word-break: break-word; }
+  .wx-article a:hover { border-bottom-color: var(--accent); }
 
   .wx-article figure { margin: 16px 0; }
   .wx-article figure img {
@@ -350,14 +365,17 @@
     margin-top: 6px;
   }
 
-  .wx-table-wrap { overflow-x: auto; margin: 14px 0; }
+  .wx-table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--border); border-radius: 10px; }
   .wx-article table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   .wx-article th, .wx-article td {
-    padding: 9px 12px;
+    padding: 10px 12px;
     border-bottom: 1px solid var(--border);
     text-align: left;
+    vertical-align: top;
   }
-  .wx-article th { background: var(--surface-soft); font-weight: 800; }
+  .wx-article tr:last-child td { border-bottom: none; }
+  .wx-article tbody tr:nth-child(even) { background: rgba(245, 239, 234, 0.45); }
+  .wx-article th { background: var(--surface-soft); font-weight: 800; color: var(--text); }
 
   /* Tab 2: 小红书图文专属样式 */
   .cards-grid {
@@ -515,13 +533,17 @@
     cursor: pointer;
   }
 
-  /* 手机与窄屏：保持左话题、右列表/平台切换就地阅读 */
+  /* 手机与窄屏：列表态双栏选栏，阅读态隐藏左侧栏全宽展开正文 */
   @media (max-width: 959px) {
     body { padding: 10px 10px 32px; }
     .shell {
-      grid-template-columns: 106px minmax(0, 1fr);
+      grid-template-columns: 102px minmax(0, 1fr);
       gap: 10px;
     }
+    .shell[data-mobile-view="reader"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .shell[data-mobile-view="reader"] .rail { display: none; }
     .rail { top: 10px; padding: 6px 5px; }
     .rail-head { font-size: 11px; padding: 2px 5px 4px; }
     .dir-btn { padding: 7px 6px; font-size: 12.5px; }
@@ -546,7 +568,8 @@
     .platform-bar { padding: 10px 12px; }
     .tab-btn { font-size: 13px; padding: 6px 11px; }
     .copy-btn { font-size: 12.5px; padding: 6px 10px; }
-    .platform-body { padding: 14px 14px 24px; }
+    .platform-body { padding: 16px 16px 28px; }
+    .wx-article h1 { font-size: 20px; }
 
     .cards-grid {
       display: flex;
@@ -581,7 +604,7 @@
           <button class="tab-btn" data-tab="xhs_video" type="button" onclick="switchTab('xhs_video')">🎬 小红书视频</button>
         </div>
         <div class="bar-actions">
-          <button class="mobile-back" type="button" onclick="setMobileView('list')">← 文章列表</button>
+          <button class="mobile-back" type="button" onclick="setMobileView('list')">← 返回栏目列表</button>
           <button class="copy-btn" id="copyBtn" type="button" onclick="copyCurrentPlatform(this)">📋 复制文案</button>
         </div>
       </div>
@@ -601,11 +624,11 @@
 
   <script>
     const DIRECTIONS = [
-      { id: 'value', icon: '💸', short: '会员值不值', name: '💸 会员值不值', desc: '算清会员套餐、免费额度与平替方案，花最少的钱办最多的事', comp: 'components/02-price-pk.html', compLabel: '价格对比组件', match: /价格|便宜|美元|\$|账单|降价|性价比|套餐|额度|会员|Plus|Pro|订阅|免费/i, focusRegex: /价格|美元|\$|便宜|降价|账单|会员|套餐|省/i },
-      { id: 'models', icon: '🏆', short: '哪个好用', name: '🏆 哪个模型更好用', desc: '写方案、读长文档、做表格，实测对比各家AI到底谁更稳', comp: 'components/03-capability-bars.html', compLabel: '能力对比组件', match: /跑分|反超|旗舰|实测|对比|选型|搭配|好用|推理|写作/i, focusRegex: /反超|旗舰|实测|对比|适合|选|表现/i },
-      { id: 'pitfalls', icon: '🚨', short: '翻车避坑', name: '🚨 翻车与封号避坑', desc: '大厂暗改降智、优惠掉车、封号红线与账号自保指南', comp: 'components/01-text-verdict.html', compLabel: '避坑要点组件', match: /避坑|坑|骂惨|失控|删|封号|风控|误伤|降智|清退|风险/i, focusRegex: /封号|失控|降智|风险|避坑|别再|禁止|自保/i },
-      { id: 'howto', icon: '🛠️', short: '职场用法', name: '🛠️ 职场提问与用法', desc: '不写代码也能直接抄的好使提问模板与日常设置', comp: 'components/07-dialogue-sketch.html', compLabel: '用法模板组件', match: /提示词|提问|模板|用法|护栏|家规|口诀|配置|接入|自保|怎么用/i, focusRegex: /家规|提问|模板|停用|挪回|设置|口诀/i },
-      { id: 'news', icon: '🔥', short: '大事件', name: '🔥 AI 圈大事件解读', desc: '用大白话看懂大模型新发布、政策变化与平台格局洗牌', comp: 'components/06-chart-overlay.html', compLabel: '事件图解组件', match: /发布|公开|事件|大厂|反转|新规|迷惑操作|停服|下线/i, focusRegex: /发布|反转|新规|事件|公开|停服/i }
+      { id: 'news', icon: '📡', short: '前沿动态', name: '📡 前沿动态与行业解读', desc: '重大模型发布、联合安全行动与行业格局变化', comp: 'components/06-chart-overlay.html', compLabel: '动态图解组件', match: /发布|公开|事件|大厂|反转|新规|联合声明|量子/i, focusRegex: /发布|联合|量子|新规|反转|事件/i },
+      { id: 'models', icon: '🧪', short: '模型实测', name: '🧪 能力实测与选型', desc: '写作、推理、长文档与办公场景真实表现对比', comp: 'components/03-capability-bars.html', compLabel: '能力对比组件', match: /跑分|反超|旗舰|实测|对比|选型|搭配|推理/i, focusRegex: /反超|旗舰|实测|对比|适合|选|表现/i },
+      { id: 'value', icon: '💰', short: '成本与套餐', name: '💰 成本账本与套餐评估', desc: '订阅会员性价比、隐藏 Token 账单与降本路径', comp: 'components/02-price-pk.html', compLabel: '成本对比组件', match: /价格|便宜|美元|\$|账单|降价|性价比|套餐|额度|会员|Plus|Pro|订阅|免费/i, focusRegex: /价格|美元|\$|便宜|降价|账单|会员|套餐|省/i },
+      { id: 'pitfalls', icon: '⚠️', short: '风险与风控', name: '⚠️ 风险预警与规则变动', desc: '封号规则、暗改限流、隐私安全与合规红线', comp: 'components/01-text-verdict.html', compLabel: '风险要点组件', match: /封号|风控|误伤|降智|清退|风险|失控|删|加密/i, focusRegex: /封号|失控|降智|风险|加密|漏洞|禁止|自保/i },
+      { id: 'howto', icon: '⚙️', short: '实战工作流', name: '⚙️ 实战工作流与方法', desc: '可复用的提示词框架、安全护栏与提效设置', comp: 'components/07-dialogue-sketch.html', compLabel: '实战模板组件', match: /提示词|提问|模板|用法|护栏|家规|口诀|配置|接入|工作流/i, focusRegex: /家规|提问|模板|工作流|设置|口诀/i }
     ];
 
     const params = new URLSearchParams(location.search);
@@ -663,6 +686,15 @@
         if (!line) { i++; continue; }
         if (line.startsWith('# ')) { out.push(`<h1>${inlineFmt(line.slice(2))}</h1>`); i++; continue; }
         if (line.startsWith('## ')) { out.push(`<h2>${inlineFmt(line.slice(3))}</h2>`); i++; continue; }
+        if (line.startsWith('> ')) {
+          const quotes = [];
+          while (i < lines.length && lines[i].trim().startsWith('> ')) {
+            quotes.push(inlineFmt(lines[i].trim().slice(2)));
+            i++;
+          }
+          out.push(`<blockquote>${quotes.join('<br>')}</blockquote>`);
+          continue;
+        }
 
         const imgM = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
         if (imgM) {
@@ -971,10 +1003,14 @@
         }
       } catch (e) {}
 
-      // 若 URL 带 ?issue= 且未指定 ?dir=，自动定位到匹配该文章的方向
+      // 若 URL 带 ?issue= 且未指定 ?dir=，优先按文章主栏目定位，否则找匹配栏目
       if (activeIssueId && !activeDirId) {
         const target = allIssues.find(x => x.item.id === activeIssueId);
-        const dirMatch = target && DIRECTIONS.find(d => matchesDir(target, d));
+        const primaryId = target && Array.isArray(target.topics) && target.topics[0];
+        const dirMatch = target && (
+          DIRECTIONS.find(d => d.id === primaryId) ||
+          DIRECTIONS.find(d => matchesDir(target, d))
+        );
         if (dirMatch) activeDirId = dirMatch.id;
         setMobileView('reader');
       }
