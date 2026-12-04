@@ -537,7 +537,7 @@
   @media (max-width: 959px) {
     body { padding: 10px 10px 32px; }
     .shell {
-      grid-template-columns: 102px minmax(0, 1fr);
+      grid-template-columns: 118px minmax(0, 1fr);
       gap: 10px;
     }
     .shell[data-mobile-view="reader"] {
@@ -546,7 +546,7 @@
     .shell[data-mobile-view="reader"] .rail { display: none; }
     .rail { top: 10px; padding: 6px 5px; }
     .rail-head { font-size: 11px; padding: 2px 5px 4px; }
-    .dir-btn { padding: 7px 6px; font-size: 12.5px; }
+    .dir-btn { padding: 7px 6px; font-size: 12px; }
     .dir-count { display: none; }
 
     .article-col { position: static; max-height: none; overflow: visible; padding-right: 0; }
@@ -1011,7 +1011,13 @@
         if (dirMatch) activeDirId = dirMatch.id;
         setMobileView('reader');
       }
-      if (!DIRECTIONS.some(d => d.id === activeDirId)) activeDirId = DIRECTIONS[0].id;
+      if (!DIRECTIONS.some(d => d.id === activeDirId)) {
+        const latestPrimary = allIssues[0] && Array.isArray(allIssues[0].topics) && allIssues[0].topics[0];
+        const fallbackDir = (latestPrimary && DIRECTIONS.find(d => d.id === latestPrimary))
+          || DIRECTIONS.find(d => getMatches(d).length > 0)
+          || DIRECTIONS[0];
+        activeDirId = fallbackDir.id;
+      }
 
       renderRail();
       renderArticles(ts);

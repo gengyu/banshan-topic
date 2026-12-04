@@ -1200,3 +1200,25 @@
 - `components/`, `components.html`, `topics.html`, `data/`, `scripts/adapters/`, `scripts/update_*.py`, `docs/*.md`, `output/*`: 清理全部历史内容与冗余文件，重设 `output/index.json`。
 - `progress.md`: 追加本轮清场与提示词抽离记录。
 - 回滚方式：执行 `git reset --hard 9a3fc2b`（注：`output/` 归档受 `.gitignore` 忽略，已随清场移除，需回溯代码/文档请检出 `9a3fc2b`）。
+
+
+
+## 2026-12-05 - Task: 优化提示词与阅读器体验，完成首篇《OpenAI ChatGPT Sites》全套内容生成与上线
+
+### What was done
+- **强化提示词反套话与前端渲染约束**：在 [prompts/content.md](file:///Users/gengyu/code/banshan-topic/prompts/content.md) 中补充去 AI 套话规范（禁用虚假反差、伪深刻短句与感叹号）及前端 Markdown 兼容约束（限定标准标题、表格与完整 `[主体：标题](URL)` 外链，禁 `###`、`---`、`$`），并在 [scripts/generate_topic.js](file:///Users/gengyu/code/banshan-topic/scripts/generate_topic.js) 中修复非 YouTube 素材缺少 `transcript` 时对 `description` / `ai_summary` 的正文回退。
+- **修复首屏默认落点与移动端栏宽**：更新 [index.html](file:///Users/gengyu/code/banshan-topic/index.html)，当列表不为空且 URL 未指定栏目时自动落入最新成稿的主栏目（避免首页默认空屏），并将手机列表态左侧栏目宽从 `102px` 调至 `118px`（`12px` 字号）以消除“成本与套餐/风险与风控/实战工作流”名称截断。
+- **完成首篇实操内容生产与 4 卡渲染**：基于 `mm` 监控库内 OpenAI 官方 `ChatGPT Sites` Ep.1–Ep.5 一手视频转录（`tivikEpFTIY`、`la8wDFOcAbM`、`Y0TCFh57s2A`、`7WAElql7uJM`、`rjs6HzIq_xc`）及 Ep.1 实机 UI 截图（`evidence_1.jpg`、`evidence_2.jpg`），生成 `2026-12-04_tivikEpFTIY` 深度实操成稿（覆盖 Plus/Pro 与企业权限、内置数据库/存储/插件与 `dot` 改版流程、以及站内调 AI 另走 API 按量计费红线），通过 `--render-only` 输出全套 4 张 `1170×1560` 卡片及公众号/小红书/微博多端文案包。
+
+### Testing
+- **脚本语法与信源链接实测**：`node --check scripts/generate_topic.js` 通过；在 `mm` 经代理实测 5 条参考 YouTube 链接均返回 `HTTP 200`；实机运行 `node scripts/generate_topic.js --id tivikEpFTIY --pillar howto --mode deep` 时因 `SILICONFLOW_API_KEY` 余额不足（`HTTP 402`）在实时 LLM/VLM 阶段中止，随后基于已核实官方转录与官方教程帧通过 `--render-only` 完成 Chrome CDP 全套渲染。
+- **4 张视觉卡片与多端网页核验**：逐张核查 `card_1_cover.png` ~ `card_4_insight.png`，修复初次渲染中的摘要三行截断及截图标题单字换行后复检通过；在 `mm` 无头 Chrome 中分别验证 `390×844` 手机列表态/阅读态及 `1440×900` 桌面端，确认 `5` 个栏目名均完整无截断、默认自动进入 `⚙️ 实战工作流 1`、阅读态正文全宽 `368px`（`.rail` 隐藏、`scrollOverflow: false`）、`5` 条外链可点击、`4` 张 `1170×1560` 卡片与 `2` 张 `1920×1080` 实机截图均正常加载。
+- **三端同步与阿里云线上核验**：同步并推送 `mm` / 本机 / GitHub `main`，并同步 `output/` 与 `index.html` 至阿里云线上环境后验证页面与产物均返回 `HTTP 200`。
+
+### Notes
+- `prompts/content.md`: 增加去 AI 套话规则、Markdown 渲染器兼容边界与参考链接格式约束。
+- `scripts/generate_topic.js`: 修复 `fetchSourceData` 无字幕时正文回退 `description || ai_summary` 的逻辑。
+- `index.html`: 优化默认落入有内容的主栏目逻辑，并微调窄屏左侧栏目列宽消除文字截断。
+- `output/*`, `output/archive/2026-12-04_tivikEpFTIY/*`: 生成首期正式成稿 `2026-12-04_tivikEpFTIY`（受 `.gitignore` 忽略，经 `sync_from_mm.sh` 与部署命令在工作区及线上同步）。
+- `progress.md`: 追加本轮提示词/前端修复与首篇成稿上线记录。
+- 回滚方式：执行 `git reset --hard 4a928b0`，再通过 `rsync` 清理或还原 `output/` 并推送阿里云。

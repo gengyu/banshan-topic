@@ -351,7 +351,11 @@ print(json.dumps(dict(row), ensure_ascii=False))
   data.published_date = pub;
   data.description = desc;
   data.paragraphs = normalizeParagraphs(data.paragraphs_json);
-  data.timestamped_transcript = buildBalancedTimestampedTranscript(data.paragraphs, data.transcript, 22000);
+  data.timestamped_transcript = buildBalancedTimestampedTranscript(
+    data.paragraphs,
+    data.transcript || data.description || data.ai_summary || '',
+    22000
+  );
 
   console.log(`[Step 1] 选中: ${data.title}`);
   console.log(`[Step 1] 频道: ${data.channel_name} | 日期: ${data.published_date} | 段落: ${data.paragraphs.length} 段 | 全片时间轴字幕: ${data.timestamped_transcript.length} 字`);
