@@ -53,6 +53,6 @@ node scripts/generate_topic.js --deploy
 ## 本地预览、图文编辑与网关直发 (`index.html` + `scripts/serve.js`)
 - 定位「半山 AI 内参」，左侧固定为 **5 大核心栏目**：`📡 前沿动态`（`news`）、`🧪 模型实测`（`models`）、`💰 成本与套餐`（`value`）、`⚠️ 风险与风控`（`pitfalls`）、`⚙️ 实战工作流`（`howto`），优先按每期显式 `topic_id` / `topics` 精确归栏（旧期缺省时退回关键词匹配）。
 - 读取 `output/index.json` 构建期数索引与左侧栏目计数，支持切换全部历史归档期，并读取 `meta.cards` 自适应渲染 3 卡或 4 卡画廊及「一手高清原图」下载区。
-- 「微信公众号」Tab 默认开启**图文排版预览视图**（渲染 Markdown 标题、表格、可点击原文链接与真实嵌入的 `evidence_*.jpg` 插图），支持一键「📋 复制文案」。
-- 新增 **「✏️ 图文编辑发布」Tab（支持 `?tab=editor` 直达）**：支持直接粘贴标题/正文/标签，拖拽、选择或 `Ctrl/Cmd+V` 粘贴本地图片（转 Base64）或添加 URL / `mm` 本机路径（0~18 张，不传则由网关生成文字卡片兜底），也支持一键「填入当前文章与卡片」，直调 `mm` 上的 `yt-publish-service` 图文接口（`POST /api/publish/articles`、`POST /api/publish/articles/resolve-account`、`GET /api/publish/articles/jobs/:id`、`POST /api/publish/articles/jobs/:id/stop` 等）。
-- 为避开公网 HTTPS 对内网 HTTP 接口的 Mixed Content 拦截，本地或内网使用请直接运行 `node scripts/serve.js`（默认监听 `0.0.0.0:9886`），浏览器打开 `http://127.0.0.1:9886/?tab=editor` 或 `http://192.168.0.104:9886/?tab=editor`。
+- 「微信公众号」Tab 默认开启**图文排版预览视图**（渲染 Markdown 标题、表格、可点击原文链接与真实嵌入的 `evidence_*.jpg` 插图），支持一键「📋 复制文案」，右上角提供「✏️ 极简发图文 ↗」直达 [publish.html](file:///Users/gengyu/code/banshan-topic/publish.html)。
+- **独立极简发图文页面（`publish.html`）**：从阅读工作台彻底拆离，首屏只保留「1. 贴正文（支持 `Ctrl/Cmd+V` 贴图） ➔ 2. 标题（留空自动截取正文首句前 18 字） ➔ 3. 选账号/平台 ➔ 立即发布」，配图/标签/内参导入/网关高级设置默认折叠收起，直调 `mm` 上的 `yt-publish-service`（`POST /api/publish/articles`、不传图自动生成 `1080×1440` 文字卡）。
+- 在 `mm` 运行 `node scripts/serve.js`（监听 `0.0.0.0:9886`），浏览器访问 `http://192.168.0.104:9886/publish.html` 或 `http://127.0.0.1:9886/publish.html`。

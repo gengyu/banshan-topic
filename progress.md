@@ -1244,3 +1244,21 @@
 - `README.md`, `docs/GENERATE_TOPIC_PIPELINE.md`: 补充本地启动命令与图文编辑网关直发说明。
 - `progress.md`: 追加本轮图文编辑与本地运行记录。
 - 回滚方式：执行 `git reset --hard fcb3202`（或 `git checkout fcb3202 -- index.html README.md docs/GENERATE_TOPIC_PIPELINE.md progress.md && rm -f scripts/serve.js`）并同步 `mm`。
+
+
+## 2026-12-07 - Task: 拆离并上线独立极简发图文页面 publish.html，还原纯净阅读工作台
+
+### What was done
+- **新建独立极简发图文页面（[publish.html](file:///Users/gengyu/code/banshan-topic/publish.html)）**：彻底脱离 AI 栏目与多平台阅读 Tab 干扰，首屏仅保留「贴入正文（不填标题自动取首句前 18 字）➔ 选账号与平台（不选则按账号全启用平台发布）➔ 立即发布」，把可选配图/Tags/导入最新内参以及 `API Base / x-api-key / skipSubmit` 高级设置全部折叠收起，特别优化 300 字纯长文免配图自动出文字卡的极简发版体验。
+- **还原纯净阅读台并更新服务端引导（[index.html](file:///Users/gengyu/code/banshan-topic/index.html)、[scripts/serve.js](file:///Users/gengyu/code/banshan-topic/scripts/serve.js)、[README.md](file:///Users/gengyu/code/banshan-topic/README.md)、[GENERATE_TOPIC_PIPELINE.md](file:///Users/gengyu/code/banshan-topic/docs/GENERATE_TOPIC_PIPELINE.md)）**：移除 `index.html` 中内嵌的编辑器 Tab 与样式脚本，仅在操作栏保留 `✏️ 极简发图文 ↗` 跳转链接；同步更新文档与控制台入口提示为 `/publish.html`。
+
+### Testing
+- **无头浏览器与三端截图实测**：在 `mm` 通过 Chrome 校验 `index.html`（3 个纯净阅读 Tab + `✏️ 极简发图文 ↗` 链接）与 `publish.html?api=...`（粘贴 320 字正文、不填标题、不传图片、不选平台直接发布 ➔ 自动截取 18 字标题并提交 `POST /publish/articles`，轮询更新至 `completed`，`generatedFallbackCard: true`），桌面端（`1440×900`）与移动端（`390×844`）`ERRORS: []` 且 `scrollOverflow: false`，目视截图排版清晰无遮挡。
+- **服务可访问性与同步校验**：`node --check scripts/serve.js` 通过；`mm` 的 `9886` 服务返回 `http://127.0.0.1:9886/publish.html` `HTTP 200 OK`；同步提交至 `mm`、本机与 GitHub `main`。
+
+### Notes
+- `publish.html`: 新增独立极简图文发布页（支持 300 字纯长文直接贴完发布、留空自动生成标题与服务端兜底文字卡）。
+- `index.html`: 还原纯净 3 Tab 阅读台，仅保留前往 `publish.html` 的跳转按钮。
+- `scripts/serve.js`, `README.md`, `docs/GENERATE_TOPIC_PIPELINE.md`: 更新启动提示与页面结构说明为 `publish.html`。
+- `progress.md`: 追加本轮界面拆离与极简发布页上线记录。
+- 回滚方式：执行 `git reset --hard 4d5b9a4` 并同步 `mm`。

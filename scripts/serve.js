@@ -51,6 +51,6 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`半山工作台与图文编辑器已启动:`);
-  console.log(`  本机访问: http://127.0.0.1:${PORT}/?tab=editor`);
-  console.log(`  阅读视图: http://127.0.0.1:${PORT}/`);
+  console.log(`  极简发布: http://127.0.0.1:${PORT}/publish.html`);
+  console.log(`  阅读工作台: http://127.0.0.1:${PORT}/`);
 });
