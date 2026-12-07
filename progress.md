@@ -1262,3 +1262,23 @@
 - `scripts/serve.js`, `README.md`, `docs/GENERATE_TOPIC_PIPELINE.md`: 更新启动提示与页面结构说明为 `publish.html`。
 - `progress.md`: 追加本轮界面拆离与极简发布页上线记录。
 - 回滚方式：执行 `git reset --hard 4d5b9a4` 并同步 `mm`。
+
+
+## 2026-12-07 - Task: 为 publish.html 增加持久化图文管理库，并抓拍 @GoogleDeepMind 推特截图与生成 Gemini 4 Live 快稿
+
+### What was done
+- **新增轻量图文管理后端与前端管理库（[scripts/serve.js](file:///Users/gengyu/code/banshan-topic/scripts/serve.js)、[publish.html](file:///Users/gengyu/code/banshan-topic/publish.html)）**：在 `9886` 服务新增 `GET / POST / DELETE /api/posts` 接口持久化读写 `output/posts.json`；在 `publish.html` 增加「💾 存草稿」「➕ 新建空白稿件」及底部「📚 图文管理库」（支持全部/草稿/已发布筛选、点击载入编辑重发、同步网关任务结果、删除），并在发布完成轮询后自动更新对应记录状态。
+- **采集 `@GoogleDeepMind` 推特截图并预写入首条待发图文（[output/posts.json](file:///Users/gengyu/code/banshan-topic/output/posts.json)）**：从 `mm` 无头 Chrome 经官方推文嵌入页精准裁切 `tw_2128176059686248660` 推文截图至 `output/gemini4_live_tweet.png`，并复用监控库官方封面 `output/gemini4_live_cover.jpg`；写入约 `367` 字《谷歌语音快3倍，普通耳机就能同传》待发草稿及配图引用（`publish.html` 打开即可自动加载并带出 2 张 Base64 配图）。
+- **更新文档与缩略图展示**：微调 [publish.html](file:///Users/gengyu/code/banshan-topic/publish.html) 预览缩略图为 `object-fit: contain` 以完整显示横竖图，并同步更新 [GENERATE_TOPIC_PIPELINE.md](file:///Users/gengyu/code/banshan-topic/docs/GENERATE_TOPIC_PIPELINE.md)。
+
+### Testing
+- **图文管理库接口与页面实测**：`node --check scripts/serve.js` 通过；在 `mm` 重启 `9886` 服务后通过无头 Chrome 访问 `http://127.0.0.1:9886/publish.html` 实测自动加载 `post_20261207_gemini4_live`（16 字标题、367 字正文、4 个标签与 2 张 Base64 推特图片）、图文管理库筛选与 `POST/GET/DELETE /api/posts` CRUD 闭环全部正常（`ERRORS: []`，桌面 `1280×960` 与手机 `390×844` 均 `scrollOverflow: false`）。
+- **目视截图与三端同步**：目视确认裁切版推特原图截图与管理库页面渲染完整清晰；同步代码至 `mm`、本机与 GitHub `main`（注：`output/posts.json`、`output/gemini4_live_*` 受 `.gitignore` 忽略，经工作区 `rsync` 同步至 `mm` 与本机）。
+
+### Notes
+- `scripts/serve.js`: 增加 `output/posts.json` 持久化接口 `GET/POST/DELETE /api/posts`。
+- `publish.html`: 新增图文管理库列表、存草稿、自动带出草稿内附图片及 `object-fit: contain` 缩略图展示。
+- `output/posts.json`, `output/gemini4_live_tweet.png`, `output/gemini4_live_cover.jpg`: 写入 `Gemini 4 Live` 3倍速同传图文草稿及 2 张官方推文配图。
+- `docs/GENERATE_TOPIC_PIPELINE.md`: 补充 `/api/posts` 持久化管理说明。
+- `progress.md`: 追加本轮图文管理与推特配图直写记录。
+- 回滚方式：执行 `git reset --hard 994ef7b` 并删除 `output/posts.json` 与 `output/gemini4_live_*`，同步并重启 `mm:9886` 服务。

@@ -205,9 +205,9 @@
   .img-tile img {
     width: 100%;
     aspect-ratio: 3 / 4;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
-    background: #efe8e1;
+    background: #f5efea;
   }
   .img-ops {
     padding: 5px;
@@ -264,6 +264,23 @@
     .grid-2 { grid-template-columns: 1fr; }
     .publish-btn { width: 100%; }
   }
+  .post-row {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    border-radius: 11px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .post-preview {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 </style>
 </head>
 <body>
@@ -308,9 +325,13 @@
           </div>
           <div class="chips" id="platformChips"></div>
         </div>
-        <button class="publish-btn" id="publishBtn" type="button" onclick="submitPublish()">🚀 立即发布</button>
+        <div class="chips" style="flex-wrap:nowrap;">
+          <button class="pill-btn" type="button" onclick="saveAsDraft()" title="保存到服务端图文管理库">💾 存草稿</button>
+          <button class="publish-btn" id="publishBtn" type="button" onclick="submitPublish()">🚀 立即发布</button>
+        </div>
       </div>
 
+      <div id="editingBar" class="hint" style="display:none;"></div>
       <div id="submitNotice"></div>
     </main>
 
@@ -388,6 +409,14 @@
     </details>
 
     <section class="card" id="jobCard" style="display:none;"></section>
+
+    <section class="card" id="postsCard">
+      <div class="label-row">
+        <span id="postsTitle">📚 图文管理库 (0)</span>
+        <div class="chips" id="postFilterChips"></div>
+      </div>
+      <div id="postsList" style="display:flex;flex-direction:column;gap:9px;"></div>
+    </section>
   </div>
 
   <script>
@@ -416,7 +445,10 @@
       gwMsg: '检测网关中...',
       submitting: false,
       activeJob: null,
-      pollTimer: null
+      pollTimer: null,
+      editingPostId: saved.editingPostId || '',
+      posts: [],
+      postFilter: 'all'
     };
 
     const $ = id => document.getElementById(id);
@@ -432,7 +464,8 @@
           title: state.title,
           content: state.content,
           tagsText: state.tagsText,
-          skipSubmit: state.skipSubmit
+          skipSubmit: state.skipSubmit,
+          editingPostId: state.editingPostId
         }));
       } catch (e) {}
     }
@@ -726,6 +759,19 @@
       $('submitNotice').innerHTML = '';
       updateCounters();
 
+      const savedPost = await upsertPostRecord({
+        id: state.editingPostId || undefined,
+        title,
+        content,
+        tags,
+        account,
+        platforms: state.platforms,
+        images: state.images.map(im => im.sourceRef || im.payloadValue).filter(x => typeof x === 'string' && !x.startsWith('data:') && x.length < 512),
+        imageSummary: `${state.images.length} 张`,
+        status: 'publishing'
+      });
+      if (savedPost) state.editingPostId = savedPost.id;
+
       try {
         const res = await fetch(`${state.apiBase}/publish/articles`, {
           method: 'POST',
@@ -736,20 +782,24 @@
         if (!res.ok) {
           const msg = Array.isArray(data.message) ? data.message.join('；') : (data.message || JSON.stringify(data));
           $('submitNotice').innerHTML = `<div class="alert err">提交失败 (HTTP ${res.status}): ${esc(msg)}</div>`;
+          if (state.editingPostId) await upsertPostRecord({ id: state.editingPostId, status: 'failed', lastError: msg });
         } else {
-          state.activeJob = data.job || { id: data.jobId, account: data.account, accountName: data.accountName, profile: data.profile, title, imageCount: state.images.length, generatedFallbackCard: data.generatedFallbackCard, status: 'queued', items: [] };
+          const jid = data.jobId || data.job?.id || '';
+          state.activeJob = data.job || { id: jid, account: data.account, accountName: data.accountName, profile: data.profile, title, imageCount: state.images.length, generatedFallbackCard: data.generatedFallbackCard, status: 'queued', items: [] };
           renderJobCard();
-          startPoll(data.jobId || state.activeJob.id);
+          if (state.editingPostId) await upsertPostRecord({ id: state.editingPostId, status: state.activeJob.status || 'queued', lastJobId: jid, lastError: '' });
+          startPoll(jid, state.editingPostId);
         }
       } catch (e) {
         $('submitNotice').innerHTML = `<div class="alert err">请求失败：${esc(e.message || e)}</div>`;
+        if (state.editingPostId) await upsertPostRecord({ id: state.editingPostId, status: 'failed', lastError: e.message || String(e) });
       } finally {
         state.submitting = false;
         updateCounters();
       }
     }
 
-    function startPoll(jobId) {
+    function startPoll(jobId, postId = '') {
       if (state.pollTimer) clearInterval(state.pollTimer);
       state.pollTimer = setInterval(async () => {
         try {
@@ -762,6 +812,10 @@
             if (!['queued', 'running'].includes(data.job.status)) {
               clearInterval(state.pollTimer);
               state.pollTimer = null;
+              if (postId) {
+                const mapped = data.job.status === 'completed' ? 'published' : data.job.status;
+                await upsertPostRecord({ id: postId, status: mapped, lastJobId: jobId });
+              }
             }
           }
         } catch (e) {}
@@ -792,6 +846,7 @@
     }
 
     function clearDraft() {
+      state.editingPostId = '';
       state.title = '';
       state.content = '';
       state.tagsText = '';
@@ -803,6 +858,219 @@
       saveDraft();
       updateCounters();
       renderExtras();
+      renderEditingBar();
+    }
+
+    function renderEditingBar() {
+      const el = $('editingBar');
+      if (!el) return;
+      if (!state.editingPostId) {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'space-between';
+      el.innerHTML = `<span>当前关联库条目：<code>${esc(state.editingPostId)}</code></span><button type="button" class="pill-btn" onclick="clearDraft()">➕ 新建空白稿件</button>`;
+    }
+
+    async function upsertPostRecord(payload) {
+      try {
+        const res = await fetch('/api/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) return null;
+        const d = await res.json();
+        await loadPosts(false);
+        return d.post || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function saveAsDraft() {
+      const content = state.content.trim();
+      if (!content) {
+        $('submitNotice').innerHTML = `<div class="alert err">请先贴入正文后再存草稿。</div>`;
+        return;
+      }
+      const title = state.title.trim() || deriveTitleFromContent(content);
+      const savedPost = await upsertPostRecord({
+        id: state.editingPostId || undefined,
+        title,
+        content,
+        tags: parseTags(state.tagsText),
+        account: state.account.trim() || '耿玉',
+        platforms: state.platforms,
+        images: state.images.map(im => im.sourceRef || im.payloadValue).filter(x => typeof x === 'string' && !x.startsWith('data:') && x.length < 512),
+        imageSummary: `${state.images.length} 张`,
+        status: 'draft'
+      });
+      if (savedPost) {
+        state.editingPostId = savedPost.id;
+        saveDraft();
+        renderEditingBar();
+        $('submitNotice').innerHTML = `<div class="alert ok">已保存到图文管理库：${esc(savedPost.title)}</div>`;
+      }
+    }
+
+    async function loadPosts(allowAutofill = false) {
+      try {
+        const res = await fetch(`/api/posts?t=${Date.now()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        state.posts = Array.isArray(data.posts) ? data.posts : [];
+        renderPostsList();
+        if (allowAutofill && state.posts.length > 0 && !state.content.trim() && !state.title.trim()) {
+          applyPostIntoEditor(state.posts[0], false);
+        }
+      } catch (e) {}
+    }
+
+    async function applyPostIntoEditor(post, showNotice = true) {
+      if (!post) return;
+      state.editingPostId = post.id || '';
+      state.title = String(post.title || '');
+      state.content = String(post.content || '');
+      state.tagsText = Array.isArray(post.tags) ? parseTags(post.tags.join(' ')).join(' ') : '';
+      if (post.account) { state.account = post.account; $('accountInput').value = post.account; }
+      if (Array.isArray(post.platforms)) state.platforms = post.platforms;
+      $('titleInput').value = state.title;
+      $('contentInput').value = state.content;
+      $('tagsInput').value = state.tagsText;
+
+      state.images = [];
+      if (Array.isArray(post.images) && post.images.length > 0) {
+        for (const src of post.images) {
+          if (typeof src !== 'string' || !src.trim()) continue;
+          const clean = src.trim();
+          if (/^https?:\/\//i.test(clean) || clean.startsWith('/')) {
+            state.images.push({ label: clean.split('/').pop() || clean, previewSrc: /^https?:\/\//i.test(clean) ? clean : '', payloadValue: clean });
+          } else {
+            try {
+              const r = await fetch(`${clean}?t=${Date.now()}`);
+              if (r.ok) {
+                const b64 = await readBlob(await r.blob());
+                state.images.push({ label: clean.split('/').pop() || clean, previewSrc: b64, payloadValue: b64, sourceRef: clean });
+              }
+            } catch (e) {}
+          }
+        }
+        if (state.images.length > 0) $('extrasFold').open = true;
+      }
+
+      saveDraft();
+      updateCounters();
+      renderChips();
+      renderExtras();
+      renderEditingBar();
+      if (showNotice) {
+        $('submitNotice').innerHTML = `<div class="alert ok">已载入：<strong>${esc(state.title || '无标题')}</strong>（可直接修改或点击发布）</div>`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function loadPostById(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (p) applyPostIntoEditor(p, true);
+    }
+
+    async function deletePost(id) {
+      try {
+        await fetch(`/api/posts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (state.editingPostId === id) {
+          state.editingPostId = '';
+          saveDraft();
+          renderEditingBar();
+        }
+        await loadPosts(false);
+      } catch (e) {}
+    }
+
+    async function syncPostJob(id, jobId) {
+      if (!jobId) return;
+      try {
+        const res = await fetch(`${state.apiBase}/publish/articles/jobs/${encodeURIComponent(jobId)}`, { headers: headers(false) });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d.job) {
+          state.activeJob = d.job;
+          renderJobCard();
+          const mapped = d.job.status === 'completed' ? 'published' : d.job.status;
+          await upsertPostRecord({ id, status: mapped, lastJobId: jobId });
+        }
+      } catch (e) {}
+    }
+
+    function setPostFilter(f) {
+      state.postFilter = f;
+      renderPostsList();
+    }
+
+    function renderPostsList() {
+      const counts = {
+        all: state.posts.length,
+        draft: state.posts.filter(p => p.status === 'draft').length,
+        published: state.posts.filter(p => p.status === 'published' || p.status === 'completed').length
+      };
+      $('postsTitle').textContent = `📚 图文管理库 (${counts.all})`;
+      const filters = [
+        { id: 'all', label: `全部 ${counts.all}` },
+        { id: 'draft', label: `草稿 ${counts.draft}` },
+        { id: 'published', label: `已发布 ${counts.published}` }
+      ];
+      $('postFilterChips').innerHTML = filters.map(f => `
+        <button type="button" class="chip ${state.postFilter === f.id ? 'active' : ''}" onclick="setPostFilter('${f.id}')">${esc(f.label)}</button>
+      `).join('');
+
+      const list = state.posts.filter(p => {
+        if (state.postFilter === 'draft') return p.status === 'draft';
+        if (state.postFilter === 'published') return p.status === 'published' || p.status === 'completed';
+        return true;
+      });
+
+      if (list.length === 0) {
+        $('postsList').innerHTML = `<div class="hint">当前分类暂无图文，写好正文点「💾 存草稿」或「🚀 立即发布」会自动收入这里。</div>`;
+        return;
+      }
+
+      const stLabel = (s) => ({
+        draft: ['📝 草稿', ''],
+        queued: ['⏳ 排队中', 'warn'],
+        publishing: ['⏳ 提交中', 'warn'],
+        running: ['⏳ 发布中', 'warn'],
+        published: ['✅ 已发布', 'ok'],
+        completed: ['✅ 已发布', 'ok'],
+        partial_failed: ['⚠️ 部分失败', 'warn'],
+        failed: ['❌ 失败', 'err'],
+        stopped: ['⏹ 已停止', '']
+      }[s] || [s || '草稿', '']);
+
+      $('postsList').innerHTML = list.map(p => {
+        const [txt, cls] = stLabel(p.status);
+        const dt = String(p.updatedAt || p.createdAt || '').replace('T', ' ').slice(0, 16);
+        const plats = (Array.isArray(p.platforms) && p.platforms.length) ? p.platforms.join('、') : '默认全平台';
+        const tagsStr = (Array.isArray(p.tags) && p.tags.length) ? p.tags.map(t => `#${t}`).join(' ') : '';
+        return `
+          <div class="post-row">
+            <div class="label-row">
+              <strong>${esc(p.title || '无标题')}</strong>
+              <span class="status-pill ${cls}">${esc(txt)}</span>
+            </div>
+            <div class="post-preview">${esc(p.content || '')}</div>
+            <div class="label-row" style="font-weight:600;">
+              <span class="hint">${esc(dt)} · 账号: ${esc(p.account || '耿玉')} · ${esc(plats)}${tagsStr ? ` · ${esc(tagsStr)}` : ''}</span>
+              <div class="chips">
+                <button type="button" class="pill-btn" onclick="loadPostById('${esc(p.id)}')">✏️ 编辑 / 重发</button>
+                ${p.lastJobId ? `<button type="button" class="pill-btn" onclick="syncPostJob('${esc(p.id)}','${esc(p.lastJobId)}')">🔄 同步结果</button>` : ''}
+                <button type="button" class="pill-btn" onclick="deletePost('${esc(p.id)}')" style="color:#b91c1c;">🗑️ 删除</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     async function importLatestIssue() {
@@ -873,9 +1141,11 @@
         if (d && Array.isArray(d.items) && d.items.length > 0) $('importLatestBtn').style.display = 'inline-block';
       }).catch(() => {});
 
+      loadPosts(true);
       updateCounters();
       renderChips();
       renderExtras();
+      renderEditingBar();
       renderBanner();
       probeGateway();
     }
