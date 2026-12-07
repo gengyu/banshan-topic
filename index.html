@@ -506,6 +506,213 @@
     text-decoration: none;
   }
 
+  /* 图文编辑与网关直发面板 */
+  .ed-wrap { display: flex; flex-direction: column; gap: 14px; }
+  .ed-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ed-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .ed-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ed-field { display: flex; flex-direction: column; gap: 5px; }
+  .ed-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+  .ed-input, .ed-textarea {
+    width: 100%;
+    border: 1px solid rgba(28, 25, 23, 0.16);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .ed-input:focus, .ed-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .ed-textarea { min-height: 180px; resize: vertical; }
+  .ed-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .ed-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ed-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .ed-chip.dim { opacity: 0.55; }
+  .ed-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ed-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ed-btn-primary {
+    border: none;
+    background: var(--accent);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ed-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  .ed-btn-danger {
+    border: 1px solid rgba(185, 28, 28, 0.3);
+    background: #fef2f2;
+    color: #b91c1c;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ed-status {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .ed-status.ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .ed-status.warn { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .ed-status.err { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .ed-drop {
+    border: 1.5px dashed rgba(184, 67, 50, 0.35);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .ed-drop.drag { background: var(--accent-soft); border-color: var(--accent); }
+  .ed-img-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 10px;
+  }
+  .ed-img-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .ed-img-thumb {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: #efe8e1;
+    display: block;
+  }
+  .ed-img-meta {
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .ed-img-ops {
+    display: flex;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .ed-mini-btn {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    border-radius: 5px;
+    padding: 2px 0;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .ed-alert {
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .ed-alert.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+  .ed-alert.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  .ed-alert.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+  .ed-job-items { display: flex; flex-direction: column; gap: 8px; }
+  .ed-job-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  .ed-job-logs {
+    margin-top: 6px;
+    padding: 7px 9px;
+    background: #f5efea;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    max-height: 130px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
   /* 轻量大图预览灯箱 */
   .lightbox {
     display: none;
@@ -581,6 +788,7 @@
     .card-tile { flex: 0 0 72%; scroll-snap-align: start; }
     .video-grid { grid-template-columns: 1fr; }
     .video-cover { max-width: 180px; }
+    .ed-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -599,6 +807,7 @@
           <button class="tab-btn active" data-tab="wechat" type="button" onclick="switchTab('wechat')">📗 公众号</button>
           <button class="tab-btn" data-tab="xhs_image" type="button" onclick="switchTab('xhs_image')">📕 小红书图文</button>
           <button class="tab-btn" data-tab="xhs_video" type="button" onclick="switchTab('xhs_video')">🎬 小红书视频</button>
+          <button class="tab-btn" data-tab="editor" type="button" onclick="switchTab('editor')">✏️ 图文编辑发布</button>
         </div>
         <div class="bar-actions">
           <button class="mobile-back" type="button" onclick="setMobileView('list')">← 返回栏目列表</button>
@@ -632,7 +841,7 @@
     let allIssues = [];
     let activeDirId = params.get('dir') || '';
     let activeIssueId = params.get('issue') || '';
-    let activeTab = ['wechat', 'xhs_image', 'xhs_video'].includes(params.get('tab')) ? params.get('tab') : 'wechat';
+    let activeTab = ['wechat', 'xhs_image', 'xhs_video', 'editor'].includes(params.get('tab')) ? params.get('tab') : 'wechat';
     let lbItems = [];
     let lbIndex = 0;
 
@@ -784,8 +993,12 @@
       if (matches.length === 0) {
         document.getElementById('articleCol').innerHTML = headHtml + `
           <div class="empty-state">该栏目暂无已生成内容。</div>`;
-        document.getElementById('platformBody').innerHTML = `
-          <div class="empty-state">当前暂无文章可预览。<br>在 <code>ssh mm</code> 运行 <code>node scripts/generate_topic.js --mode brief</code> 生成后将自动展示。</div>`;
+        if (activeTab === 'editor') {
+          renderPlatformContent(ts);
+        } else {
+          document.getElementById('platformBody').innerHTML = `
+            <div class="empty-state">当前暂无文章可预览。<br>可切换右上角 <strong>✏️ 图文编辑发布</strong> 直接粘贴图文发稿，或在 <code>ssh mm</code> 运行 <code>node scripts/generate_topic.js</code>。</div>`;
+        }
         return;
       }
 
@@ -812,8 +1025,13 @@
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
       });
 
-      const issue = allIssues.find(x => x.item.id === activeIssueId);
       const bodyEl = document.getElementById('platformBody');
+      if (activeTab === 'editor') {
+        renderEditorPanel(bodyEl);
+        return;
+      }
+
+      const issue = allIssues.find(x => x.item.id === activeIssueId);
       if (!issue) return;
       const { item, basePath, content, meta } = issue;
       const metaHtml = `
@@ -918,22 +1136,719 @@
 
     function switchTab(tab) {
       activeTab = tab;
+      if (tab === 'editor') setMobileView('reader');
       renderPlatformContent(Date.now());
     }
 
     async function copyCurrentPlatform(btn) {
-      const issue = allIssues.find(x => x.item.id === activeIssueId);
-      if (!issue) return;
       let text = '';
-      if (activeTab === 'wechat') text = issue.content.wechat || '';
-      else if (activeTab === 'xhs_image') text = issue.xhsText || issue.content.xiaohongshu || '';
-      else text = getVideoCopyText(issue);
+      if (activeTab === 'editor') {
+        const tags = parseTags(edState.tagsText).map(t => `#${t}`).join(' ');
+        text = [edState.title.trim(), edState.content.trim(), tags].filter(Boolean).join('\n\n');
+      } else {
+        const issue = allIssues.find(x => x.item.id === activeIssueId);
+        if (!issue) return;
+        if (activeTab === 'wechat') text = issue.content.wechat || '';
+        else if (activeTab === 'xhs_image') text = issue.xhsText || issue.content.xiaohongshu || '';
+        else text = getVideoCopyText(issue);
+      }
 
+      if (!text) return;
       try {
         await navigator.clipboard.writeText(text);
         btn.textContent = '✅ 已复制';
         setTimeout(() => { btn.textContent = '📋 复制文案'; }, 1500);
       } catch (e) {}
+    }
+
+    // ─── 图文编辑与网关直发模块 ───
+    const PLATFORM_META = [
+      { id: 'xiaohongshu', label: '小红书图文', limitHint: '标题≤20字' },
+      { id: 'douyin', label: '抖音图文', limitHint: '标题≤30字' },
+      { id: 'wechat', label: '微信视频号图文', limitHint: '标题≤16字' },
+      { id: 'kuaishou', label: '快手图文', limitHint: '标题≤30字 · 标签≤4个' }
+    ];
+    const ED_DRAFT_KEY = 'bs_article_editor_draft_v1';
+    const edSaved = (() => {
+      try { return JSON.parse(localStorage.getItem(ED_DRAFT_KEY) || '{}'); } catch (e) { return {}; }
+    })();
+    const edState = {
+      apiBase: (params.get('api') || edSaved.apiBase || 'http://192.168.0.104:3010/api').replace(/\/+$/, ''),
+      apiKey: edSaved.apiKey || '',
+      account: edSaved.account || '耿玉',
+      platforms: Array.isArray(edSaved.platforms) ? edSaved.platforms : ['xiaohongshu', 'douyin'],
+      title: edSaved.title || '',
+      content: edSaved.content || '',
+      tagsText: edSaved.tagsText || '',
+      skipSubmit: Boolean(edSaved.skipSubmit),
+      images: [],
+      gwStatus: 'idle',
+      gwMsg: '未检测网关（点击右侧检测连通与加载账号）',
+      accounts: [],
+      resolveNotice: '',
+      resolveIsErr: false,
+      submitting: false,
+      submitErr: '',
+      activeJob: null,
+      pollTimer: null,
+      recentJobs: null,
+      probedOnce: false
+    };
+
+    function saveEdDraft() {
+      try {
+        localStorage.setItem(ED_DRAFT_KEY, JSON.stringify({
+          apiBase: edState.apiBase,
+          apiKey: edState.apiKey,
+          account: edState.account,
+          platforms: edState.platforms,
+          title: edState.title,
+          content: edState.content,
+          tagsText: edState.tagsText,
+          skipSubmit: edState.skipSubmit
+        }));
+      } catch (e) {}
+    }
+
+    function edHeaders(withJson = true) {
+      const h = {};
+      if (withJson) h['Content-Type'] = 'application/json';
+      if (edState.apiKey.trim()) h['x-api-key'] = edState.apiKey.trim();
+      return h;
+    }
+
+    function parseTags(raw) {
+      return [...new Set(
+        String(raw || '')
+          .split(/[\s,，;；\n]+/)
+          .map(s => s.replace(/^#+/, '').replace(/#+$/, '').trim())
+          .filter(Boolean)
+      )];
+    }
+
+    function getActiveAccountPlatforms(accountInput) {
+      const key = String(accountInput || '').trim().toLowerCase().replace(/^account-/, '');
+      if (!key || !edState.accounts.length) return null;
+      const matched = edState.accounts.filter(a => {
+        if ((a.status || 'active') !== 'active') return false;
+        const acc = String(a.account || '').toLowerCase().replace(/^account-/, '');
+        const nm = String(a.name || '').toLowerCase();
+        const aliases = Array.isArray(a.metadata?.aliases) ? a.metadata.aliases.map(x => String(x).toLowerCase()) : [];
+        return acc === key || nm === key || aliases.includes(key);
+      });
+      if (!matched.length) return new Set();
+      return new Set(matched.map(a => a.platform));
+    }
+
+    function renderEditorPanel(container) {
+      const tags = parseTags(edState.tagsText);
+      const isHttpsMixed = location.protocol === 'https:' && /^http:\/\//i.test(edState.apiBase);
+      const activeSet = getActiveAccountPlatforms(edState.account);
+      const distinctAccounts = [];
+      const seenAcc = new Set();
+      for (const a of edState.accounts) {
+        if ((a.status || 'active') !== 'active') continue;
+        const k = a.account || a.name;
+        if (!k || seenAcc.has(k)) continue;
+        seenAcc.add(k);
+        distinctAccounts.push({ key: a.name || a.account, account: a.account, name: a.name });
+      }
+
+      const gwCls = edState.gwStatus === 'ok' ? 'ok' : (edState.gwStatus === 'missing' ? 'warn' : (edState.gwStatus === 'err' ? 'err' : ''));
+
+      container.innerHTML = `
+        <div class="ed-wrap" id="edRoot">
+          ${isHttpsMixed ? `
+            <div class="ed-alert warn">
+              当前页面通过 HTTPS 访问，浏览器会拦截对内网 <code>${esc(edState.apiBase)}</code> 的 HTTP 请求。请在本地终端运行 <code>node scripts/serve.js</code> 后改从 <code>http://127.0.0.1:9886/?tab=editor</code> 打开。
+            </div>` : ''}
+
+          <div class="ed-card">
+            <div class="ed-card-head">
+              <span>🔌 发布网关连接（yt-publish-service）</span>
+              <span class="ed-status ${gwCls}" id="edGwBadge">${esc(edState.gwMsg)}</span>
+            </div>
+            <div class="ed-row">
+              <div class="ed-field">
+                <label class="ed-label"><span>网关 API Base</span></label>
+                <input class="ed-input" id="edApiBase" value="${esc(edState.apiBase)}" placeholder="http://192.168.0.104:3010/api">
+              </div>
+              <div class="ed-field">
+                <label class="ed-label"><span>x-api-key（未设则留空）</span></label>
+                <input class="ed-input" id="edApiKey" type="password" value="${esc(edState.apiKey)}" placeholder="可选 PUBLISH_SERVICE_API_KEY">
+              </div>
+            </div>
+            <div class="ed-chips">
+              <button class="ed-btn" type="button" onclick="probeGateway()">🔄 检测网关与账号</button>
+              <button class="ed-btn" type="button" onclick="setEdPreset('http://192.168.0.104:3010/api')">mm (192.168.0.104:3010)</button>
+              <button class="ed-btn" type="button" onclick="setEdPreset('http://localhost:3010/api')">localhost:3010</button>
+              <button class="ed-btn" type="button" onclick="loadRecentJobs()">📜 最近任务</button>
+            </div>
+          </div>
+
+          <div class="ed-card">
+            <div class="ed-card-head">
+              <span>👤 账号与目标平台</span>
+              <div class="ed-chips">
+                <button class="ed-btn" type="button" onclick="resolveAccountPreview()">🔍 预检账号平台</button>
+              </div>
+            </div>
+            <div class="ed-field">
+              <label class="ed-label"><span>发布账号 (account / 中文名 / account-前缀)</span></label>
+              <input class="ed-input" id="edAccount" value="${esc(edState.account)}" placeholder="例如：耿玉 或 gengyu">
+              ${distinctAccounts.length > 0 ? `
+                <div class="ed-chips">
+                  ${distinctAccounts.map(a => `
+                    <button type="button" class="ed-chip ${edState.account === a.key || edState.account === a.account ? 'active' : ''}" onclick="pickEdAccount('${esc(a.key)}')">
+                      ${esc(a.name || a.account)} <code>${esc(a.account)}</code>
+                    </button>`).join('')}
+                </div>` : ''}
+            </div>
+            <div class="ed-field">
+              <label class="ed-label"><span>目标图文平台</span><span>不选时默认按账号全启用平台发布</span></label>
+              <div class="ed-chips">
+                ${PLATFORM_META.map(p => {
+                  const checked = edState.platforms.includes(p.id);
+                  const unavailable = activeSet && !activeSet.has(p.id);
+                  return `
+                    <button type="button" class="ed-chip ${checked ? 'active' : ''} ${unavailable ? 'dim' : ''}" onclick="toggleEdPlatform('${p.id}')" title="${esc(p.limitHint)}${unavailable ? '（当前账号未激活）' : ''}">
+                      <span>${checked ? '☑' : '☐'}</span>
+                      <span>${esc(p.label)}</span>
+                      ${unavailable ? '<span style="font-size:11px;color:#b91c1c;">未启用</span>' : ''}
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>
+            ${edState.resolveNotice ? `<div class="ed-alert ${edState.resolveIsErr ? 'err' : 'ok'}">${esc(edState.resolveNotice)}</div>` : ''}
+          </div>
+
+          <div class="ed-card">
+            <div class="ed-card-head">
+              <span>✍️ 自己贴图文</span>
+              <div class="ed-chips">
+                ${allIssues.length > 0 ? `<button class="ed-btn" type="button" onclick="fillFromCurrentIssue()">📥 填入当前文章与卡片</button>` : ''}
+                <button class="ed-btn" type="button" onclick="clearEditorDraft()">🧹 清空</button>
+              </div>
+            </div>
+
+            <div class="ed-field">
+              <label class="ed-label">
+                <span>标题 *</span>
+                <span>当前 ${edState.title.length} / 200 字（微信≤16 · 小红书≤20 · 抖音/快手≤30 自动截断）</span>
+              </label>
+              <input class="ed-input" id="edTitle" maxlength="200" value="${esc(edState.title)}" placeholder="输入或粘贴图文标题">
+            </div>
+
+            <div class="ed-field">
+              <label class="ed-label">
+                <span>正文内容 *（支持直接在文本框内 Ctrl/Cmd+V 粘贴截图）</span>
+                <span>${edState.content.length} / 20,000 字</span>
+              </label>
+              <textarea class="ed-textarea" id="edContent" maxlength="20000" placeholder="直接粘贴或撰写图文正文...">${esc(edState.content)}</textarea>
+            </div>
+
+            <div class="ed-field">
+              <label class="ed-label">
+                <span>话题标签 Tags（空格、逗号或回车分隔，自动去 #）</span>
+                <span>${tags.length} 个（快手取前4，其余取前6）</span>
+              </label>
+              <input class="ed-input" id="edTags" value="${esc(edState.tagsText)}" placeholder="例如：AI工具 效率提升 干货">
+              ${tags.length > 0 ? `<div class="ed-chips">${tags.map(t => `<span class="ed-chip">#${esc(t)}</span>`).join('')}</div>` : ''}
+            </div>
+
+            <div class="ed-field">
+              <label class="ed-label">
+                <span>配图（${edState.images.length} / 18 张 · PNG/JPG/WEBP/GIF ≤20MB）</span>
+                <span>0 张时服务端自动生成 1080×1440 文字卡片兜底</span>
+              </label>
+              <div class="ed-drop" id="edDropZone" onclick="document.getElementById('edFileInput').click()">
+                点击选择本地图片、拖拽图片到此处，或在编辑区直接按 Cmd/Ctrl + V 粘贴图片
+                <input id="edFileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" style="display:none">
+              </div>
+              <div class="ed-chips">
+                <input class="ed-input" id="edUrlInput" style="flex:1;min-width:220px;" placeholder="或粘贴图片 https:// URL / mm 本机绝对路径 (/Users/...)">
+                <button class="ed-btn" type="button" onclick="addEditorImageUrl()">➕ 添加图片地址</button>
+              </div>
+              ${edState.images.length > 0 ? `
+                <div class="ed-img-grid">
+                  ${edState.images.map((im, idx) => `
+                    <div class="ed-img-item">
+                      ${im.previewSrc ? `<img class="ed-img-thumb" src="${esc(im.previewSrc)}" alt="${esc(im.label)}">` : `<div class="ed-img-thumb" style="display:flex;align-items:center;justify-content:center;padding:8px;font-size:12px;color:#57534e;">本机路径</div>`}
+                      <div class="ed-img-meta">
+                        <strong style="color:var(--text);">P${idx + 1} · ${esc(im.kindLabel)}</strong>
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(im.label)}">${esc(im.label)}</span>
+                        <div class="ed-img-ops">
+                          <button type="button" class="ed-mini-btn" onclick="moveEdImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>←</button>
+                          <button type="button" class="ed-mini-btn" onclick="moveEdImage(${idx}, 1)" ${idx === edState.images.length - 1 ? 'disabled' : ''}>→</button>
+                          <button type="button" class="ed-mini-btn" onclick="removeEdImage(${idx})" style="color:#b91c1c;">删</button>
+                        </div>
+                      </div>
+                    </div>`).join('')}
+                </div>` : ''}
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:4px;">
+              <label style="display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="edSkipSubmit" ${edState.skipSubmit ? 'checked' : ''}>
+                仅上传与填表，不点最终「发布」(skipSubmit 调试)
+              </label>
+              <button class="ed-btn-primary" id="edSubmitBtn" type="button" onclick="submitEditorPublish()" ${edState.submitting ? 'disabled' : ''}>
+                ${edState.submitting ? '⏳ 正在提交...' : (edState.skipSubmit ? '🧪 提交填表调试' : '🚀 立即调用 API 发布')}
+              </button>
+            </div>
+            ${edState.submitErr ? `<div class="ed-alert err">${esc(edState.submitErr)}</div>` : ''}
+          </div>
+
+          ${edState.activeJob ? renderJobStatusCard(edState.activeJob) : ''}
+          ${Array.isArray(edState.recentJobs) ? renderRecentJobsCard(edState.recentJobs) : ''}
+        </div>`;
+
+      bindEditorEvents();
+      if (!edState.probedOnce) {
+        edState.probedOnce = true;
+        probeGateway(true);
+      }
+    }
+
+    function renderJobStatusCard(job) {
+      const running = ['queued', 'running'].includes(job.status);
+      const stCls = job.status === 'completed' ? 'ok' : (running ? 'warn' : 'err');
+      return `
+        <div class="ed-card">
+          <div class="ed-card-head">
+            <span>📡 发布任务状态：<code>${esc(job.id)}</code></span>
+            <div class="ed-chips">
+              <span class="ed-status ${stCls}">${esc(job.status)}${job.skipSubmit ? ' · 仅填表' : ''}</span>
+              ${running ? `<button type="button" class="ed-btn-danger" onclick="stopActiveJob('${esc(job.id)}')">⏹ 停止任务</button>` : ''}
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);">
+            账号：<strong>${esc(job.accountName || job.account)}</strong> (${esc(job.profile || '')}) · 图片：${job.imageCount} 张${job.generatedFallbackCard ? '（使用自动兜底文字卡）' : ''}
+          </div>
+          <div class="ed-job-items">
+            ${(job.items || []).map(it => {
+              const cls = it.status === 'success' ? 'ok' : (['pending', 'running'].includes(it.status) ? 'warn' : 'err');
+              const logs = Array.isArray(it.logs) ? it.logs.slice(-15).join('\n') : '';
+              return `
+                <div class="ed-job-item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong>${esc(it.platform)}</strong>
+                    <span class="ed-status ${cls}">${esc(it.status)}${it.errorKind ? ` · ${esc(it.errorKind)}` : ''}</span>
+                  </div>
+                  ${it.error ? `<div style="color:#b91c1c;margin-top:4px;font-size:12.5px;">${esc(it.error)}${it.errorKind === 'human' ? '（需到 mm Chrome 完成登录/扫码/解除弹窗）' : ''}</div>` : ''}
+                  ${logs ? `<details style="margin-top:4px;"><summary style="cursor:pointer;font-size:12px;color:var(--text-muted);">查看执行日志 (${it.logs.length}行)</summary><div class="ed-job-logs">${esc(logs)}</div></details>` : ''}
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderRecentJobsCard(jobs) {
+      return `
+        <div class="ed-card">
+          <div class="ed-card-head">
+            <span>📜 最近发布任务（最多 10 条）</span>
+            <button type="button" class="ed-btn" onclick="edState.recentJobs=null;renderEditorPanel(document.getElementById('platformBody'))">收起</button>
+          </div>
+          ${jobs.length === 0 ? '<div style="font-size:13px;color:var(--text-muted);">暂无历史图文任务。</div>' : `
+            <div class="ed-job-items">
+              ${jobs.slice(0, 10).map(j => `
+                <div class="ed-job-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <strong>${esc(j.title || j.id)}</strong>
+                    <div style="font-size:12px;color:var(--text-muted);">${esc(j.accountName || j.account)} · ${(j.items || []).map(x => `${x.platform}:${x.status}`).join(' / ')}</div>
+                  </div>
+                  <button type="button" class="ed-btn" onclick="inspectJob('${esc(j.id)}')">查看</button>
+                </div>`).join('')}
+            </div>`}
+        </div>`;
+    }
+
+    function bindEditorEvents() {
+      const bindVal = (id, key, updateCount = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.oninput = () => {
+          edState[key] = el.value;
+          saveEdDraft();
+          if (updateCount && el.previousElementSibling) {
+            const spans = el.previousElementSibling.querySelectorAll('span');
+            if (spans[1]) {
+              if (key === 'title') spans[1].textContent = `当前 ${el.value.length} / 200 字（微信≤16 · 小红书≤20 · 抖音/快手≤30 自动截断）`;
+              if (key === 'content') spans[1].textContent = `${el.value.length} / 20,000 字`;
+              if (key === 'tagsText') spans[1].textContent = `${parseTags(el.value).length} 个（快手取前4，其余取前6）`;
+            }
+          }
+        };
+      };
+      bindVal('edApiBase', 'apiBase');
+      bindVal('edApiKey', 'apiKey');
+      bindVal('edAccount', 'account');
+      bindVal('edTitle', 'title', true);
+      bindVal('edContent', 'content', true);
+      bindVal('edTags', 'tagsText', true);
+
+      const apiEl = document.getElementById('edApiBase');
+      if (apiEl) apiEl.onchange = () => { edState.apiBase = apiEl.value.trim().replace(/\/+$/, ''); saveEdDraft(); };
+      const skipEl = document.getElementById('edSkipSubmit');
+      if (skipEl) skipEl.onchange = () => { edState.skipSubmit = skipEl.checked; saveEdDraft(); renderEditorPanel(document.getElementById('platformBody')); };
+
+      const fileEl = document.getElementById('edFileInput');
+      if (fileEl) fileEl.onchange = (e) => { addEditorImageFiles(e.target.files); e.target.value = ''; };
+
+      const dropEl = document.getElementById('edDropZone');
+      if (dropEl) {
+        dropEl.ondragover = (e) => { e.preventDefault(); dropEl.classList.add('drag'); };
+        dropEl.ondragleave = () => dropEl.classList.remove('drag');
+        dropEl.ondrop = (e) => {
+          e.preventDefault();
+          dropEl.classList.remove('drag');
+          if (e.dataTransfer?.files?.length) addEditorImageFiles(e.dataTransfer.files);
+        };
+      }
+
+      const rootEl = document.getElementById('edRoot');
+      if (rootEl) {
+        rootEl.onpaste = (e) => {
+          const items = [...(e.clipboardData?.items || [])];
+          const files = items.filter(it => it.kind === 'file' && it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+          if (files.length > 0) {
+            e.preventDefault();
+            addEditorImageFiles(files);
+          }
+        };
+      }
+    }
+
+    function setEdPreset(url) {
+      edState.apiBase = url;
+      saveEdDraft();
+      probeGateway();
+    }
+
+    function pickEdAccount(acc) {
+      edState.account = acc;
+      edState.resolveNotice = '';
+      saveEdDraft();
+      renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    function toggleEdPlatform(pid) {
+      if (edState.platforms.includes(pid)) {
+        edState.platforms = edState.platforms.filter(x => x !== pid);
+      } else {
+        edState.platforms = [...edState.platforms, pid];
+      }
+      edState.resolveNotice = '';
+      saveEdDraft();
+      renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    function readBlobAsDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function addEditorImageFiles(fileList) {
+      const files = [...(fileList || [])];
+      for (const f of files) {
+        if (edState.images.length >= 18) {
+          edState.submitErr = '单篇最多上传 18 张图片。';
+          break;
+        }
+        if (!/^image\/(png|jpeg|webp|gif)$/i.test(f.type)) {
+          edState.submitErr = `不支持的图片格式：${f.name || f.type}（仅支持 PNG/JPG/WEBP/GIF）`;
+          continue;
+        }
+        if (f.size > 20 * 1024 * 1024) {
+          edState.submitErr = `图片 ${f.name} 超过单张 20MB 上限。`;
+          continue;
+        }
+        const dataUrl = await readBlobAsDataUrl(f);
+        edState.images.push({
+          label: f.name || `粘贴图片-${edState.images.length + 1}.png`,
+          previewSrc: dataUrl,
+          payloadValue: dataUrl,
+          kindLabel: '本地图片'
+        });
+        edState.submitErr = '';
+      }
+      renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    function addEditorImageUrl() {
+      const el = document.getElementById('edUrlInput');
+      const val = (el?.value || '').trim();
+      if (!val) return;
+      if (edState.images.length >= 18) {
+        edState.submitErr = '单篇最多上传 18 张图片。';
+        renderEditorPanel(document.getElementById('platformBody'));
+        return;
+      }
+      const isHttp = /^https?:\/\//i.test(val);
+      const isPath = val.startsWith('/');
+      if (!isHttp && !isPath) {
+        edState.submitErr = '图片地址须为 http(s):// URL 或 mm 本机绝对路径 (/Users/...)。';
+        renderEditorPanel(document.getElementById('platformBody'));
+        return;
+      }
+      edState.images.push({
+        label: val.split('/').pop() || val,
+        previewSrc: isHttp ? val : '',
+        payloadValue: val,
+        kindLabel: isHttp ? '图片 URL' : 'mm 路径'
+      });
+      edState.submitErr = '';
+      if (el) el.value = '';
+      renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    function moveEdImage(idx, delta) {
+      const to = idx + delta;
+      if (to < 0 || to >= edState.images.length) return;
+      const arr = [...edState.images];
+      const [item] = arr.splice(idx, 1);
+      arr.splice(to, 0, item);
+      edState.images = arr;
+      renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    function removeEdImage(idx) {
+      edState.images = edState.images.filter((_, i) => i !== idx);
+      renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    async function fillFromCurrentIssue() {
+      const issue = allIssues.find(x => x.item.id === activeIssueId) || allIssues[0];
+      if (!issue) return;
+      const { basePath, content, meta } = issue;
+      const rawXhs = (issue.xhsText || content.xiaohongshu || '').trim();
+      const lines = rawXhs.split('\n');
+      const foundTags = [];
+      const bodyLines = [];
+      for (const ln of lines) {
+        if (/^\s*#[^\s#]+/.test(ln) && ln.trim().split(/\s+/).every(tok => tok.startsWith('#'))) {
+          foundTags.push(...ln.trim().split(/\s+/));
+        } else {
+          bodyLines.push(ln);
+        }
+      }
+      edState.title = (Array.isArray(content.xhs_titles) && content.xhs_titles[0]) || (content.title_lines || []).slice(0, 2).join(' · ') || issue.item.title || '';
+      edState.content = bodyLines.join('\n').trim() || content.core_takeaway || '';
+      edState.tagsText = parseTags(foundTags.join(' ')).join(' ');
+
+      const cards = (Array.isArray(meta.cards) && meta.cards.length > 0)
+        ? meta.cards
+        : [{ file: 'card_1_cover.png' }, { file: 'card_2_spec.png' }, { file: 'card_3_insight.png' }];
+      const loadedImgs = [];
+      for (const c of cards) {
+        try {
+          const r = await fetch(`${basePath}/${c.file}?t=${Date.now()}`);
+          if (!r.ok) continue;
+          const b64 = await readBlobAsDataUrl(await r.blob());
+          loadedImgs.push({
+            label: c.file,
+            previewSrc: b64,
+            payloadValue: b64,
+            kindLabel: '期次卡片'
+          });
+        } catch (e) {}
+      }
+      if (loadedImgs.length > 0) edState.images = loadedImgs;
+      edState.submitErr = '';
+      saveEdDraft();
+      renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    function clearEditorDraft() {
+      edState.title = '';
+      edState.content = '';
+      edState.tagsText = '';
+      edState.images = [];
+      edState.submitErr = '';
+      edState.resolveNotice = '';
+      saveEdDraft();
+      renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    async function probeGateway(silent = false) {
+      const base = edState.apiBase.trim().replace(/\/+$/, '');
+      if (!base) return;
+      try {
+        const [platRes, accRes] = await Promise.all([
+          fetch(`${base}/publish/articles/platforms`, { headers: edHeaders(false) }),
+          fetch(`${base}/accounts`, { headers: edHeaders(false) }).catch(() => null)
+        ]);
+        if (accRes && accRes.ok) {
+          const accData = await accRes.json();
+          if (Array.isArray(accData)) edState.accounts = accData;
+        }
+        if (platRes.status === 404) {
+          edState.gwStatus = 'missing';
+          edState.gwMsg = '404 图文接口未激活（需重启 mm 的 3010 服务）';
+        } else if (platRes.status === 401) {
+          edState.gwStatus = 'err';
+          edState.gwMsg = '401 鉴权失败，请填写正确 x-api-key';
+        } else if (!platRes.ok) {
+          edState.gwStatus = 'err';
+          edState.gwMsg = `HTTP ${platRes.status}`;
+        } else {
+          const pd = await platRes.json();
+          edState.gwStatus = 'ok';
+          edState.gwMsg = `已连通 · 支持 ${Array.isArray(pd.platforms) ? pd.platforms.length : 4} 平台`;
+        }
+      } catch (err) {
+        edState.gwStatus = 'err';
+        edState.gwMsg = silent ? '未连上网关（请确认 mm:3010 与本机网络）' : `连接失败：${err.message || err}`;
+      }
+      if (activeTab === 'editor') renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    async function resolveAccountPreview() {
+      const base = edState.apiBase.trim().replace(/\/+$/, '');
+      const account = edState.account.trim();
+      if (!account) {
+        edState.resolveNotice = '请先输入或选择发布账号。';
+        edState.resolveIsErr = true;
+        renderEditorPanel(document.getElementById('platformBody'));
+        return;
+      }
+      const payload = { account };
+      if (edState.platforms.length > 0) payload.platforms = edState.platforms;
+      try {
+        const res = await fetch(`${base}/publish/articles/resolve-account`, {
+          method: 'POST',
+          headers: edHeaders(true),
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          edState.resolveNotice = `预检失败 (${res.status}): ${data.message || JSON.stringify(data)}`;
+          edState.resolveIsErr = true;
+        } else {
+          const plist = (data.targets || data.platforms || []).map(x => typeof x === 'string' ? x : x.platform).join('、');
+          edState.resolveNotice = `预检通过：账号 ${data.accountName || data.account || account}（${data.profile || ''}）将发布至 [${plist || '已匹配平台'}]`;
+          edState.resolveIsErr = false;
+        }
+      } catch (err) {
+        edState.resolveNotice = `请求失败：${err.message || err}`;
+        edState.resolveIsErr = true;
+      }
+      renderEditorPanel(document.getElementById('platformBody'));
+    }
+
+    async function submitEditorPublish() {
+      const base = edState.apiBase.trim().replace(/\/+$/, '');
+      const account = edState.account.trim();
+      const title = edState.title.trim();
+      const content = edState.content.trim();
+      if (!account) { edState.submitErr = '请先填写发布账号（如 耿玉 或 gengyu）。'; renderEditorPanel(document.getElementById('platformBody')); return; }
+      if (!title) { edState.submitErr = '请填写图文标题。'; renderEditorPanel(document.getElementById('platformBody')); return; }
+      if (!content) { edState.submitErr = '请填写或粘贴图文正文。'; renderEditorPanel(document.getElementById('platformBody')); return; }
+
+      const bodyObj = {
+        account,
+        title,
+        content,
+        skipSubmit: Boolean(edState.skipSubmit)
+      };
+      if (edState.platforms.length > 0) bodyObj.platforms = edState.platforms;
+      const tags = parseTags(edState.tagsText);
+      if (tags.length > 0) bodyObj.tags = tags;
+      if (edState.images.length > 0) bodyObj.images = edState.images.map(im => im.payloadValue);
+
+      const rawJson = JSON.stringify(bodyObj);
+      if (rawJson.length > 49 * 1024 * 1024) {
+        edState.submitErr = '当前请求体接近 50MB 上限，请删减部分原图或改用图片 URL。';
+        renderEditorPanel(document.getElementById('platformBody'));
+        return;
+      }
+
+      edState.submitting = true;
+      edState.submitErr = '';
+      renderEditorPanel(document.getElementById('platformBody'));
+
+      try {
+        const res = await fetch(`${base}/publish/articles`, {
+          method: 'POST',
+          headers: edHeaders(true),
+          body: rawJson
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          edState.submitErr = `提交失败 (HTTP ${res.status}): ${Array.isArray(data.message) ? data.message.join('；') : (data.message || JSON.stringify(data))}`;
+        } else {
+          edState.activeJob = data.job || { id: data.jobId, account: data.account, accountName: data.accountName, profile: data.profile, status: 'queued', imageCount: edState.images.length, generatedFallbackCard: data.generatedFallbackCard, items: [] };
+          startJobPolling(data.jobId || edState.activeJob.id);
+        }
+      } catch (err) {
+        edState.submitErr = `网络请求失败：${err.message || err}`;
+      } finally {
+        edState.submitting = false;
+        if (activeTab === 'editor') renderEditorPanel(document.getElementById('platformBody'));
+      }
+    }
+
+    function startJobPolling(jobId) {
+      if (edState.pollTimer) clearInterval(edState.pollTimer);
+      const tick = async () => {
+        const base = edState.apiBase.trim().replace(/\/+$/, '');
+        try {
+          const res = await fetch(`${base}/publish/articles/jobs/${encodeURIComponent(jobId)}`, { headers: edHeaders(false) });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.job) {
+            edState.activeJob = data.job;
+            if (!['queued', 'running'].includes(data.job.status)) {
+              clearInterval(edState.pollTimer);
+              edState.pollTimer = null;
+            }
+            if (activeTab === 'editor') renderEditorPanel(document.getElementById('platformBody'));
+          }
+        } catch (e) {}
+      };
+      edState.pollTimer = setInterval(tick, 3000);
+    }
+
+    async function inspectJob(jobId) {
+      const base = edState.apiBase.trim().replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${base}/publish/articles/jobs/${encodeURIComponent(jobId)}`, { headers: edHeaders(false) });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.job) {
+          edState.activeJob = data.job;
+          if (['queued', 'running'].includes(data.job.status)) startJobPolling(jobId);
+          renderEditorPanel(document.getElementById('platformBody'));
+        }
+      } catch (e) {}
+    }
+
+    async function stopActiveJob(jobId) {
+      const base = edState.apiBase.trim().replace(/\/+$/, '');
+      try {
+        await fetch(`${base}/publish/articles/jobs/${encodeURIComponent(jobId)}/stop`, { method: 'POST', headers: edHeaders(false) });
+        await inspectJob(jobId);
+      } catch (e) {}
+    }
+
+    async function loadRecentJobs() {
+      const base = edState.apiBase.trim().replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${base}/publish/articles/jobs`, { headers: edHeaders(false) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          edState.submitErr = `查询最近任务失败 (HTTP ${res.status}): ${data.message || ''}`;
+        } else {
+          edState.recentJobs = Array.isArray(data.jobs) ? data.jobs : [];
+        }
+      } catch (err) {
+        edState.submitErr = `查询最近任务失败：${err.message || err}`;
+      }
+      renderEditorPanel(document.getElementById('platformBody'));
     }
 
     function openLightbox(idx) {
@@ -1019,6 +1934,7 @@
         activeDirId = fallbackDir.id;
       }
 
+      if (activeTab === 'editor') setMobileView('reader');
       renderRail();
       renderArticles(ts);
     }

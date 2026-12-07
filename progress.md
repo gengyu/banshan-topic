@@ -1222,3 +1222,25 @@
 - `output/*`, `output/archive/2026-12-04_tivikEpFTIY/*`: 生成首期正式成稿 `2026-12-04_tivikEpFTIY`（受 `.gitignore` 忽略，经 `sync_from_mm.sh` 与部署命令在工作区及线上同步）。
 - `progress.md`: 追加本轮提示词/前端修复与首篇成稿上线记录。
 - 回滚方式：执行 `git reset --hard 4a928b0`，再通过 `rsync` 清理或还原 `output/` 并推送阿里云。
+
+
+## 2026-12-07 - Task: 新增自己贴图文编辑与 yt-publish-service 网关直发能力并切换本地 HTTP 运行
+
+### What was done
+- **新增「✏️ 图文编辑发布」工作台面板（[index.html](file:///Users/gengyu/code/banshan-topic/index.html)）**：在不改动 `mm` 上 `yt-publish-service` 项目的约束下，直接对接其通用图文发布网关接口：
+  - 支持连接探测（`GET /api/publish/articles/platforms`、`GET /api/accounts`）与 `x-api-key` 可选鉴权，自动识别当前账号名下已激活平台并高亮可选；
+  - 支持直接粘贴或撰写标题（`≤200` 字及各平台上限提示）、正文（`≤20,000` 字，支持文本框内直接 `Ctrl/Cmd+V` 粘贴截图）、Tags（自动去 `#`），支持拖拽/选择/URL/本机路径管理最多 `18` 张配图并调整顺序，也支持留空由服务端生成默认文字卡片，同时支持一键从当前文章带入文本与 Base64 卡片；
+  - 支持 `POST /api/publish/articles/resolve-account` 预检、`skipSubmit` 调试开关、`POST /api/publish/articles` 提交、每 `3` 秒轮询 `GET /api/publish/articles/jobs/:id`、停止任务与查询最近任务。
+- **新增本地/内网静态服务脚本与文档同步（[scripts/serve.js](file:///Users/gengyu/code/banshan-topic/scripts/serve.js)、[README.md](file:///Users/gengyu/code/banshan-topic/README.md)、[GENERATE_TOPIC_PIPELINE.md](file:///Users/gengyu/code/banshan-topic/docs/GENERATE_TOPIC_PIPELINE.md)）**：停止公网投放依赖，提供 `node scripts/serve.js`（默认 `0.0.0.0:9886`，带 `?tab=editor` 直达入口）供本地或局域网直连 `mm:3010`。
+
+### Testing
+- **脚本语法与端到端无头浏览器联调**：`node --check scripts/serve.js` 通过；在 `mm` 节点通过无头 Chrome 启动 `index.html?tab=editor` 对接本地模拟 `yt-publish-service` 网关完成完整交互实测——验证网关探活（`已连通 · 支持 4 平台`）、一键带入当期文章与 `4` 张 Base64 卡片、清空后贴入自编图文+标签+URL 图片、账号平台预检（`耿玉 (account-gengyu)` ➔ `[xiaohongshu, douyin]`）、提交 `POST /publish/articles` 并经 3 秒轮询变更为 `completed`，全程 `ERRORS: []` 且桌面端（`1440×900`）与移动端（`390×844`）`scrollOverflow: false`。
+- **`mm:3010` 真实网关只读状态核查**：实测 `http://127.0.0.1:3010/api/accounts` 返回正常（含 `耿玉`/`清叙`/`阿布奇遇记`/`小满讲故事`），但 `http://127.0.0.1:3010/api/publish/articles/platforms` 当前仍返回 `404`（原 `PID 50615` 启动于 `11月27日`，尚未切换至 `12月7日` 新编译版本；严格遵守不改动 `yt-publish-service` 原则未强制杀进程）。
+- **本地服务实测与双端同步**：启动 `scripts/serve.js` 并校验 `http://127.0.0.1:9886/?tab=editor` 返回 `200`，代码同步至 `mm` 与 GitHub `main`。
+
+### Notes
+- `index.html`: 新增「✏️ 图文编辑发布」Tab 与完整编辑/传图/预检/直调发布/轮询状态交互逻辑及样式。
+- `scripts/serve.js`: 新增无外部依赖的本地/内网 HTTP 服务脚本（默认端口 `9886`）。
+- `README.md`, `docs/GENERATE_TOPIC_PIPELINE.md`: 补充本地启动命令与图文编辑网关直发说明。
+- `progress.md`: 追加本轮图文编辑与本地运行记录。
+- 回滚方式：执行 `git reset --hard fcb3202`（或 `git checkout fcb3202 -- index.html README.md docs/GENERATE_TOPIC_PIPELINE.md progress.md && rm -f scripts/serve.js`）并同步 `mm`。
