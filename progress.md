@@ -1282,3 +1282,19 @@
 - `docs/GENERATE_TOPIC_PIPELINE.md`: 补充 `/api/posts` 持久化管理说明。
 - `progress.md`: 追加本轮图文管理与推特配图直写记录。
 - 回滚方式：执行 `git reset --hard 994ef7b` 并删除 `output/posts.json` 与 `output/gemini4_live_*`，同步并重启 `mm:9886` 服务。
+
+
+## 2026-12-08 - Task: 重构 publish.html 为“左编辑 / 右发布”极简分栏布局，并新增配图点击放大灯箱
+
+### What was done
+- **彻底分离“编辑”与“发布”动线（[publish.html](file:///Users/gengyu/code/banshan-topic/publish.html)）**：按桌面端双栏布局重构为「左侧纯净编辑区（`✍️ 编辑图文`：标题、正文、标签、配图与存草稿/新建）」+「右侧吸顶独立发布区（`🚀 发布`：账号、平台、一键发布、任务进度与收起态连接设置）」+「底部独立 `📚 图文管理库`」，显著精简页面视觉负担。
+- **同源端口自适应与图片点击放大灯箱**：优化 `apiBase` 默认主机推断（通过 `localhost:9886` 访问时默认探测 `localhost:3010/api`，`192.168.0.104:9886` 访问时探测 `192.168.0.104:3010/api`）；为已添加的配图缩略图增加点击放大全屏灯箱（支持上一张/下一张、键盘 `Esc`/左右键切换及背景点击关闭）。
+
+### Testing
+- **无头浏览器与三端截图目视核验**：在 `mm` 通过 Chrome 访问 `http://127.0.0.1:9886/publish.html` 验证双栏分屏（`gridTemplateColumns: "855px 360px"`）、首屏自动加载 `Gemini 4 Live` 稿件与 `2` 张完整不裁切缩略图、点击缩略图弹出灯箱（`naturalWidth: 2256`、`gemini4_live_tweet.png (1/2)`）、`/api/posts` 增删查及 `390×844` 移动端自适应（`ERRORS: []`、`scrollOverflow: false`），目视全部截图无遮挡或错位。
+- **三端同步与线上校验**：提交并同步 `mm`、本机与 GitHub `main`，验证 `mm:9886/publish.html` 返回 `HTTP 200`。
+
+### Notes
+- `publish.html`: 重构为左编辑/右发布双栏极简布局、同源网关端口自动适配并新增配图点击放大灯箱。
+- `progress.md`: 追加本轮布局重构与灯箱功能记录。
+- 回滚方式：执行 `git reset --hard 0e7554f` 并同步 `mm`。
