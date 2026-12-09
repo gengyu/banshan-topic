@@ -1298,3 +1298,22 @@
 - `publish.html`: 重构为左编辑/右发布双栏极简布局、同源网关端口自动适配并新增配图点击放大灯箱。
 - `progress.md`: 追加本轮布局重构与灯箱功能记录。
 - 回滚方式：执行 `git reset --hard 0e7554f` 并同步 `mm`。
+
+## 2026-12-09 - Task: 产出 Nano Banana 3 图文并调用接口发布到 gengyu（含推文仅正文翻译优化）
+### What was done
+- 将旧图文 `output/gemini4_live_tweet.png` 优化为仅翻译推文正文（保留 X 英文界面、400x400 头像与原画质配图），并在 `mm:9886` 库中将 `post_20261207_gemini4_live` 标记为 `published`。
+- 基于 `mm` 本地库验证过的来源新建图文 `post_20261209_nano_banana_3`（《谷歌Banana 3可拆图层精修》），生成并入库高清推文截图 `output/nano_banana_3_tweet.png` 与官方封面 `output/nano_banana_3_cover.png`。
+- 直接调用 `mm` 本机 `yt-publish-service` 接口 `POST http://127.0.0.1:3010/api/publish/articles` 向账号 `gengyu` 发起四平台发布（任务 ID：`art_1796809549611_a575a1d3`），并将结果回写至 `output/posts.json`。
+
+### Testing
+- `http://127.0.0.1:9886/api/posts`：新增与回写 `post_20261209_nano_banana_3` 均返回 `HTTP 200`，配图实机视觉检查清晰且排版正常。
+- 实测 `POST http://127.0.0.1:3010/api/publish/articles` 返回 `HTTP 201`，整批终态 `partial_failed`（耗时约 1m50s）：
+  - `wechat`（视频号图文）：发布成功（`submitted: true`）。
+  - `kuaishou`（快手图文）：发布成功（`submitted: true`）。
+  - `xiaohongshu`（小红书图文）：失败（`errorKind: script`，提示 `未定位到可用发布按钮 (发布/立即发布)`）。
+  - `douyin`（抖音图文）：失败（`errorKind: script`，第二张图注入超时 `超时未检测到原生文件选择弹窗，注入中止`）。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮推文优化、新图文入库与接口发布记录（`output/` 下图片与 `posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 在 `mm` 与本机同步）。
+- 回滚方式：执行 `git reset --hard 719db95` 并同步 `mm`。
