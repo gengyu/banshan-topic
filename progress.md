@@ -1317,3 +1317,22 @@
 - 改动文件清单：
   - `progress.md`：追加本轮推文优化、新图文入库与接口发布记录（`output/` 下图片与 `posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 在 `mm` 与本机同步）。
 - 回滚方式：执行 `git reset --hard 719db95` 并同步 `mm`。
+
+## 2026-12-09 - Task: 准备并按 gengyu 账号连发「新候选矮行星」与「AI巨头加密联合声明」两篇图文
+### What was done
+- 基于 `mm` 新闻库及官方信源准备两篇新图文并写入 `mm:9886` 内容库：
+  - 《博士生用AI挖出新候选矮行星》（`post_20261209_dwarf_planet`）：生成仅正文译中文推文截图 `output/dwarf_planet_tweet.png` 与深空概念封面 `output/dwarf_planet_cover.jpg`。
+  - 《两大AI巨头罕见发声谈加密漏洞》（`post_20261209_crypto_pqc`）：生成仅正文译中文推文截图 `output/crypto_joint_tweet.png` 与后量子加密概念封面 `output/crypto_pqc_cover.jpg`。
+- 核对并记录 `yt-publish-service` 最新图文配乐行为（`publish-article.dto.ts` 默认在抖音/快手选用推荐列表首条配乐，视频号沿用网页默认/可关闭，小红书无配乐环节）。
+- 按用户指令调用 `mm:3010` 图文网关面向 `gengyu` 连发两篇；第 1 篇因 `wechat` 首次执行卡死，在完成小红书与抖音后手动止停并单独补发 `wechat` 与 `kuaishou`，两篇最终均在 4 平台全部发布完成并更新库状态为 `published`。
+
+### Testing
+- 视觉与接口核验：4 张配图经人工视觉检查无乱码与错位；`http://127.0.0.1:9886/output/*` 与 `http://127.0.0.1:9886/api/posts` 均返回 `HTTP 200`。
+- 实测 `POST http://127.0.0.1:3010/api/publish/articles`（账号 `gengyu`）：
+  - 《博士生用AI挖出新候选矮行星》：首轮 `art_1796824197096_a5ccbf19` 完成 `xiaohongshu`、`douyin`（`wechat` 卡死中止、`kuaishou` 跳过）；补发 `art_1796825176822_9f07c949` 定向完成 `wechat`、`kuaishou`（`completed`，耗时 `65s`）。
+  - 《两大AI巨头罕见发声谈加密漏洞》：`art_1796824798173_8cdd787b` 一次跑通 `xiaohongshu`、`douyin`、`wechat`、`kuaishou` 全部 4 个平台（`completed`，耗时 `345s`）。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮两篇图文素材产出与 4 平台发布验证记录（`output/` 下图片与 `posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 同步至本机与 `mm`）。
+- 回滚方式：执行 `git reset --hard 8af5cc1` 并同步 `mm`。
