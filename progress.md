@@ -1367,3 +1367,23 @@
 - 改动文件清单：
   - `progress.md`：追加 `wechat` 补发完成记录（`output/posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 同步至本机与 `mm`）。
 - 回滚方式：执行 `git reset --hard 2d8b573` 并同步 `mm`。
+
+## 2026-12-10 - Task: 制作并按 gengyu 连发 Gemini Minis、AI Ultra 第三方工具、OpenAI 能耗实测 3 篇图文
+### What was done
+- 基于官方博客与推文实源为 3 个选题制作共 10 张高清配图与约 300 字成稿并写入 `mm:9886` 内容库：
+  - 《谷歌上线AI数字同事Minis》（`post_20261210_gemini_minis`，`output/minis_1_cover.png`、`output/minis_2_arch.png`、`output/minis_3_workflow.png`）。
+  - 《AI Ultra会员直接接编程工具》（`post_20261210_ultra_agents`，`output/ultra_1_cover.png`、`output/ultra_2_models.png`、`output/ultra_3_rules.png`）。
+  - 《问一次ChatGPT耗多少电和水》（`post_20261210_oai_energy`，`output/oai_energy_1_cover.png`、`output/oai_energy_tweet.png`、`output/oai_energy_3_numbers.png`、`output/oai_energy_4_detail.png`）。
+- 依次调用 `POST http://127.0.0.1:3010/api/publish/articles` 向账号 `gengyu` 连续发布上述 3 篇图文（4 平台共 12 个分发子项），并将结果回写至 `output/posts.json`。
+
+### Testing
+- 图片与库核验：10 张配图人工视觉检查清晰无误，均在 `http://127.0.0.1:9886/output/*` 返回 `HTTP 200`。
+- 实测 3 批发布全部 `completed`（共 12/12 平台全部成功，`submitted: true`）：
+  - `post_20261210_gemini_minis`（`art_1796900012961_65cfe328`，耗时 `170s`）：`xiaohongshu`、`douyin`、`wechat`、`kuaishou` 全数成功，库状态 `published`。
+  - `post_20261210_ultra_agents`（`art_1796900183347_37a8e20c`，耗时 `165s`）：`xiaohongshu`、`douyin`、`wechat`、`kuaishou` 全数成功，库状态 `published`。
+  - `post_20261210_oai_energy`（`art_1796900348654_676a17cc`，耗时 `200s`）：`xiaohongshu`、`douyin`、`wechat`、`kuaishou` 全数成功，库状态 `published`。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮 3 篇共 12 平台全量发布成功记录（`output/` 下图片与 `posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 同步至本机与 `mm`）。
+- 回滚方式：执行 `git reset --hard 8396338` 并同步 `mm`。
