@@ -1387,3 +1387,20 @@
 - 改动文件清单：
   - `progress.md`：追加本轮 3 篇共 12 平台全量发布成功记录（`output/` 下图片与 `posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 同步至本机与 `mm`）。
 - 回滚方式：执行 `git reset --hard 8396338` 并同步 `mm`。
+
+## 2026-12-10 - Task: 新增男声语音解说短视频渲染脚本并输出试看样片
+### What was done
+- 新增 `scripts/render_video.py`，复用小米 `mimo-v2.5-tts`（男声 `苏打`）按句合成旁白，并用 `ffmpeg` 合成为带同步硬字幕与底部进度条的 `1080×1920` 竖屏短视频（含 `.gitignore` 忽略 `.env` 及 `docs/GENERATE_TOPIC_PIPELINE.md` 流程补充）。
+- 选取《问一次ChatGPT耗多少电和水》（4 张信息卡）生成本地试看样片 `output/oai_energy_video.mp4`（仅存本地与 `mm` 服务预览，未对外平台发布）。
+
+### Testing
+- `ffprobe` 与 `ffmpeg volumedetect` 实测：`1080×1920`、`h264 + aac 48000Hz`、时长 `48.83s`（8 段语音拼接）、文件大小 `2,350,961` 字节、`mean_volume: -20.0 dB`、`max_volume: -1.5 dB`。
+- 抽帧视觉检查确认无行首孤立标点与字幕遮挡；`http://127.0.0.1:9886/output/oai_energy_video.mp4` 返回 `HTTP 200`。
+
+### Notes
+- 改动文件清单：
+  - `scripts/render_video.py`：新增基于 MiMo TTS 与 `ffmpeg` 的竖屏字幕视频渲染脚本。
+  - `.gitignore`：新增 `.env` 忽略项以隔离本地密钥。
+  - `docs/GENERATE_TOPIC_PIPELINE.md`：补充视频渲染流水线说明。
+  - `progress.md`：追加本轮视频样片制作与核验记录。
+- 回滚方式：执行 `git reset --hard bbd7535` 并同步 `mm`。
