@@ -1417,3 +1417,18 @@
   - `.gitignore`：新增 `*.mp4` 全局忽略规则。
   - `progress.md`：追加本轮忽略规则核验记录。
 - 回滚方式：执行 `git reset --hard 7dd1d10` 并同步 `mm`。
+
+## 2026-12-10 - Task: 调优 MiMo 语音管线（VoiceDesign + VoiceClone + 整卡连贯口播）并产出 v2 样片
+### What was done
+- 排查并修复首版视频语音偏“AI 朗读腔”的问题：在 `scripts/render_video.py` 中新增 `mimo-v2.5-tts-voicedesign` 与 `mimo-v2.5-tts-voiceclone` 支持，并从“每句单独冷启动合成”改为“整卡连贯一口气合成 + 按比例切分字幕”，消除句间生硬断层。
+- 使用 `voicedesign` 产出 3 组定制男声预设（`output/tts_samples/A_tech_blogger.wav`、`B_sharp_up.wav`、`C_podcast_host.wav`），重写口语化口播稿并用 `voiceclone` 锁定 `A_tech_blogger` 声纹渲染试看新版 `output/oai_energy_video_v2.mp4`。
+
+### Testing
+- 语音与画质实测：`ffprobe` 验证 `output/oai_energy_video_v2.mp4` 为 `1080×1920`、`h264 + aac 48000Hz`、时长 `47.72s`、大小 `2,216,629` 字节；`volumedetect` 为 `mean_volume: -18.5 dB`、`max_volume: -1.5 dB`；人工试听全片音频连贯自然，已同步支持 `http://127.0.0.1:9886/output/oai_energy_video_v2.mp4`（`HTTP 200`）。
+
+### Notes
+- 改动文件清单：
+  - `scripts/render_video.py`：支持 `voicedesign` / `voiceclone` 模型、参考音频参数与整卡连贯音频合成。
+  - `docs/GENERATE_TOPIC_PIPELINE.md`：更新视频渲染管线声纹模型与 `.gitignore` 说明。
+  - `progress.md`：追加本轮语音调优与 v2 样片核验记录（`output/` 下 WAV 与 MP4 均已忽略不入 Git）。
+- 回滚方式：执行 `git reset --hard 35a2c77` 并同步 `mm`。

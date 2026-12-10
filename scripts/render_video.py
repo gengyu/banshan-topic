@@ -45,21 +45,40 @@ def pick_font(size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-def synthesize_tts(text: str, voice: str, style: str, out_wav: Path, api_key: str, base_url: str) -> float:
-    """Call MiMo TTS once and return actual WAV duration in seconds."""
+def synthesize_tts(
+    text: str,
+    voice: str,
+    style: str,
+    out_wav: Path,
+    api_key: str,
+    base_url: str,
+    model: str = "mimo-v2.5-tts",
+    ref_audio_b64: str = "",
+) -> float:
+    """Call MiMo TTS (standard, voicedesign, or voiceclone) and return actual WAV duration."""
+    audio_cfg = {"format": "wav"}
+    if model == "mimo-v2.5-tts-voicedesign":
+        audio_cfg["optimize_text_preview"] = True
+    elif model == "mimo-v2.5-tts-voiceclone":
+        if not ref_audio_b64:
+            raise RuntimeError("--ref-audio is required for mimo-v2.5-tts-voiceclone")
+        audio_cfg["voice"] = f"data:audio/wav;base64,{ref_audio_b64}"
+    else:
+        audio_cfg["voice"] = voice
+
     resp = requests.post(
         base_url,
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
         json={
-            "model": "mimo-v2.5-tts",
+            "model": model,
             "messages": [
                 {"role": "user", "content": style},
                 {"role": "assistant", "content": text},
             ],
-            "audio": {"voice": voice, "format": "wav"},
+            "audio": audio_cfg,
             "stream": False,
         },
-        timeout=45,
+        timeout=60,
     )
     resp.raise_for_status()
     audio_b64 = resp.json()["choices"][0]["message"]["audio"]["data"]
@@ -137,12 +156,16 @@ def compose_frame(
     canvas.save(out_png, "PNG")
 
 
-def build_video(spec_path: Path, out_mp4: Path, voice: str, style: str) -> None:
+def build_video(spec_path: Path, out_mp4: Path, voice: str, style: str, model: str, ref_audio: str) -> None:
     load_env(ROOT / ".env")
     api_key = os.environ.get("MIMO_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("MIMO_API_KEY not found in environment or .env")
     base_url = os.environ.get("MIMO_BASE_URL", DEFAULT_MIMO_URL).strip()
+    ref_b64 = ""
+    if ref_audio:
+        ref_p = (ROOT / ref_audio).resolve() if not os.path.isabs(ref_audio) else Path(ref_audio)
+        ref_b64 = base64.b64encode(ref_p.read_bytes()).decode("ascii")
 
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     slides = spec["slides"]
@@ -151,38 +174,56 @@ def build_video(spec_path: Path, out_mp4: Path, voice: str, style: str) -> None:
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp = Path(tmp_dir)
-        items = []
+        slide_items = []
         for s_idx, s in enumerate(slides, start=1):
             img_path = (ROOT / s["image"]).resolve() if not os.path.isabs(s["image"]) else Path(s["image"])
             chunks = s["lines"]
-            for c_idx, line in enumerate(chunks, start=1):
-                wav_p = tmp / f"s{s_idx}_c{c_idx}.wav"
-                dur = synthesize_tts(line, voice, style, wav_p, api_key, base_url)
-                pad = 0.30 if c_idx == len(chunks) else 0.12
-                items.append((s_idx, img_path, line, wav_p, dur + pad))
+            full_speech = "".join(chunks)
+            wav_p = tmp / f"slide_{s_idx}.wav"
+            dur = synthesize_tts(full_speech, voice, style, wav_p, api_key, base_url, model=model, ref_audio_b64=ref_b64)
+            slide_items.append((s_idx, img_path, chunks, wav_p, dur + 0.28))
 
-        total_dur = sum(it[4] for it in items)
+        total_dur = sum(it[4] for it in slide_items)
         elapsed = 0.0
         seg_files = []
-        for idx, (s_idx, img_path, line, wav_p, seg_dur) in enumerate(items):
-            png_p = tmp / f"frame_{idx:03d}.png"
-            seg_p = tmp / f"seg_{idx:03d}.mp4"
-            prog = (elapsed + seg_dur * 0.5) / max(total_dur, 0.1)
-            compose_frame(img_path, line, title, s_idx, len(slides), prog, png_p)
-            elapsed += seg_dur
+        for s_idx, img_path, chunks, wav_p, slide_dur in slide_items:
+            total_chars = max(sum(len(c) for c in chunks), 1)
+            v_only = tmp / f"v_slide_{s_idx}.mp4"
+            cue_files = []
+            for c_idx, line in enumerate(chunks):
+                cue_dur = slide_dur * (len(line) / total_chars)
+                png_p = tmp / f"frame_{s_idx}_{c_idx}.png"
+                cue_mp4 = tmp / f"cue_{s_idx}_{c_idx}.mp4"
+                prog = (elapsed + cue_dur * 0.5) / max(total_dur, 0.1)
+                compose_frame(img_path, line, title, s_idx, len(slides), prog, png_p)
+                elapsed += cue_dur
+                subprocess.run(
+                    [
+                        ffmpeg, "-y", "-loop", "1", "-t", f"{cue_dur:.3f}", "-i", str(png_p),
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-vf", "scale=1080:1920",
+                        "-t", f"{cue_dur:.3f}", str(cue_mp4),
+                    ],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                )
+                cue_files.append(cue_mp4)
 
-            cmd = [
-                ffmpeg, "-y",
-                "-loop", "1", "-t", f"{seg_dur:.3f}", "-i", str(png_p),
-                "-i", str(wav_p),
-                "-af", f"apad=whole_dur={seg_dur:.3f},aresample=48000",
-                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30",
-                "-vf", "scale=1080:1920",
-                "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k",
-                "-t", f"{seg_dur:.3f}",
-                str(seg_p),
-            ]
-            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            cue_list = tmp / f"cues_{s_idx}.txt"
+            cue_list.write_text("\n".join(f"file '{p}'" for p in cue_files), encoding="utf-8")
+            subprocess.run(
+                [ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(cue_list), "-c", "copy", str(v_only)],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            )
+
+            seg_p = tmp / f"seg_{s_idx}.mp4"
+            subprocess.run(
+                [
+                    ffmpeg, "-y", "-i", str(v_only), "-i", str(wav_p),
+                    "-af", f"apad=whole_dur={slide_dur:.3f},aresample=48000",
+                    "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k",
+                    "-t", f"{slide_dur:.3f}", str(seg_p),
+                ],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            )
             seg_files.append(seg_p)
 
         concat_list = tmp / "concat.txt"
@@ -204,17 +245,19 @@ def build_video(spec_path: Path, out_mp4: Path, voice: str, style: str) -> None:
             ],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
         )
-        print(json.dumps({"ok": True, "output": str(out_mp4), "duration_sec": round(total_dur, 2), "segments": len(seg_files)}, ensure_ascii=False))
+        print(json.dumps({"ok": True, "output": str(out_mp4), "duration_sec": round(total_dur, 2), "slides": len(seg_files), "model": model}, ensure_ascii=False))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--spec", required=True, help="JSON path with title and slides[{image, lines}]")
     parser.add_argument("--out", required=True, help="Output MP4 path")
-    parser.add_argument("--voice", default="苏打", help="MiMo voice name (default: 苏打)")
-    parser.add_argument("--style", default="语速明快自然、吐字清晰，资讯科普男声播报", help="TTS style prompt")
+    parser.add_argument("--model", default="mimo-v2.5-tts", help="MiMo TTS model")
+    parser.add_argument("--voice", default="苏打", help="MiMo preset voice name")
+    parser.add_argument("--ref-audio", default="", help="Reference WAV path for mimo-v2.5-tts-voiceclone")
+    parser.add_argument("--style", default="语速松弛自然有节奏，像科技博主面对面聊热点，重点词自然加重，去播音腔", help="TTS style prompt")
     args = parser.parse_args()
-    build_video(Path(args.spec), Path(args.out), args.voice, args.style)
+    build_video(Path(args.spec), Path(args.out), args.voice, args.style, args.model, args.ref_audio)
 
 
 if __name__ == "__main__":
