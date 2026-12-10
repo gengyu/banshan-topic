@@ -1336,3 +1336,21 @@
 - 改动文件清单：
   - `progress.md`：追加本轮两篇图文素材产出与 4 平台发布验证记录（`output/` 下图片与 `posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 同步至本机与 `mm`）。
 - 回滚方式：执行 `git reset --hard 8af5cc1` 并同步 `mm`。
+
+## 2026-12-10 - Task: 产出「Nano Banana 3 可编辑 SVG 矢量图」5图轮播图文并按 gengyu 发布
+### What was done
+- 基于 `mm` 新闻库与 Google 官方博客及演示视频关键帧制作 5 张高清配图（`1080×1440` 信息卡 4 张 + `1096×1238` 仅正文译中文推文截图 1 张），按用户审稿意见移除不当标签化与口水化措辞并同步更新成稿至 `mm:9886`（`post_20261210_nb3_svg`）。
+- 核验 5 张图片尺寸与 `http://127.0.0.1:9886/output/*` 服务状态后，调用 `mm:3010` 图文网关向账号 `gengyu` 发起全平台发布（任务 ID：`art_1796898209771_9600de5a`），并将结果回写至 `output/posts.json`。
+
+### Testing
+- 分辨率与视觉核验：`nb3_svg_1_cover.png`、`nb3_svg_3_curved.png`、`nb3_svg_4_lighting.png`、`nb3_svg_5_guide.png` 均为 `1080×1440` PNG，`nb3_svg_slide2_tweet.png` 为 `1096×1238` PNG，人工视觉核查全部文字无遮挡、无错位。
+- 实测 `POST http://127.0.0.1:3010/api/publish/articles`（`HTTP 201`，耗时 `185s`，终态 `partial_failed`）：
+  - `xiaohongshu`：发布成功（5/5 图上传并提交，`submitted: true`）。
+  - `douyin`：发布成功（5/5 图上传并自动选用推荐默认配乐，`submitted: true`）。
+  - `kuaishou`：发布成功（5/5 图上传并自动选用推荐默认配乐，`submitted: true`）。
+  - `wechat`：失败（`errorKind: human`，提示 `微信视频号未检测到有效登录态，请扫码登录后重新运行！`）。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮 Nano Banana 3 SVG 5 图图文产出与发布状态记录（`output/` 下图片与 `posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 同步至本机与 `mm`）。
+- 回滚方式：执行 `git reset --hard 8f5c926` 并同步 `mm`。
