@@ -1404,3 +1404,16 @@
   - `docs/GENERATE_TOPIC_PIPELINE.md`：补充视频渲染流水线说明。
   - `progress.md`：追加本轮视频样片制作与核验记录。
 - 回滚方式：执行 `git reset --hard bbd7535` 并同步 `mm`。
+
+## 2026-12-10 - Task: 全局禁止 mp4 提交至 Git
+### What was done
+- 核验确认仓库无任何已追踪的 `.mp4` 文件（`output/` 已忽略），并在 `.gitignore` 显式追加全局规则 `*.mp4`，确保任何路径下产出的 MP4 文件都不会被提交至 Git。
+
+### Testing
+- `git ls-files "*.mp4"` 输出为空；`git check-ignore -v output/oai_energy_video.mp4` 命中忽略规则。
+
+### Notes
+- 改动文件清单：
+  - `.gitignore`：新增 `*.mp4` 全局忽略规则。
+  - `progress.md`：追加本轮忽略规则核验记录。
+- 回滚方式：执行 `git reset --hard 7dd1d10` 并同步 `mm`。
