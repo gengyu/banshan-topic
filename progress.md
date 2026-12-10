@@ -1354,3 +1354,16 @@
 - 改动文件清单：
   - `progress.md`：追加本轮 Nano Banana 3 SVG 5 图图文产出与发布状态记录（`output/` 下图片与 `posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 同步至本机与 `mm`）。
 - 回滚方式：执行 `git reset --hard 8f5c926` 并同步 `mm`。
+
+## 2026-12-10 - Task: 补发「Nano Banana 3 可编辑 SVG 矢量图」至微信视频号
+### What was done
+- 用户在 `mm` 侧完成微信视频号扫码登录后，定向调用 `POST http://127.0.0.1:3010/api/publish/articles` 仅对 `platforms: ["wechat"]` 补发 `post_20261210_nb3_svg`（任务 ID：`art_1796898615228_b1292724`），并将 `output/posts.json` 状态更新为 `published`。
+
+### Testing
+- 实测 `art_1796898615228_b1292724` 返回 `HTTP 201`，耗时 `60s` 完成 5/5 张图上传并物理点击「发表」（`status: completed`，`wechat: success`，`submitted: true`）；连同首轮 `art_1796898209771_9600de5a` 已完成的 `xiaohongshu`、`douyin`、`kuaishou`，本篇已在 `gengyu` 全部 4 个平台发布完成。
+- `http://127.0.0.1:9886/api/posts` 回写 `post_20261210_nb3_svg` 返回 `HTTP 200`（`status: published`）。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加 `wechat` 补发完成记录（`output/posts.json` 由 `.gitignore` 忽略，已通过 `rsync` 同步至本机与 `mm`）。
+- 回滚方式：执行 `git reset --hard 2d8b573` 并同步 `mm`。
