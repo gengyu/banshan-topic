@@ -1432,3 +1432,19 @@
   - `docs/GENERATE_TOPIC_PIPELINE.md`：更新视频渲染管线声纹模型与 `.gitignore` 说明。
   - `progress.md`：追加本轮语音调优与 v2 样片核验记录（`output/` 下 WAV 与 MP4 均已忽略不入 Git）。
 - 回滚方式：执行 `git reset --hard 35a2c77` 并同步 `mm`。
+
+
+## 2026-12-10 - Task: 采用高表现力 VoiceDesign 整轨语音产出 v3 视频并修复语音偏平问题
+### What was done
+- 通过对照实听与音频边界分析定位语音偏平原因：`mimo-v2.5-tts-voiceclone` 仅保留音色但会大幅抹平情绪起伏；改用 `mimo-v2.5-tts-voicedesign`（`optimize_text_preview=False` 防改字错读）并参考用户选中的 `B_sharp_up` 爽朗风格一次性合成整段高情绪表现力配音 `output/tts_samples/B_full_opt_False.wav`。
+- 精简扩展 `scripts/render_video.py` 新增 `--audio <wav>` + `slides[].cues[{line, dur}]` 整轨精确对齐模式，依据 `ffmpeg silencedetect` 实测气口时间戳与逐帧音频试听切分 4 张图卡与 10 条底部字幕，渲染生成 `output/oai_energy_video_v3.mp4`。
+
+### Testing
+- 音频与成片实测：`ffprobe` 验证 `output/oai_energy_video_v3.mp4` 为 `1080×1920`、`h264 30fps + aac 48000Hz 立体声`、时长 `40.40s`、大小 `2,220,449` 字节；`volumedetect` 为 `mean_volume: -20.1 dB`、`max_volume: -4.5 dB`；抽取 `1.5s / 6.5s / 15.2s / 33.0s` 关键帧确认图卡、字幕与进度条完整居中；`mm` 预览服务 `http://192.168.0.104:9886/output/oai_energy_video_v3.mp4` 实测 `HTTP 200 OK`；`git ls-files "*.mp4" "*.wav"` 为空，确认无音视频文件进入 Git 追踪。
+
+### Notes
+- 改动文件清单：
+  - `scripts/render_video.py`：关闭 `voicedesign` 自动改词并新增 `--audio` 单轨与 `slides[].cues` 精确对齐渲染能力，复用统一画帧剪辑 helper。
+  - `docs/GENERATE_TOPIC_PIPELINE.md`：补充 `--audio` 整轨对齐模式与 `optimize_text_preview=False` 说明。
+  - `progress.md`：追加本轮高表现力 VoiceDesign 配音与 `v3` 视频渲染核验记录。
+- 回滚方式：执行 `git reset --hard 8d3a81f` 并同步 `mm`。

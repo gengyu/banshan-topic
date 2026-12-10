@@ -58,7 +58,7 @@ def synthesize_tts(
     """Call MiMo TTS (standard, voicedesign, or voiceclone) and return actual WAV duration."""
     audio_cfg = {"format": "wav"}
     if model == "mimo-v2.5-tts-voicedesign":
-        audio_cfg["optimize_text_preview"] = True
+        audio_cfg["optimize_text_preview"] = False
     elif model == "mimo-v2.5-tts-voiceclone":
         if not ref_audio_b64:
             raise RuntimeError("--ref-audio is required for mimo-v2.5-tts-voiceclone")
@@ -156,27 +156,105 @@ def compose_frame(
     canvas.save(out_png, "PNG")
 
 
-def build_video(spec_path: Path, out_mp4: Path, voice: str, style: str, model: str, ref_audio: str) -> None:
+def render_cue_clip(
+    ffmpeg: str,
+    img_path: Path,
+    subtitle: str,
+    header_title: str,
+    slide_idx: int,
+    slide_total: int,
+    progress: float,
+    dur: float,
+    png_p: Path,
+    cue_mp4: Path,
+) -> None:
+    """Compose one cue PNG and encode a silent H.264 clip of duration `dur`."""
+    compose_frame(img_path, subtitle, header_title, slide_idx, slide_total, progress, png_p)
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-loop", "1", "-t", f"{dur:.3f}", "-i", str(png_p),
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-vf", "scale=1080:1920",
+            "-t", f"{dur:.3f}", str(cue_mp4),
+        ],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    )
+
+
+def resolve_path(p: str) -> Path:
+    return (ROOT / p).resolve() if not os.path.isabs(p) else Path(p)
+
+
+def build_video_from_audio(spec: dict, out_mp4: Path, audio_wav: Path, ffmpeg: str, tmp: Path) -> float:
+    """Render video synced to a single pre-recorded WAV using explicit slide cues."""
+    slides = spec["slides"]
+    title = spec.get("title", "AI 快讯")
+    with wave.open(str(audio_wav), "rb") as w:
+        wav_dur = w.getnframes() / float(w.getframerate())
+
+    cues: list[tuple[int, Path, str, float]] = []
+    for s_idx, s in enumerate(slides, start=1):
+        img_path = resolve_path(s["image"])
+        for c in s.get("cues", []):
+            cues.append((s_idx, img_path, c["line"], float(c["dur"])))
+    if not cues:
+        raise RuntimeError("--audio requires slides[].cues with {line, dur}")
+
+    total_dur = max(sum(c[3] for c in cues), wav_dur)
+    elapsed = 0.0
+    cue_files: list[Path] = []
+    for idx, (s_idx, img_path, line, dur) in enumerate(cues, start=1):
+        png_p = tmp / f"frame_{idx}.png"
+        cue_mp4 = tmp / f"cue_{idx}.mp4"
+        prog = (elapsed + dur * 0.5) / max(total_dur, 0.1)
+        render_cue_clip(ffmpeg, img_path, line, title, s_idx, len(slides), prog, dur, png_p, cue_mp4)
+        elapsed += dur
+        cue_files.append(cue_mp4)
+
+    cue_list = tmp / "cues_all.txt"
+    cue_list.write_text("\n".join(f"file '{p}'" for p in cue_files), encoding="utf-8")
+    v_full = tmp / "v_full.mp4"
+    subprocess.run(
+        [ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(cue_list), "-c", "copy", str(v_full)],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    )
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-i", str(v_full), "-i", str(audio_wav),
+            "-af", f"apad=whole_dur={total_dur:.3f},loudnorm=I=-16:TP=-1.5:LRA=7",
+            "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k",
+            "-t", f"{total_dur:.3f}", "-movflags", "+faststart", str(out_mp4),
+        ],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    )
+    return total_dur
+
+
+def build_video(spec_path: Path, out_mp4: Path, voice: str, style: str, model: str, ref_audio: str, audio_path: str = "") -> None:
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    ffmpeg = os.environ.get("FFMPEG_BIN", "/opt/homebrew/bin/ffmpeg")
+
+    if audio_path:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            total_dur = build_video_from_audio(spec, out_mp4, resolve_path(audio_path), ffmpeg, Path(tmp_dir))
+            print(json.dumps({"ok": True, "output": str(out_mp4), "duration_sec": round(total_dur, 2), "slides": len(spec["slides"]), "audio": audio_path}, ensure_ascii=False))
+        return
+
     load_env(ROOT / ".env")
     api_key = os.environ.get("MIMO_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("MIMO_API_KEY not found in environment or .env")
     base_url = os.environ.get("MIMO_BASE_URL", DEFAULT_MIMO_URL).strip()
-    ref_b64 = ""
-    if ref_audio:
-        ref_p = (ROOT / ref_audio).resolve() if not os.path.isabs(ref_audio) else Path(ref_audio)
-        ref_b64 = base64.b64encode(ref_p.read_bytes()).decode("ascii")
+    ref_b64 = base64.b64encode(resolve_path(ref_audio).read_bytes()).decode("ascii") if ref_audio else ""
 
-    spec = json.loads(spec_path.read_text(encoding="utf-8"))
     slides = spec["slides"]
     title = spec.get("title", "AI 快讯")
-    ffmpeg = os.environ.get("FFMPEG_BIN", "/opt/homebrew/bin/ffmpeg")
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp = Path(tmp_dir)
         slide_items = []
         for s_idx, s in enumerate(slides, start=1):
-            img_path = (ROOT / s["image"]).resolve() if not os.path.isabs(s["image"]) else Path(s["image"])
+            img_path = resolve_path(s["image"])
             chunks = s["lines"]
             full_speech = "".join(chunks)
             wav_p = tmp / f"slide_{s_idx}.wav"
@@ -195,16 +273,8 @@ def build_video(spec_path: Path, out_mp4: Path, voice: str, style: str, model: s
                 png_p = tmp / f"frame_{s_idx}_{c_idx}.png"
                 cue_mp4 = tmp / f"cue_{s_idx}_{c_idx}.mp4"
                 prog = (elapsed + cue_dur * 0.5) / max(total_dur, 0.1)
-                compose_frame(img_path, line, title, s_idx, len(slides), prog, png_p)
+                render_cue_clip(ffmpeg, img_path, line, title, s_idx, len(slides), prog, cue_dur, png_p, cue_mp4)
                 elapsed += cue_dur
-                subprocess.run(
-                    [
-                        ffmpeg, "-y", "-loop", "1", "-t", f"{cue_dur:.3f}", "-i", str(png_p),
-                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-vf", "scale=1080:1920",
-                        "-t", f"{cue_dur:.3f}", str(cue_mp4),
-                    ],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                )
                 cue_files.append(cue_mp4)
 
             cue_list = tmp / f"cues_{s_idx}.txt"
@@ -255,9 +325,10 @@ def main() -> None:
     parser.add_argument("--model", default="mimo-v2.5-tts", help="MiMo TTS model")
     parser.add_argument("--voice", default="苏打", help="MiMo preset voice name")
     parser.add_argument("--ref-audio", default="", help="Reference WAV path for mimo-v2.5-tts-voiceclone")
+    parser.add_argument("--audio", default="", help="Pre-recorded WAV path (uses slides[].cues[{line, dur}])")
     parser.add_argument("--style", default="语速松弛自然有节奏，像科技博主面对面聊热点，重点词自然加重，去播音腔", help="TTS style prompt")
     args = parser.parse_args()
-    build_video(Path(args.spec), Path(args.out), args.voice, args.style, args.model, args.ref_audio)
+    build_video(Path(args.spec), Path(args.out), args.voice, args.style, args.model, args.ref_audio, args.audio)
 
 
 if __name__ == "__main__":
