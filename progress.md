@@ -1448,3 +1448,22 @@
   - `docs/GENERATE_TOPIC_PIPELINE.md`：补充 `--audio` 整轨对齐模式与 `optimize_text_preview=False` 说明。
   - `progress.md`：追加本轮高表现力 VoiceDesign 配音与 `v3` 视频渲染核验记录。
 - 回滚方式：执行 `git reset --hard 8d3a81f` 并同步 `mm`。
+
+
+## 2026-12-11 - Task: 制作并发布两篇今日 AI 热点图文至 gengyu 全平台
+### What was done
+- 结合当日一手热点与日常职场/AI 付费用户视角，制作并发布两篇 4 图完整图文（均写入 `output/posts.json` 图文库）：
+  1. `post_20261211_oai_dotmail`（《ChatGPT助手独立邮箱上线》）：拆解 `@dotmail.com` 免全箱授权转发/抄送协同机制、主人邮箱白名单边界及套餐/不可改名避坑指南（配图 `output/dot_1_cover.png`、`output/dot_2_tweet.png`、`output/dot_3_workflow.png`、`output/dot_4_rules.png`）。
+  2. `post_20261211_anthropic_risk`（《Anthropic自曝延迟预训练》）：依据官方风险报告 12 月更新与 `@AnthropicAI` 公告，客观解读内部 Model 7 触发 `Low ➔ Uncertain` 等级调整原因及延后预训练至 1 月的三项措施（配图 `output/arisk_1_cover.png`、`output/arisk_2_tweet.png`、`output/arisk_3_ratings.png`、`output/arisk_4_brakes.png`）。
+
+### Testing
+- 全套 8 张卡片（封面图卡 1170×1560 与中文实证推文截图）逐一经视觉审阅核验排版与字体无截断、无空白卡。
+- 调用 `mm:3010` `POST /api/publish/articles`（`account: "gengyu"`）实测回执：
+  - 任务 `art_1796982605081_1737e42a`（`post_20261211_oai_dotmail`）：`xiaohongshu`、`douyin`、`wechat` 均 `success`；`kuaishou` 停留在 `partial_failed`（报错：`点击发布后未在预期时间内检测到发布成功或跳转状态`）。
+  - 任务 `art_1796982605119_ea6f8f06`（`post_20261211_anthropic_risk`）：`xiaohongshu`、`douyin`、`wechat` 均 `success`；`kuaishou` 同报 `partial_failed`（`点击发布后未在预期时间内检测到发布成功或跳转状态`）。
+- 同步写回 `mm:9886` `/api/posts` 记录两篇最终状态与失败明细。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮 2 篇今日热点图文制作与 4 平台发布实测回执（`output/` 下 PNG 与 `posts.json` 属 `.gitignore` 忽略目录，未纳入 Git 追踪）。
+- 回滚方式：执行 `git reset --hard ed6cc64` 并同步 `mm`（已发布到第三方平台的内容需在对应平台创作后台手动下架）。
