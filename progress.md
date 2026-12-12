@@ -1467,3 +1467,17 @@
 - 改动文件清单：
   - `progress.md`：追加本轮 2 篇今日热点图文制作与 4 平台发布实测回执（`output/` 下 PNG 与 `posts.json` 属 `.gitignore` 忽略目录，未纳入 Git 追踪）。
 - 回滚方式：执行 `git reset --hard ed6cc64` 并同步 `mm`（已发布到第三方平台的内容需在对应平台创作后台手动下架）。
+
+
+## 2026-12-12 - Task: 制作并发布《GPT-6.3 Astra》热点图文至 gengyu 平台
+### What was done
+- 结合当日 OpenAI 凌晨发布的 `GPT-6.3 Astra` 热点，从普通付费用户视角制作 4 图完整图文 `post_20261212_gpt63_astra`（《GPT-6.3来了：额度翻3倍》），写入 `output/posts.json`：拆解 Plus/Pro/Business 额度翻 3 倍、首次原生看视频听音频、Persistent 后台长跑模式，以及 `gpt-6.3-astra` API 速度/价格与 105 万上下文口径（配图 `output/astra63_1_cover.png`、`output/astra63_2_tweet.png`、`output/astra63_3_upgrades.png`、`output/astra63_4_specs.png`）。
+
+### Testing
+- 全套 4 张成图逐张经视觉质检，确认封面主图、Sam Altman 引用 `@OpenAI` 中文官推截图（含宣传视频帧）、升级解读与参数卡均无溢出或空白区。
+- 调用 `mm:3010` `POST /api/publish/articles`（`account: "gengyu"`，任务号 `art_1797042539117_d83980ef`）实测回执：`xiaohongshu` 与 `douyin` 均 `success`；`wechat` 报 `human` 失败（`微信视频号登录态失效，请扫码登录后重试`）；`kuaishou` 报 `script` 失败（点击发布后未在预期时间内检测到发布成功或跳转状态）；任务整体状态 `partial_failed` 并已同步更新 `posts.json`。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮《GPT-6.3 Astra》图文制作与 `gengyu` 4 平台实测发布回执（`output/` 产图与 `posts.json` 受 `.gitignore` 忽略，不提交 Git）。
+- 回滚方式：执行 `git reset --hard fcad1a8` 并同步 `mm`（已发至小红书、抖音的内容需在对应创作后台手动处理）。
