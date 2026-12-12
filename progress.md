@@ -1481,3 +1481,23 @@
 - 改动文件清单：
   - `progress.md`：追加本轮《GPT-6.3 Astra》图文制作与 `gengyu` 4 平台实测发布回执（`output/` 产图与 `posts.json` 受 `.gitignore` 忽略，不提交 Git）。
 - 回滚方式：执行 `git reset --hard fcad1a8` 并同步 `mm`（已发至小红书、抖音的内容需在对应创作后台手动处理）。
+
+
+## 2026-12-12 - Task: 更新 GPT-6.3 状态并再产两篇今日热点图文实现 gengyu 四平台全发成功
+### What was done
+- 按用户手动补发快手反馈，将 `post_20261212_gpt63_astra` 在 `output/posts.json` 中的状态更新为 `published`。
+- 新产出两篇面向职场与大众 AI 付费用户的 4 图完整图文，写入 `output/posts.json` 并直连 `gengyu` 账号全平台发布：
+  1. `post_20261212_claude_duet`（《Claude主动助手全量免排队》）：基于 Anthropic 12 月 10 日正式放开 150+ 国公告与 Opus 5.5 口径，拆解后台云电脑晨间简报、6,000+ 插件、四类动作人工确认红线及共享套餐配额规则（配图 `output/duet_1_cover.png`、`output/duet_2_workflow.png`、`output/duet_3_safety.png`、`output/duet_4_access.png`）。
+  2. `post_20261212_firefox_cyber`（《AI两周挖出火狐146个漏洞》）：依据 OpenAI 12 月 11 日与 Mozilla 联合案例，解析 GPT-6 Cyber 三周挖出 146 个真实漏洞（含 17 个高危）、双 Agent 隔离防作弊互审流程及 198 处历史变种扫雷战果（配图 `output/ffcyber_1_cover.png`、`output/ffcyber_2_workflow.png`、`output/ffcyber_3_variants.png`、`output/ffcyber_4_takeaway.png`）。
+
+### Testing
+- 全套 8 张 1170×1560 卡片均经逐张视觉审阅，无空白留白、无文字溢出或孤字换行。
+- 调用 `mm:3010` `GET /api/publish/articles/jobs/:id` 实测两项任务全部 `completed`：
+  - `art_1797043830493_aa6124f1`（《Claude主动助手全量免排队》）：`xiaohongshu`、`douyin`、`wechat`、`kuaishou` 均 `success`。
+  - `art_1797043830518_73783ec5`（《AI两周挖出火狐146个漏洞》）：`xiaohongshu`、`douyin`、`wechat`、`kuaishou` 均 `success`。
+- 同步更新 `mm:9886` `/api/posts` 三篇状态均记为 `published`。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮状态更新与两篇全平台成功发布实测回执（`output/` 下 PNG 与 `posts.json` 受 `.gitignore` 忽略）。
+- 回滚方式：执行 `git reset --hard 1539880` 并同步 `mm`（已发往各平台的内容需在对应创作后台手动下架）。
