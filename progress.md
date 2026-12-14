@@ -1596,3 +1596,16 @@
 - 改动文件清单：
   - `progress.md`：追加本轮数据二次核验与 `art_1797243270148_790de849` 四平台发布实测回执（`output/posts.json` 受 `.gitignore` 忽略）。
 - 回滚方式：执行 `git reset --hard 43c9e30` 并同步 `mm`（已成功发布至小红书、抖音的内容需在对应创作者后台手动管理）。
+
+
+## 2026-12-14 - Task: 补发「豆包“AI代操手机”今晚10点下线」至微信视频号并收口全平台发布状态
+### What was done
+- 在用户确认快手已手工发布、微信视频号已重登后，调用 `mm:3010` 补发 `post_20261214_doubao_gui_offline` 至 `wechat` 单平台（任务号 `art_1797243843213_701468e8`）并成功发布，同步在 `mm:9886` 图文库将该篇状态更新为 `published`（4 平台全部收口完成）。
+
+### Testing
+- `mm:3010` 任务 `art_1797243843213_701468e8` 实测回执：`job.status = completed`，`wechat: success`；`mm:9886` `/api/posts` 已写回 `status: "published"`、`lastError: ""`。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加微信视频号补发成功与四平台发布状态收口记录（`output/posts.json` 受 `.gitignore` 忽略）。
+- 回滚方式：执行 `git reset --hard 0a2b3b5` 并同步 `mm`（已发往各平台内容需在对应创作者后台手动管理）。
