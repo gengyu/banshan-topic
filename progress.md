@@ -1579,3 +1579,20 @@
 - 改动文件清单：
   - `progress.md`：追加本轮浅色图文制作与视觉核验记录。
 - 回滚方式：执行 `git reset --hard 48b4c41` 并同步 `mm`（如需删除草稿图卡，移除 `output/doubao_agent_*.png` 并在图文库中删除 `post_20261214_doubao_gui_offline`）。
+
+
+## 2026-12-14 - Task: 核验数据并发布「豆包“AI代操手机”今晚10点下线」至 gengyu 多平台
+### What was done
+- 对下线时间（2026年12月14日 22:00）、涉及机型（努比亚 M153 / NaviX Ultra）、SAEP 拒绝清单（160+ 应用含腾讯/阿里/美团/快手/小红书等）及努比亚补偿细则完成多源交叉核验后，提交 `gengyu` 账号 4 平台发布任务（`art_1797243270148_790de849`），并将最终回执写回 `mm:9886` `output/posts.json`（`status: "partial_failed"`）。
+
+### Testing
+- `mm:3010` 任务 `art_1797243270148_790de849` 实测回执（总状态 `partial_failed`）：
+  - `xiaohongshu`：`success`
+  - `douyin`：`success`
+  - `wechat`：`failed (human)`（微信视频号未检测到有效登录态，需扫码重登）
+  - `kuaishou`：`failed (script)`（4 张图片注入与默认配乐选取完成，物理点击发布 `(378, 782)` 后超时未检测到成功跳转状态）
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮数据二次核验与 `art_1797243270148_790de849` 四平台发布实测回执（`output/posts.json` 受 `.gitignore` 忽略）。
+- 回滚方式：执行 `git reset --hard 43c9e30` 并同步 `mm`（已成功发布至小红书、抖音的内容需在对应创作者后台手动管理）。
