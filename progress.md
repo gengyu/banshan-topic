@@ -1551,3 +1551,16 @@
   - `docs/BRAND_IDENTITY.md`：新增新品牌「老实测AI」全套定位、简介、栏目与视觉写作规范文档。
   - `progress.md`：追加本轮品牌建设与视觉资产核验记录（`output/` 下 PNG 头像与样卡不提交 Git）。
 - 回滚方式：执行 `git reset --hard 83eea3c` 并同步 `mm`。
+
+## 2026-12-14 - Task: 清理放弃的新品牌记录文件并回归图文创作
+### What was done
+- 按用户指令“这些记录丢掉吧，回到图文创造吧”，删除新品牌试点文档 `docs/BRAND_IDENTITY.md` 及对应视觉样图 `output/brand_avatar_laoshiceai.png`、`output/brand_memo_style_sample.png`，保持原图文创作主线干净。
+
+### Testing
+- 校验 `docs/BRAND_IDENTITY.md` 与 `output/brand_*.png` 已从 `mm` 及本机工作区移除，`git status` 干净且同步至远端 `origin/main`。
+
+### Notes
+- 改动文件清单：
+  - `docs/BRAND_IDENTITY.md`：按指令删除已放弃的「老实测AI」品牌定位文档。
+  - `progress.md`：追加本轮清理记录（同步清理了 `.gitignore` 忽略目录 `output/` 下的 2 张品牌样图）。
+- 回滚方式：执行 `git checkout ef6318b -- docs/BRAND_IDENTITY.md` 即可恢复原品牌文档。
