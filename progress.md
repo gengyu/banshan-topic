@@ -1534,3 +1534,20 @@
 - 改动文件清单：
   - `progress.md`：追加本轮国产 AI 热点图文制作与 `gengyu` 多平台发布实测回执（`output/` 产图与 `posts.json` 受 `.gitignore` 忽略）。
 - 回滚方式：执行 `git reset --hard 9672c0d` 并同步 `mm`（已发往小红书、抖音、快手的内容需在对应平台创作后台手动管理）。
+
+
+## 2026-12-14 - Task: 完成全新品牌「老实测AI」账号定位手册、1080×1080 头像与备忘录视觉样卡
+### What was done
+- 按用户“独立重建全新品牌（脱离半山与耿玉、自主定名、真机截图+手机备忘录风）”明确需求，交付完整品牌文档 `docs/BRAND_IDENTITY.md`：敲定新品牌名 **`老实测AI`**（Slogan：*不转发大厂通稿，只发工位真用过的好东西。*），配置适配小红书/抖音/微信视频号/快手的统一简介 Bio、三大实测栏目（`花钱值不值` / `少加 1 小时班` / `别这么用`）及彻底去 AI 味口语写作铁律。
+- 通过 `mm` 无头 Chrome 渲染两项品牌视觉交付物（存放于 `.gitignore` 忽略目录 `output/`）：
+  - `output/brand_avatar_laoshiceai.png`（1080×1080 高清品牌头像，暖米白点阵纸感便签卡片 + 荧光黄笔触与红色「AI 实测」标牌，兼容各平台圆形头像裁切）。
+  - `output/brand_memo_style_sample.png`（1170×1560 手机备忘录 + 真机软件对比截图视觉示范样卡，去除深蓝渐变与 AI 3D 球插画）。
+
+### Testing
+- 经视觉逐张检查确认：`brand_avatar_laoshiceai.png` 主文字与圆角卡片位于圆形裁切安全区内且高对比易读；`brand_memo_style_sample.png` 版式、标点与示范信息无重叠截断。
+
+### Notes
+- 改动文件清单：
+  - `docs/BRAND_IDENTITY.md`：新增新品牌「老实测AI」全套定位、简介、栏目与视觉写作规范文档。
+  - `progress.md`：追加本轮品牌建设与视觉资产核验记录（`output/` 下 PNG 头像与样卡不提交 Git）。
+- 回滚方式：执行 `git reset --hard 83eea3c` 并同步 `mm`。
