@@ -1501,3 +1501,22 @@
 - 改动文件清单：
   - `progress.md`：追加本轮状态更新与两篇全平台成功发布实测回执（`output/` 下 PNG 与 `posts.json` 受 `.gitignore` 忽略）。
 - 回滚方式：执行 `git reset --hard 1539880` 并同步 `mm`（已发往各平台的内容需在对应创作后台手动下架）。
+
+
+## 2026-12-14 - Task: 制作并发布 2 篇今日热点图文（WhatsApp 封禁外部 AI / AI 种树论）
+### What was done
+- 按用户确认的“12/14 新做 2 篇热点图文直发 `gengyu`”指令，制作并提交两篇面向日常职场与付费用户的 4 图完整图文，同步写入 `output/posts.json`：
+  1. `post_20261214_whatsapp_ban`（《WhatsApp今起封禁外部AI》）：解读 12 月 14 日起 Meta 全球清退 WhatsApp 第三方通用 AI 助手仅留 Muse、唯 EEA 欧盟及巴西/土耳其豁免的局面及入口解耦建议（配图 `output/wa_ban_1_cover.png`、`output/wa_ban_2_map.png`、`output/wa_ban_3_impact.png`、`output/wa_ban_4_advice.png`）。
+  2. `post_20261214_amodei_plant`（《AI掌门：大模型不是造桥是种树》）：整理获评 TIME 2026 年度人物的 Dario Amodei 昨晚在《60 Minutes》专访核心观点（造桥 vs 种树、回应 10% 灭绝风险争议）及 Anthropic 近 50.9 万人调研（32% 首选先保安全），并给出日常使用 3 条护栏建议（配图 `output/amodei_1_cover.png`、`output/amodei_2_analogy.png`、`output/amodei_3_numbers.png`、`output/amodei_4_usage.png`）。
+
+### Testing
+- 8 张 1170×1560 卡片均经逐张视觉质检，确认无空白留白与文字溢出/换行错位。
+- 调用 `mm:3010` `POST /api/publish/articles`（`account: "gengyu"`）实测回执：
+  - `art_1797212960811_aa79feb9`（《WhatsApp今起封禁外部AI》）：`xiaohongshu`、`douyin`、`kuaishou` 均 `success`；`wechat` 报 `human` 失败（`微信视频号未检测到有效登录态，请扫码登录后重新运行！`）。
+  - `art_1797212960863_2ceb5ca1`（《AI掌门：大模型不是造桥是种树》）：`xiaohongshu`、`douyin`、`kuaishou` 均 `success`；`wechat` 同报 `human` 失败（未检测到有效登录态）。
+- 均已同步更新 `mm:9886` `/api/posts` 记录 `partial_failed` 与待扫码提示。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮 12/14 两篇图文制作与 `gengyu` 多平台发布实测回执（`output/` 产图与 `posts.json` 受 `.gitignore` 忽略）。
+- 回滚方式：执行 `git reset --hard 257b4aa` 并同步 `mm`（已发往小红书、抖音、快手的内容需在对应平台创作后台手动管理）。
