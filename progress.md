@@ -1520,3 +1520,17 @@
 - 改动文件清单：
   - `progress.md`：追加本轮 12/14 两篇图文制作与 `gengyu` 多平台发布实测回执（`output/` 产图与 `posts.json` 受 `.gitignore` 忽略）。
 - 回滚方式：执行 `git reset --hard 257b4aa` 并同步 `mm`（已发往小红书、抖音、快手的内容需在对应平台创作后台手动管理）。
+
+
+## 2026-12-14 - Task: 制作并发布国产 AI 热点图文（MiniMax M4 接入 DeepSeek Flash 与开源 MFlashKV）
+### What was done
+- 按“也发一个国内的”指令，结合 12 月最新国产大模型生态热点制作并发布 `post_20261214_minimax_deepseek`（《国产AI罕见合体把成本打下7成》），写入 `output/posts.json`：拆解 MiniMax 发布 M4（2.74 万亿总参数、1M 上下文）后在官方 M Plan / MiniMax Code 中自部署接入竞争对手 DeepSeek Flash、以“总控+执行”协同降本 70%+，以及 MIT 开源 MFlashKV 用 NVMe SSD 分流百万上下文 KV 缓存省下 70%~99% 显存成本（兼顾 NVIDIA 与昇腾算力）。配图 `output/cn_minimax_1_cover.png`、`output/cn_minimax_2_collab.png`、`output/cn_minimax_3_ssd.png`、`output/cn_minimax_4_user.png`。
+
+### Testing
+- 全套 4 张 1170×1560 卡片均经逐张视觉审阅，无空白留白与文字溢出/错位。
+- 调用 `mm:3010` `POST /api/publish/articles`（`account: "gengyu"`，任务号 `art_1797214466109_ff101ecd`）实测回执：`xiaohongshu`、`douyin`、`kuaishou` 均 `success`；`wechat` 报 `human` 失败（`微信视频号未检测到有效登录态，请扫码登录后重新运行！`）；已同步写回 `mm:9886` `/api/posts`。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮国产 AI 热点图文制作与 `gengyu` 多平台发布实测回执（`output/` 产图与 `posts.json` 受 `.gitignore` 忽略）。
+- 回滚方式：执行 `git reset --hard 9672c0d` 并同步 `mm`（已发往小红书、抖音、快手的内容需在对应平台创作后台手动管理）。
