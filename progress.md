@@ -1564,3 +1564,18 @@
   - `docs/BRAND_IDENTITY.md`：按指令删除已放弃的「老实测AI」品牌定位文档。
   - `progress.md`：追加本轮清理记录（同步清理了 `.gitignore` 忽略目录 `output/` 下的 2 张品牌样图）。
 - 回滚方式：执行 `git checkout ef6318b -- docs/BRAND_IDENTITY.md` 即可恢复原品牌文档。
+
+
+## 2026-12-14 - Task: 制作「豆包“AI代操手机”今晚10点下线」浅色系 4 图草稿并入图文库
+### What was done
+- 核实 2026年12月14日豆包手机助手公告与努比亚客服补偿细则，完成《豆包“AI代操手机”今晚10点下线，补偿方案出来了》浅色暖纸风 4 张 1170×1560 竖版图文卡（`output/doubao_agent_1_cover.png`、`doubao_agent_2_impact.png`、`doubao_agent_3_reason.png`、`doubao_agent_4_compensation.png`）。
+- 通过 `mm:9886` `/api/posts` 将草稿（`post_20261214_doubao_gui_offline`，`status: "draft"`）写入图文库，待用户确认后再决定是否触发发布。
+
+### Testing
+- 4 张 1170×1560 PNG 逐张经视觉检查，确认浅色暖纸排版、字体层级、留白与信息完整性正常，无截断与溢出。
+- `mm:9886` 预览服务实测 `output/doubao_agent_1_cover.png` 返回 `HTTP 200`，草稿已成功写入 `output/posts.json`（`output/` 受 `.gitignore` 忽略不入 Git）。
+
+### Notes
+- 改动文件清单：
+  - `progress.md`：追加本轮浅色图文制作与视觉核验记录。
+- 回滚方式：执行 `git reset --hard 48b4c41` 并同步 `mm`（如需删除草稿图卡，移除 `output/doubao_agent_*.png` 并在图文库中删除 `post_20261214_doubao_gui_offline`）。
